@@ -281,6 +281,8 @@ class LocationSnoozeActivity : ComponentActivity() {
         val scope = rememberCoroutineScope()
         var enabled by remember { mutableStateOf(LocationSnoozes.enabled(context)) }
         var place by remember { mutableStateOf(LocationSnoozes.configuredPlace(context)) }
+        var addressSearch by remember { mutableStateOf(false) }
+        var selectedAddress by remember { mutableStateOf<String?>(null) }
         var editor by remember { mutableStateOf<SavedPlace?>(null) }
         var confirmRemoval by remember { mutableStateOf<SavedPlace?>(null) }
         var captureJob by remember { mutableStateOf<Job?>(null) }
@@ -524,6 +526,13 @@ class LocationSnoozeActivity : ComponentActivity() {
                     ) {
                         Text(stringResource(if (capturing) R.string.location_capturing else R.string.location_capture))
                     }
+                    OutlinedButton(
+                        onClick = { addressSearch = true },
+                        enabled = !capturing,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.location_address_search))
+                    }
                     if (captureFailed) {
                         Text(
                             text = stringResource(R.string.location_capture_failed),
@@ -537,11 +546,30 @@ class LocationSnoozeActivity : ComponentActivity() {
             Spacer(modifier = Modifier.height(8.dp))
         }
 
+        if (addressSearch) {
+            AddressSearchDialog(onDismiss = { addressSearch = false }) { suggestion ->
+                addressSearch = false
+                selectedAddress = suggestion.label
+                editor = SavedPlace(
+                    id = place?.id ?: UUID.randomUUID().toString(),
+                    name = suggestion.name.take(80),
+                    latitude = suggestion.latitude,
+                    longitude = suggestion.longitude,
+                    radiusMeters = place?.radiusMeters ?: LocationSnoozes.DEFAULT_RADIUS_METERS,
+                    revision = ""
+                )
+            }
+        }
+
         editor?.let { target ->
-            EditPlace(target, onDismiss = { editor = null }) { updated ->
+            EditPlace(target, selectedAddress, onDismiss = {
+                editor = null
+                selectedAddress = null
+            }) { updated ->
                 LocationSnoozes.saveConfiguredPlace(context, updated)
                 place = LocationSnoozes.configuredPlace(context)
                 editor = null
+                selectedAddress = null
             }
         }
 
@@ -573,7 +601,12 @@ class LocationSnoozeActivity : ComponentActivity() {
 }
 
 @Composable
-private fun EditPlace(place: SavedPlace, onDismiss: () -> Unit, onSave: (SavedPlace) -> Unit) {
+private fun EditPlace(
+    place: SavedPlace,
+    selectedAddress: String?,
+    onDismiss: () -> Unit,
+    onSave: (SavedPlace) -> Unit
+) {
     var name by rememberSaveable(place.id) { mutableStateOf(place.name) }
     var radius by rememberSaveable(place.id) { mutableStateOf(place.radiusMeters.toString()) }
     val radiusMeters = radius.toIntOrNull()
@@ -584,7 +617,13 @@ private fun EditPlace(place: SavedPlace, onDismiss: () -> Unit, onSave: (SavedPl
         textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         title = { Text(stringResource(R.string.location_edit_place)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                selectedAddress?.let {
+                    Text(stringResource(R.string.location_address_confirm, it))
+                }
                 OutlinedTextField(
                     value = name, onValueChange = { name = it.take(80) }, singleLine = true,
                     label = { Text(stringResource(R.string.location_place_name)) }

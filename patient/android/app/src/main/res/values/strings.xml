@@ -1119,6 +1119,14 @@ Do you want to continue?</string>
     <string name="location_saved_places">Configured place</string>
     <string name="location_no_places">No place configured yet.</string>
     <string name="location_capture">Capture current GPS</string>
+    <string name="location_address_search">Search for an address</string>
+    <string name="location_address_disclosure">If you continue, typed search text is sent to Photon (photon.komoot.io) for suggestions. Dozync sends no medication data, saved places, or device location with the search.</string>
+    <string name="location_address_consent">Continue to search</string>
+    <string name="location_address_query">Street address or place name</string>
+    <string name="location_address_searching">Searching Photon?</string>
+    <string name="location_address_empty">No matches. Try a street, city, or place name.</string>
+    <string name="location_address_unavailable">Photon search is unavailable. You can close search and use your current location or edit your saved place.</string>
+    <string name="location_address_confirm">Selected address: %1$s. Review the name and radius, then tap Save to store this location on this device.</string>
     <string name="location_capturing">Getting GPS position…</string>
     <string name="location_capture_failed">No GPS fix. Try again where the device has a clear view of the sky.</string>
     <string name="location_edit_place">Configured place</string>
