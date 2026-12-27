@@ -503,7 +503,7 @@ class DataExporterArchivedAndSanitizationTest {
 
             val file = exporter.exportUserToCsv(user.userId)
             assertTrue("Filename '${file.name}' must contain expected Unicode substring '$expectedSubstring'", file.name.contains(expectedSubstring))
-            assertFalse("Filename '${file.name}' must not fallback to generic 'user'", file.name.startsWith("dosezy_export_user_"))
+            assertFalse("Filename '${file.name}' must not fallback to generic 'user'", file.name.startsWith("dozync_export_user_"))
         }
     }
 

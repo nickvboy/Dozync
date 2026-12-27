@@ -19,7 +19,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.saad2134.dosezy"
+        applicationId = "com.nickvboy.dozync"
         minSdk = 24
         targetSdk = 36
         versionCode = 39

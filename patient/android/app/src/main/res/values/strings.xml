@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Dosezy</string>
+    <string name="app_name">Dozync</string>
     <string name="app_tagline">Medicine Adherence Simplified</string>
 
     <!-- Navigation -->
@@ -233,31 +233,31 @@
     <string name="faq_online_docs_button">Open Online FAQs</string>
 
     <string name="faq_q_battery">Why did my alarm not ring or ring late?</string>
-    <string name="faq_a_battery">Aggressive battery optimization on some devices can delay or silence alarms. Set Dosezy\'s battery usage to Unrestricted (on Android 14+, tap the \"Allow background usage\" text, not just the switch) and grant Exact Alarms and Overlay permissions in Menu > Preferences > Permissions.</string>
+    <string name="faq_a_battery">Aggressive battery optimization on some devices can delay or silence alarms. Set Dozync\'s battery usage to Unrestricted (on Android 14+, tap the \"Allow background usage\" text, not just the switch) and grant Exact Alarms and Overlay permissions in Menu > Preferences > Permissions.</string>
 
     <string name="faq_q_privacy">Is my health data uploaded to the cloud?</string>
-    <string name="faq_a_privacy">No! Dosezy is 100% offline-first. Your prescriptions, adherence records, and personal profiles are stored strictly on your device in a local database with zero trackers. Syncing or sharing only occurs when you explicitly choose to share and select what you want to share.</string>
+    <string name="faq_a_privacy">No! Dozync is 100% offline-first. Your prescriptions, adherence records, and personal profiles are stored strictly on your device in a local database with zero trackers. Syncing or sharing only occurs when you explicitly choose to share and select what you want to share.</string>
 
     <string name="faq_q_grouped">What happens if multiple medicines are scheduled at the same time?</string>
-    <string name="faq_a_grouped">Dosezy combines them into a single grouped alarm screen with a shared checklist. You can tap \"Take All\" or review and check off each medication individually.</string>
+    <string name="faq_a_grouped">Dozync combines them into a single grouped alarm screen with a shared checklist. You can tap \"Take All\" or review and check off each medication individually.</string>
 
     <string name="faq_q_silence">Can I silence an alarm using physical buttons?</string>
     <string name="faq_a_silence">Yes! Pressing either the Volume Up or Volume Down button instantly silences audio and stops vibration without dismissing the reminder or requiring you to unlock your screen.</string>
 
     <string name="faq_q_adhd">What is the Intake Countdown Safeguard?</string>
-    <string name="faq_a_adhd">When you tap \"Take\", a safety timer starts. If you get distracted before taking your medicine, Dosezy sounds an automatic re-alert so no dose is forgotten.</string>
+    <string name="faq_a_adhd">When you tap \"Take\", a safety timer starts. If you get distracted before taking your medicine, Dozync sounds an automatic re-alert so no dose is forgotten.</string>
 
     <string name="faq_q_stock">How does inventory tracking and refill warnings work?</string>
-    <string name="faq_a_stock">Your stock count automatically decreases each time a dose is recorded as taken. When remaining pills reach or drop below your low-stock threshold, Dosezy displays a refill reminder banner.</string>
+    <string name="faq_a_stock">Your stock count automatically decreases each time a dose is recorded as taken. When remaining pills reach or drop below your low-stock threshold, Dozync displays a refill reminder banner.</string>
 
     <string name="faq_q_backup">How do I backup or transfer my data to a new phone?</string>
     <string name="faq_a_backup">Go to Menu > Backup &amp; Restore > Manual. Tap \"Export Full Backup\" to generate a portable .zip backup file. On your new device, tap \"Restore from Backup\" to import your entire history seamlessly.</string>
 
     <string name="faq_q_retro">Can I record a missed dose from yesterday?</string>
-    <string name="faq_a_retro">Yes! On the Schedule screen, select yesterday\'s date. Dosezy allows you to record missed doses within a 48-hour clinical window, updating inventory and logging an audit note.</string>
+    <string name="faq_a_retro">Yes! On the Schedule screen, select yesterday\'s date. Dozync allows you to record missed doses within a 48-hour clinical window, updating inventory and logging an audit note.</string>
 
     <string name="faq_q_timezone">What happens when I travel across time zones?</string>
-    <string name="faq_a_timezone">Dosezy keeps your medication schedule anchored to your daily local routine. Your dose alarms shift seamlessly with your new active timezone without needing manual recalibration.</string>
+    <string name="faq_a_timezone">Dozync keeps your medication schedule anchored to your daily local routine. Your dose alarms shift seamlessly with your new active timezone without needing manual recalibration.</string>
 
     <string name="faq_q_profiles">Can I manage medications for family members?</string>
     <string name="faq_a_profiles">Yes! Tap your profile icon or go to Menu > Manage Profiles to add separate profiles for children, elderly parents, or pets, each with their own isolated medication list and schedule.</string>
@@ -289,10 +289,10 @@
     <string name="manage_profile_title">Manage Profile</string>
 
     <!-- Setup / Onboarding Screens -->
-    <string name="setup_welcome_title">Welcome to Dosezy</string>
+    <string name="setup_welcome_title">Welcome to Dozync</string>
     <string name="setup_welcome_sub">Your personal medication assistant.</string>
     <string name="setup_features_title">Your Health, Simplified!</string>
-    <string name="setup_features_sub">Key features of Dosezy</string>
+    <string name="setup_features_sub">Key features of Dozync</string>
     <string name="setup_feat1_title">Never Miss a Dose</string>
     <string name="setup_feat1_desc">Receive timely reminders for every medication, ensuring you stay on track.</string>
     <string name="setup_feat2_title">Easy Medication Management</string>
@@ -365,8 +365,8 @@
     <string name="analytics_title">Medication Analytics</string>
     <string name="analytics_adherence_rate">Adherence Rate</string>
     <string name="analytics_adherence_sub">Overall scheduled doses taken</string>
-    <string name="analytics_using_since">Using Dosezy since %s</string>
-    <string name="analytics_using_today">Using Dosezy since today</string>
+    <string name="analytics_using_since">Using Dozync since %s</string>
+    <string name="analytics_using_today">Using Dozync since today</string>
     <string name="analytics_taken_on_time">Taken on Time</string>
     <string name="analytics_taken_late">Taken Late</string>
     <string name="analytics_missed_doses">Missed Doses</string>
@@ -393,7 +393,7 @@
     <string name="export_format_pdf_note">(Medical report in English)</string>
 
     <string name="menu_network_section">Network</string>
-    <string name="menu_cloud_config">Dosezy Cloud Configuration</string>
+    <string name="menu_cloud_config">Dozync Cloud Configuration</string>
     <string name="menu_check_updates">Check for Updates</string>
     <string name="menu_data_section">Data</string>
     <string name="optional">Optional</string>
@@ -428,23 +428,23 @@
     <string name="backup_section_manual">MANUAL</string>
     <string name="backup_tab_automatic">Automatic</string>
     <string name="backup_tab_manual">Manual</string>
-    <string name="backup_cloud_title">Dosezy Cloud</string>
+    <string name="backup_cloud_title">Dozync Cloud</string>
     <string name="backup_cloud_sub">Managed Caregiver &amp; Sync Platform</string>
     <string name="backup_cloud_desc">Optional managed cloud platform for real-time family sharing, caregiver remote monitoring, and automated multi-device synchronization without compromising data privacy.</string>
     <string name="backup_self_hosted_title">Self-Hosted Caregiver</string>
     <string name="backup_self_hosted_sub" formatted="false">100% Open Source &amp; Private</string>
-    <string name="backup_self_hosted_desc">Connect directly to your own self-hosted Dosezy server instance for complete data sovereignty, family caregiver dashboard, and private infrastructure control.</string>
+    <string name="backup_self_hosted_desc">Connect directly to your own self-hosted Dozync server instance for complete data sovereignty, family caregiver dashboard, and private infrastructure control.</string>
     <string name="backup_export_title">Export Full Backup (.zip)</string>
     <string name="backup_export_sub">Create portable backup archive</string>
     <string name="backup_export_desc">Create a portable .zip package containing all registered user profiles, active medications, custom photos, and adherence history logs.</string>
     <string name="backup_export_btn">Export Full Backup</string>
     <string name="backup_import_title">Import Backup (.zip)</string>
     <string name="backup_import_sub">Restore profiles &amp; adherence logs</string>
-    <string name="backup_import_desc">Select a Dosezy backup .zip file to restore profiles, custom photos, schedules, and active alarms seamlessly across versions.</string>
+    <string name="backup_import_desc">Select a Dozync backup .zip file to restore profiles, custom photos, schedules, and active alarms seamlessly across versions.</string>
     <string name="backup_import_btn">Select &amp; Import Backup</string>
     <string name="backup_privacy_title">Privacy &amp; Version Compatibility</string>
     <string name="backup_privacy_point1">Privacy First: All exported backup archives remain strictly local on your device. Zero external data tracking or hidden analytics telemetries.</string>
-    <string name="backup_privacy_point2">Version Compatibility: Intelligent JSON parsing guarantees seamless backup export and import across past, present, and future Dosezy app versions.</string>
+    <string name="backup_privacy_point2">Version Compatibility: Intelligent JSON parsing guarantees seamless backup export and import across past, present, and future Dozync app versions.</string>
     <string name="backup_privacy_point3">Multi-Profile Support: Preserves and restores all patient profiles, custom avatar photos, and medication definitions intact.</string>
     <string name="backup_privacy_point4">• ⚡ Auto Alarm Sync: AlarmManager schedules are immediately re-activated post-import so no dose reminder is missed.</string>
     <string name="backup_status_packaging">Packaging backup archive…</string>
@@ -455,7 +455,7 @@
 
     <!-- Profile Import Dialog -->
     <string name="import_dialog_title">Import Profile Packages</string>
-    <string name="import_dialog_desc">Select which patient profiles to restore into your active Dosezy database.</string>
+    <string name="import_dialog_desc">Select which patient profiles to restore into your active Dozync database.</string>
     <string name="import_profiles_found">Patient Profiles Found in Archive</string>
     <string name="import_no_profiles_found">No profiles found in this backup archive.</string>
     <string name="import_existing_profile_badge">EXISTS LOCALLY</string>
@@ -520,14 +520,14 @@ Do you want to continue?</string>
     <string name="dialog_delete_med_msg">Are you sure you want to delete this medication? This action cannot be undone.</string>
     <string name="backup_coming_soon">COMING SOON</string>
     <string name="backup_restore_title">Restore from Backup (.zip)</string>
-    <string name="backup_restore_desc">Restore patient profiles, custom photos, medication schedules, and active alarms from a previously exported Dosezy .zip archive.</string>
+    <string name="backup_restore_desc">Restore patient profiles, custom photos, medication schedules, and active alarms from a previously exported Dozync .zip archive.</string>
     <string name="backup_restore_btn">Restore from Backup</string>
     <string name="import_from_server_or_backup">Import from server/backup</string>
     <string name="tab_cloud_server">Cloud / Server</string>
     <string name="tab_local_file">Local File</string>
     <string name="local_backup_card_title">Restore from Local File</string>
     <string name="cloud_sync_locked_desc">Automated caregiver cloud sync and self-hosted server connections are currently in development and will be available in an upcoming update.</string>
-    <string name="local_backup_select_desc">Select a previously exported Dosezy .zip archive from your device or Google Drive to restore your patient profiles, medications, and schedules.</string>
+    <string name="local_backup_select_desc">Select a previously exported Dozync .zip archive from your device or Google Drive to restore your patient profiles, medications, and schedules.</string>
     <string name="local_backup_select_btn">Select .zip Backup File</string>
     <string name="import_source_dialog_title">Import Patient Data</string>
     <string name="import_source_dialog_sub">Choose your backup source to restore patient profiles, medications, and schedules.</string>
@@ -668,12 +668,12 @@ Do you want to continue?</string>
     <string name="notif_nagging_text_continuous">Reminder #%1$d: Dose scheduled for %2$s is still pending.</string>
 
     <!-- Home Screen Widget (#48) -->
-    <string name="widget_title">Dosezy Today</string>
+    <string name="widget_title">Dozync Today</string>
     <string name="widget_no_meds">No upcoming doses</string>
     <string name="widget_all_taken">All doses taken today! 🎉</string>
     <string name="widget_tap_to_open">Tap to open app</string>
     <string name="widget_no_profile">No profile created</string>
-    <string name="widget_open_app">Open Dosezy to set up</string>
+    <string name="widget_open_app">Open Dozync to set up</string>
     <string name="widget_taken_summary">%1$d / %2$d taken</string>
     <string name="widget_all_completed">All doses completed! 🎉</string>
     <string name="widget_no_doses_today">No doses scheduled today</string>
@@ -706,8 +706,8 @@ Do you want to continue?</string>
     <string name="dialog_delete_permanent_msg">Are you sure you want to permanently erase %1$s? All past intake history and reports for this medicine will be deleted.</string>
     <string name="help_github_issues_title">Report an Issue</string>
     <string name="help_github_issues_desc">Submit bug reports or suggest new features on GitHub</string>
-    <string name="menu_about_dosezy">About Dosezy</string>
-    <string name="about_title">About Dosezy</string>
+    <string name="menu_about_dosezy">About Dozync</string>
+    <string name="about_title">About Dozync</string>
     <string name="about_tagline">Private, offline-first medication companion built for patients and caregivers.</string>
     <string name="about_star_github">Star on GitHub</string>
     <string name="about_star_github_desc">Support our open-source project by giving a star on GitHub</string>
@@ -803,7 +803,7 @@ Do you want to continue?</string>
     <string name="pharmacy_order_date_header">Date: %1$s</string>
     <string name="pharmacy_order_supply_header">Order for %1$d Days Supply:</string>
     <string name="pharmacy_order_footer_confirm">Please confirm availability and delivery. Thank you!</string>
-    <string name="pharmacy_order_footer_brand">Generated via Dosezy (Your Medication companion)</string>
+    <string name="pharmacy_order_footer_brand">Generated via Dozync (Your Medication companion)</string>
     <string name="menu_pharmacy_order">Pharmacy Refill Order</string>
     <string name="menu_pharmacy_order_desc">Create and send refill orders to your pharmacist or chemist via email or chat</string>
     <string name="pharmacy_order_markdown_preview">Message Preview</string>
@@ -874,7 +874,7 @@ Do you want to continue?</string>
     <string name="about_partner_name">Attenomy</string>
     <string name="about_partner_role">Publishing Partner</string>
     <string name="about_partner_website">Official Website</string>
-    <string name="about_features_title">Why Dosezy?</string>
+    <string name="about_features_title">Why Dozync?</string>
     <string name="about_feat_offline_title" formatted="false">100% Offline &amp; Private</string>
     <string name="about_feat_offline_desc">All data stays strictly on your device with zero cloud dependency and no trackers.</string>
     <string name="about_feat_smart_alarms_title">Reliable Alarms &amp; Timezones</string>
@@ -979,7 +979,7 @@ Do you want to continue?</string>
     <string name="pref_lockscreen_details_title">Show Details on Lock Screen</string>
     <string name="pref_lockscreen_details_desc">Display medication names and dosages on the lock screen. When turned off, details remain hidden until the device is unlocked.</string>
     <string name="disclaimer_dialog_title">Medical &amp; Legal Disclaimer</string>
-    <string name="disclaimer_dialog_summary">Dosezy is an automated digital reminder utility and is NOT a regulated medical device. It does not provide medical diagnosis, dosage calculations, or clinical advice. Always consult your physician or healthcare provider for prescription instructions.</string>
+    <string name="disclaimer_dialog_summary">Dozync is an automated digital reminder utility and is NOT a regulated medical device. It does not provide medical diagnosis, dosage calculations, or clinical advice. Always consult your physician or healthcare provider for prescription instructions.</string>
     <string name="disclaimer_checkbox_consent">I understand and accept the Medical Disclaimer and Terms of Service.</string>
     <string name="disclaimer_action_agree">Accept &amp; Continue</string>
     <string name="disclaimer_link_medical">Medical Disclaimer</string>
@@ -990,8 +990,10 @@ Do you want to continue?</string>
     <string name="about_legal_privacy_desc">Data protection and privacy policy</string>
     <string name="about_legal_terms_desc">Terms of service and software license</string>
     <string name="emergency_dispatch_warning_title">Emergency Notice</string>
-    <string name="emergency_dispatch_warning_desc">Dosezy is not an emergency dispatch provider or substitute for 911/112. In a life-threatening crisis, dial your local emergency services directly. Verify that the displayed emergency number matches your physical location.</string>
-    <string name="pdf_report_disclaimer_footer">Dosezy Medicine Tracker • Self-Reported Informational Log (Non-Clinical)</string>
+    <string name="emergency_dispatch_warning_desc">Dozync is not an emergency dispatch provider or substitute for 911/112. In a life-threatening crisis, dial your local emergency services directly. Verify that the displayed emergency number matches your physical location.</string>
+    <string name="pdf_report_title">%1$s - Patient Health &amp; Medication Report</string>
+    <string name="pdf_report_page_title">%1$s Report - %2$s</string>
+    <string name="pdf_report_disclaimer_footer">Dozync Medicine Tracker • Self-Reported Informational Log (Non-Clinical)</string>
     <string name="pharmacy_refill_estimation_disclaimer">Notice: Refill quantities are estimated approximations based on logged frequency. Verify with your pharmacist or physician.</string>
     <string name="alarm_unlock_to_view_details">Unlock to view details</string>
     <string name="alarm_lockscreen_privacy_title">Medication Details Hidden</string>
@@ -1097,4 +1099,51 @@ Do you want to continue?</string>
     <string name="cd_error">Error</string>
     <string name="backup_no_connected_instances">No connected instances yet</string>
     <string name="backup_connect_instance_btn">Connect an Instance</string>
+
+    <!-- Location verification for Mark as Taken -->
+    <string name="location_settings_title">Location verification</string>
+    <string name="location_permission_setup_notice">Set up Location Verification (optional)</string>
+    <string name="location_open_permission_settings">Open permission settings</string>
+    <string name="location_open_settings_link">Open location settings</string>
+    <string name="location_setup_explanation">Optional: Require your device to be near a saved place when you tap Mark as Taken. You can set it up now or later under Notifications and Alarms.</string>
+    <string name="location_preferences_value">Verify location when marking doses taken</string>
+    <string name="location_opt_in">Require location to Mark as Taken</string>
+    <string name="location_opt_in_explanation">Saved coordinates stay on this device. Location is checked only when you tap Mark as Taken. Arrival alone never records a dose.</string>
+    <string name="location_permissions_section_title">Location permission</string>
+    <string name="location_permission_granted_summary">Precise location is granted. Location is only checked on demand when you tap Mark as Taken.</string>
+    <string name="location_foreground_explanation">Allow precise location while using the app to capture your place and verify your distance when you tap Mark as Taken.</string>
+    <string name="location_allow_precise">Allow precise location</string>
+    <string name="location_open_app_settings">Open app permissions</string>
+    <string name="location_services_off">Device location is off. Turn on location services to verify Mark as Taken.</string>
+    <string name="location_open_services">Open device location settings</string>
+    <string name="location_saved_places">Configured place</string>
+    <string name="location_no_places">No place configured yet.</string>
+    <string name="location_capture">Capture current GPS</string>
+    <string name="location_capturing">Getting GPS position…</string>
+    <string name="location_capture_failed">No GPS fix. Try again where the device has a clear view of the sky.</string>
+    <string name="location_edit_place">Configured place</string>
+    <string name="location_edit">Edit</string>
+    <string name="location_remove">Remove</string>
+    <string name="location_place_name">Place name</string>
+    <string name="location_radius_field">Allowed radius in meters</string>
+    <string name="location_radius_range">%1$d–%2$d m</string>
+    <string name="location_radius_value">Radius: %1$d m</string>
+    <string name="location_remove_title">Remove %1$s?</string>
+    <string name="location_remove_explanation">Mark as Taken will no longer check your location until you configure a place again.</string>
+    <string name="location_take_checking_title">Checking location</string>
+    <string name="location_take_checking_place">Verifying you are near %1$s…</string>
+    <string name="location_take_checking_body">Verifying your current location…</string>
+    <string name="location_take_scheduled_time">Scheduled for %1$s</string>
+    <string name="location_take_in_range_message">In range of %1$s (%2$d m / %3$d m)</string>
+    <string name="location_take_with_schedule">%1$s • Scheduled %2$s</string>
+    <string name="location_take_too_far_title">Outside configured area</string>
+    <string name="location_take_too_far_body">You are %1$d m from %2$s (must be within %3$d m).</string>
+    <string name="location_take_unavailable_title">Location unavailable</string>
+    <string name="location_take_unavailable_permission">Precise location permission is required to verify you are within %2$d m of %1$s.</string>
+    <string name="location_take_unavailable_services">Device location is turned off. Turn on location services to verify you are within %2$d m of %1$s.</string>
+    <string name="location_take_unavailable_stale">Your latest GPS fix is too old to verify you are within %2$d m of %1$s.</string>
+    <string name="location_take_unavailable_inaccurate">Current GPS accuracy is too low to verify you are within %2$d m of %1$s.</string>
+    <string name="location_take_unavailable_no_fix">Could not get a fresh GPS fix to verify you are within %2$d m of %1$s.</string>
+    <string name="location_take_reminder_remains_active">This reminder stays active. Location alone never marks a dose taken.</string>
+    <string name="location_take_retry">Try again</string>
 </resources>

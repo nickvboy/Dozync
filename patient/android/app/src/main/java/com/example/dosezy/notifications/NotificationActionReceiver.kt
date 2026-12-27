@@ -175,6 +175,26 @@ class NotificationActionReceiver : BroadcastReceiver() {
             targetIds.distinct()
         }
 
+        if (action == "TAKEN_ACTION" &&
+            com.example.dosezy.notifications.location.LocationSnoozes.isTakeVerificationRequired(context) &&
+            finalAllIds.isNotEmpty()
+        ) {
+            val scheduledTimeStr = intent?.getStringExtra(MedicineAlarmReceiver.EXTRA_SCHEDULED_TIME)
+                ?.takeIf { it.isNotBlank() }
+                ?: firstEntry?.scheduledDateTime?.format(DateTimeFormatter.ofPattern("h:mm a"))
+                ?: ""
+            val isIntakeReAlert = intent?.getBooleanExtra(MedicineAlarmReceiver.EXTRA_IS_INTAKE_REALERT, false) ?: false
+            val verifyIntent = com.example.dosezy.notifications.location.LocationSnoozeActivity.verifyTake(
+                context = context,
+                entryId = primaryEntryId,
+                entryIds = ArrayList(finalAllIds),
+                scheduledTime = scheduledTimeStr,
+                isIntakeReAlert = isIntakeReAlert
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(verifyIntent)
+            return
+        }
+
         // Cancel notification for both Taken and Snooze actions (and dismiss stale notifications when no actionable entries remain)
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager

@@ -1,5 +1,7 @@
 package com.example.dosezy.notifications
 
+import com.example.dosezy.notifications.location.LocationSnoozes
+
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -49,6 +51,7 @@ class SystemBootAlarmReceiver : BroadcastReceiver() {
         try { wakeLock?.acquire(30 * 1000L) } catch (_: Exception) {}
         CoroutineScope(Dispatchers.IO).launch {
             try {
+                LocationSnoozes.restore(context)
                 MedicineAlarmReceiver.rescheduleAllAlarmsGlobal(context)
             } finally {
                 try { wakeLock?.let { if (it.isHeld) it.release() } } catch (_: Exception) {}

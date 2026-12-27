@@ -38,6 +38,9 @@ class DosezyApplication : Application(), ImageLoaderFactory
 
         // Guard: Core library desugaring enables java.time on API 24+; reschedule alarms on app startup across all supported versions to prevent silent alarm loss
         medicineNotificationManager.rescheduleAllAlarmsForAllUsers()
+        CoroutineScope(Dispatchers.IO).launch {
+            com.example.dosezy.notifications.location.LocationSnoozes.restore(this@DosezyApplication)
+        }
     }
 
     override fun newImageLoader(): ImageLoader {

@@ -1,6 +1,8 @@
 package com.example.dosezy.ui.components
 
 import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -24,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.BatteryStd
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.WorkOutline
@@ -53,6 +56,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.example.dosezy.R
+import com.example.dosezy.notifications.location.LocationSnoozeActivity
+import com.example.dosezy.notifications.location.LocationSnoozes
 import com.example.dosezy.utils.NotificationUtils
 import kotlinx.coroutines.delay
 
@@ -73,10 +79,17 @@ fun NotificationStatusDialog(
     val context = LocalContext.current
     var notificationStatuses by remember { mutableStateOf<List<NotificationStatus>>(emptyList()) }
     var refreshCounter by remember { mutableStateOf(0) }
+    var showLocationSetup by remember(context) {
+        mutableStateOf(!LocationSnoozes.isPermissionSetupComplete(context))
+    }
+    val locationSetup = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        refreshCounter++
+    }
 
     // Auto-refresh status every 2 seconds
     LaunchedEffect(refreshCounter) {
         notificationStatuses = createNotificationStatuses(context)
+        showLocationSetup = !LocationSnoozes.isPermissionSetupComplete(context)
     }
 
     // Auto-refresh loop
@@ -142,6 +155,12 @@ fun NotificationStatusDialog(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    if (showLocationSetup) {
+                        LocationSnoozeSetupNotice(
+                            onClick = { locationSetup.launch(LocationSnoozeActivity.settingsLink(context)) }
+                        )
+                    }
+
                     if (needsFixing.isNotEmpty()) {
                         Text(
                             text = stringResource(com.example.dosezy.R.string.notif_status_group_needs_fixing),
@@ -206,6 +225,41 @@ fun NotificationStatusDialog(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun LocationSnoozeSetupNotice(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(imageVector = Icons.Default.LocationOn, contentDescription = null)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = stringResource(R.string.location_permission_setup_notice),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = stringResource(R.string.location_opt_in_explanation),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = null,
+                modifier = Modifier.mirrorInRtl()
+            )
         }
     }
 }

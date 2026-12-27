@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.dosezy.R
@@ -43,7 +44,7 @@ fun LoadingScreen(
             // App Logo/Icon
             androidx.compose.foundation.Image(
                 painter = painterResource(id = R.drawable.loader_icon),
-                contentDescription = "Dosezy Logo",
+                contentDescription = stringResource(R.string.app_name),
                 modifier = Modifier.size(120.dp)
             )
 

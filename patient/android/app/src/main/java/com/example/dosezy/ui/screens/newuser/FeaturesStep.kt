@@ -35,6 +35,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.TextButton
+import com.example.dosezy.notifications.location.LocationSnoozeActivity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -151,5 +154,12 @@ fun FeaturesPage() {
             title = stringResource(R.string.setup_feat3_title),
             description = stringResource(R.string.setup_feat3_desc)
         )
+
+        val context = LocalContext.current
+        Spacer(modifier = Modifier.height(24.dp))
+        Text(stringResource(R.string.location_setup_explanation))
+        TextButton(onClick = { context.startActivity(LocationSnoozeActivity.settings(context)) }) {
+            Text(stringResource(R.string.location_settings_title))
+        }
     }
 }

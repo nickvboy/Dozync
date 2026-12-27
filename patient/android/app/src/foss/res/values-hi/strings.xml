@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_support_dev_title">विकास का समर्थन करें</string>
-    <string name="about_support_dev_desc" formatted="false">Dosezy पूरी तरह से मुफ़्त, सुरक्षित और विज्ञापन-मुक्त है। आपका दान प्रोजेक्ट को आगे बढ़ाने में मदद करता है!</string>
+    <string name="about_support_dev_desc" formatted="false">Dozync पूरी तरह से मुफ़्त, सुरक्षित और विज्ञापन-मुक्त है। आपका दान प्रोजेक्ट को आगे बढ़ाने में मदद करता है!</string>
     <string name="about_buymeacoffee">Buy Me a Coffee पर सहयोग करें</string>
     <string name="about_buymeacoffee_desc">कार्ड या PayPal के ज़रिए BuyMeACoffee पर दान करें</string>
     <string name="about_crypto_donations">क्रिप्टोकरेंसी दान</string>

@@ -517,6 +517,10 @@ class ScheduleRepository(private val database: DosezyDatabase) {
             }
         }
 
+        if (context != null) {
+            com.example.dosezy.notifications.location.LocationSnoozes.cancelEntry(context, entryId)
+        }
+
         // 5. Synchronize active slot notifications, cancel armed alarms, and update widgets
         // Guard: Pass post-update status snapshot (never stale PENDING) so recordDoseTaken is not treated as an undo (#BUG-STALE-SLOT-SYNC)
         if (context != null && syncSlotNotification) {
@@ -632,7 +636,9 @@ class ScheduleRepository(private val database: DosezyDatabase) {
                     // Guard: Load active medicines map so entries belonging to archived medicines never keep notifications or nagging alarms alive
                     val activeMedsById = database.medicineDao().getActiveMedicinesByUserDirect(entry.userId).associateBy { it.medicineId }
                     // Guard: Include entry in remainingPending if its status is PENDING (e.g. on undo) so cohort notification is restored (#BUG-03)
+                    val locationPaused = com.example.dosezy.notifications.location.LocationSnoozes.activeEntryIds(context)
                     val remainingPending = slotEntries.filter {
+                        it.entryId !in locationPaused &&
                         !it.entryId.startsWith("PRN_") &&
                         it.status == MedicationStatus.PENDING &&
                         it.medicineId in activeMedsById &&
@@ -647,7 +653,7 @@ class ScheduleRepository(private val database: DosezyDatabase) {
                             alarmScheduler.cancelSlotAlarm(entry.userId, entry.scheduledDateTime)
                             slotEntries.forEach { slotEntry ->
                                 alarmScheduler.cancelAlarm(slotEntry, rearmSiblings = false)
-                                alarmScheduler.cancelSnooze(slotEntry.entryId)
+                                alarmScheduler.cancelSnooze(slotEntry.entryId, cancelLocation = slotEntry.entryId !in locationPaused)
                                 alarmScheduler.cancelNagging(slotEntry.entryId)
                                 alarmScheduler.cancelIntakeSafeguardAlarm(slotEntry.entryId)
                             }

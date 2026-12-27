@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Dosezy</string>
+    <string name="app_name">Dozync</string>
     <string name="app_tagline">Прием лекарств - это просто</string>
 
     <string name="nav_home">Главная</string>
@@ -199,13 +199,13 @@
     <string name="faq_online_docs_button">Открыть онлайн-FAQ</string>
 
     <string name="faq_q_battery">Почему будильник не сработал или сработал с опозданием?</string>
-    <string name="faq_a_battery">Агрессивная оптимизация батареи может задерживать или глушить будильники. Выберите для Dosezy режим батареи «Не ограничено» (на Android 14+ нажмите на текст «Разрешить фоновую работу», не только на переключатель) и выдайте разрешения в Меню > Настройки > Разрешения.</string>
+    <string name="faq_a_battery">Агрессивная оптимизация батареи может задерживать или глушить будильники. Выберите для Dozync режим батареи «Не ограничено» (на Android 14+ нажмите на текст «Разрешить фоновую работу», не только на переключатель) и выдайте разрешения в Меню > Настройки > Разрешения.</string>
 
     <string name="faq_q_privacy">Загружаются ли мои медицинские данные в облако?</string>
-    <string name="faq_a_privacy">Нет! Dosezy работает на 100% оффлайн. Ваши лекарства и история хранятся исключительно на вашем устройстве без трекеров. Синхронизация или передача данных происходит только тогда, когда вы сами явно выбираете, чем хотите поделиться.</string>
+    <string name="faq_a_privacy">Нет! Dozync работает на 100% оффлайн. Ваши лекарства и история хранятся исключительно на вашем устройстве без трекеров. Синхронизация или передача данных происходит только тогда, когда вы сами явно выбираете, чем хотите поделиться.</string>
 
     <string name="faq_q_grouped">Что происходит, если несколько лекарств назначены на одно время?</string>
-    <string name="faq_a_grouped">Dosezy объединяет их в один экран будильника со списком. Вы можете нажать \"Принять все\" или отметить каждое лекарство отдельно.</string>
+    <string name="faq_a_grouped">Dozync объединяет их в один экран будильника со списком. Вы можете нажать \"Принять все\" или отметить каждое лекарство отдельно.</string>
 
     <string name="faq_q_silence">Можно ли заглушить будильник кнопками громкости?</string>
     <string name="faq_a_silence">Да! Нажатие кнопки увеличения или уменьшения громкости мгновенно заглушает звук и вибрацию, не отменяя напоминание.</string>
@@ -214,16 +214,16 @@
     <string name="faq_a_adhd">При нажатии \"Принять\" запускается таймер безопасности. Если вы отвлечетесь до приема лекарства, приложение напомнит снова.</string>
 
     <string name="faq_q_stock">Как работает учет запасов и напоминания о пополнении?</string>
-    <string name="faq_a_stock">Количество таблеток автоматически уменьшается при каждой отметке приема. При достижении порога Dosezy напомнит пополнить запас.</string>
+    <string name="faq_a_stock">Количество таблеток автоматически уменьшается при каждой отметке приема. При достижении порога Dozync напомнит пополнить запас.</string>
 
     <string name="faq_q_backup">Как создать резервную копию или перенести данные на новый телефон?</string>
     <string name="faq_a_backup">Перейдите в Меню > Резервное Копирование и Восстановление > Вручную. Нажмите \"Экспортировать копию\", чтобы создать переносимый .zip-архив, а на новом устройстве выберите \"Восстановить из копии\".</string>
 
     <string name="faq_q_retro">Могу ли я отметить пропущенный прием за вчерашний день?</string>
-    <string name="faq_a_retro">Да! На экране расписания выберите вчерашнюю дату. Dosezy позволяет отметить прием в течение 48 часов с пересчетом запаса.</string>
+    <string name="faq_a_retro">Да! На экране расписания выберите вчерашнюю дату. Dozync позволяет отметить прием в течение 48 часов с пересчетом запаса.</string>
 
     <string name="faq_q_timezone">Что происходит при смене часового пояса?</string>
-    <string name="faq_a_timezone">Dosezy сохраняет расписание привязанным к вашему местному распорядку дня. Напоминания плавно подстраиваются под новый пояс.</string>
+    <string name="faq_a_timezone">Dozync сохраняет расписание привязанным к вашему местному распорядку дня. Напоминания плавно подстраиваются под новый пояс.</string>
 
     <string name="faq_q_profiles">Могу ли я вести учет лекарств для членов семьи?</string>
     <string name="faq_a_profiles">Да! Нажмите на значок профиля или перейдите в Меню > Управление профилями, чтобы создать отдельные профили для близких или питомцев.</string>
@@ -238,10 +238,10 @@
     <string name="emergency_police">Полиция</string>
     <string name="manage_profile_title">Управление профилем</string>
 
-    <string name="setup_welcome_title">Добро пожаловать в Dosezy</string>
+    <string name="setup_welcome_title">Добро пожаловать в Dozync</string>
     <string name="setup_welcome_sub">Ваш личный помощник по приему лекарств.</string>
     <string name="setup_features_title">Ваше здоровье - это просто!</string>
-    <string name="setup_features_sub">Ключевые возможности Dosezy</string>
+    <string name="setup_features_sub">Ключевые возможности Dozync</string>
     <string name="setup_feat1_title">Никогда не пропускайте прием</string>
     <string name="setup_feat1_desc">Получайте своевременные напоминания о каждом лекарстве.</string>
     <string name="setup_feat2_title">Удобное управление лекарствами</string>
@@ -335,8 +335,8 @@
     <string name="analytics_title">Аналитика Приема Лекарств</string>
     <string name="analytics_adherence_rate">Уровень Соблюдения</string>
     <string name="analytics_adherence_sub">Принятые запланированные дозы</string>
-    <string name="analytics_using_since">Использует Dosezy с %s</string>
-    <string name="analytics_using_today">Использует Dosezy с сегодняшнего дня</string>
+    <string name="analytics_using_since">Использует Dozync с %s</string>
+    <string name="analytics_using_today">Использует Dozync с сегодняшнего дня</string>
     <string name="analytics_taken_on_time">Принято Вовремя</string>
     <string name="analytics_taken_late">Принято с Опозданием</string>
     <string name="analytics_missed_doses">Пропущенные Дозы</string>
@@ -363,7 +363,7 @@
     <string name="export_format_pdf_note">(Медицинский отчет на английском)</string>
 
     <string name="menu_network_section">Сеть</string>
-    <string name="menu_cloud_config">Настройки облака Dosezy</string>
+    <string name="menu_cloud_config">Настройки облака Dozync</string>
     <string name="menu_check_updates">Проверить обновления</string>
     <string name="menu_data_section">Данные</string>
     <string name="optional">Необязательно</string>
@@ -395,7 +395,7 @@
     <string name="backup_header_sub">Защитите свои лекарства, расписание и историю приёма.</string>
     <string name="backup_storage_note">Файлы резервных копий сохраняются в формате .zip и легко переносятся.</string>
     <string name="backup_offline_badge" formatted="false">100% локально и конфиденциально</string>
-    <string name="backup_cloud_title">Dosezy Cloud</string>
+    <string name="backup_cloud_title">Dozync Cloud</string>
     <string name="backup_cloud_sub">Управляемая платформа синхронизации и ухода</string>
     <string name="backup_cloud_desc">Опциональная облачная платформа для семейного доступа, удаленного контроля ухаживающими и автосинхронизации с полной конфиденциальностью.</string>
     <string name="backup_export_title">Экспорт полной резервной копии (.zip)</string>
@@ -448,7 +448,7 @@
     <string name="backup_tab_manual">Вручную</string>
     <string name="backup_self_hosted_title">Собственный сервер опекуна</string>
     <string name="backup_self_hosted_sub" formatted="false">100% открытый исходный код и приватность</string>
-    <string name="backup_self_hosted_desc">Подключайтесь напрямую к собственному серверу Dosezy для полного суверенитета данных, панели ухода и независимого контроля.</string>
+    <string name="backup_self_hosted_desc">Подключайтесь напрямую к собственному серверу Dozync для полного суверенитета данных, панели ухода и независимого контроля.</string>
     <string name="backup_status_inspecting">Проверка архива резервной копии...</string>
     <string name="backup_status_no_profiles">В архиве резервной копии не найдено профилей.</string>
     <string name="backup_status_packaging">Создание архива резервной копии...</string>
@@ -492,7 +492,7 @@
     <string name="tab_local_file">Локальный файл</string>
     <string name="local_backup_card_title">Восстановить из локального файла</string>
     <string name="cloud_sync_locked_desc">Облачная синхронизация для ухода и подключение к собственному серверу находятся в разработке и появятся в следующем обновлении.</string>
-    <string name="local_backup_select_desc">Выберите ранее экспортированный .zip-архив Dosezy на устройстве или Google Диске для восстановления данных.</string>
+    <string name="local_backup_select_desc">Выберите ранее экспортированный .zip-архив Dozync на устройстве или Google Диске для восстановления данных.</string>
     <string name="local_backup_select_btn">Выбрать файл резервной копии (.zip)</string>
     <string name="import_source_dialog_title">Импорт данных пациента</string>
     <string name="import_source_dialog_sub">Выберите источник резервной копии для восстановления профилей, лекарств и расписания.</string>
@@ -625,12 +625,12 @@
     <string name="notif_nagging_text">Напоминание %1$d/%2$d: Прием %3$s все еще ожидает подтверждения.</string>
     <string name="notif_nagging_text_continuous">Напоминание #%1$d: Прием %2$s все еще ожидает подтверждения.</string>
 
-    <string name="widget_title">Dosezy Сегодня</string>
+    <string name="widget_title">Dozync Сегодня</string>
     <string name="widget_no_meds">Нет предстоящих приемов</string>
     <string name="widget_all_taken">Все лекарства на сегодня приняты! 🎉</string>
     <string name="widget_tap_to_open">Нажмите, чтобы открыть приложение</string>
     <string name="widget_no_profile">Профиль не создан</string>
-    <string name="widget_open_app">Откройте Dosezy для настройки</string>
+    <string name="widget_open_app">Откройте Dozync для настройки</string>
     <string name="widget_taken_summary">%1$d из %2$d принято</string>
     <string name="widget_all_completed">Все приемы выполнены! 🎉</string>
     <string name="widget_no_doses_today">На сегодня ничего не запланировано</string>
@@ -663,8 +663,8 @@
     <string name="dialog_delete_permanent_msg">Вы уверены, что хотите навсегда удалить %1$s? Вся история приемов будет удалена.</string>
     <string name="help_github_issues_title">Сообщить о проблеме</string>
     <string name="help_github_issues_desc">Сообщить об ошибке или предложить функцию на GitHub</string>
-    <string name="menu_about_dosezy">О Dosezy</string>
-    <string name="about_title">О Dosezy</string>
+    <string name="menu_about_dosezy">О Dozync</string>
+    <string name="about_title">О Dozync</string>
     <string name="about_tagline">Конфиденциальный оффлайн-помощник по приему лекарств для пациентов и близких.</string>
     <string name="about_star_github">Поставить звезду на GitHub</string>
     <string name="about_star_github_desc">Поддержите наш проект с открытым исходным кодом звездой на GitHub</string>
@@ -770,7 +770,7 @@
     <string name="pharmacy_order_date_header">Дата: %1$s</string>
     <string name="pharmacy_order_supply_header">Заказ на %1$d дн. запаса:</string>
     <string name="pharmacy_order_footer_confirm">Пожалуйста, подтвердите наличие и доставку. Спасибо!</string>
-    <string name="pharmacy_order_footer_brand">Сформировано в Dosezy (Ваш помощник по приему лекарств)</string>
+    <string name="pharmacy_order_footer_brand">Сформировано в Dozync (Ваш помощник по приему лекарств)</string>
     <string name="menu_pharmacy_order">Заказ в аптеку</string>
     <string name="menu_pharmacy_order_desc">Создавайте и отправляйте заказы лекарств фармацевту или в аптеку по эл. почте или в чате</string>
     <string name="pharmacy_order_markdown_preview">Предпросмотр сообщения</string>
@@ -841,7 +841,7 @@
     <string name="about_partner_name">Attenomy</string>
     <string name="about_partner_role">Издательский партнер</string>
     <string name="about_partner_website">Официальный сайт</string>
-    <string name="about_features_title">Почему Dosezy?</string>
+    <string name="about_features_title">Почему Dozync?</string>
     <string name="about_feat_offline_title" formatted="false">100% офлайн и конфиденциально</string>
     <string name="about_feat_offline_desc">Все данные хранятся только на вашем устройстве без облаков и отслеживания.</string>
     <string name="about_feat_smart_alarms_title">Точные будильники и часовые пояса</string>
@@ -945,7 +945,7 @@
     <string name="pref_lockscreen_details_title">Показывать подробности на экране блокировки</string>
     <string name="pref_lockscreen_details_desc">Показывать названия и дозировки лекарств на экране блокировки. Если выключено, данные скрыты до разблокировки устройства.</string>
     <string name="disclaimer_dialog_title">Медицинский и юридический отказ от ответственности</string>
-    <string name="disclaimer_dialog_summary">Dosezy - это цифровая утилита напоминаний, которая НЕ является медицинским изделием. Приложение не ставит диагнозы, не рассчитывает дозировки и не дает клинических рекомендаций. Всегда консультируйтесь с лечащим врачом или фармацевтом.</string>
+    <string name="disclaimer_dialog_summary">Dozync - это цифровая утилита напоминаний, которая НЕ является медицинским изделием. Приложение не ставит диагнозы, не рассчитывает дозировки и не дает клинических рекомендаций. Всегда консультируйтесь с лечащим врачом или фармацевтом.</string>
     <string name="disclaimer_checkbox_consent">Я понимаю и принимаю медицинский отказ от ответственности и условия обслуживания.</string>
     <string name="disclaimer_action_agree">Принять и продолжить</string>
     <string name="disclaimer_link_medical">Медицинский отказ</string>
@@ -956,8 +956,8 @@
     <string name="about_legal_privacy_desc">Защита данных и политика конфиденциальности</string>
     <string name="about_legal_terms_desc">Условия использования и лицензия на ПО</string>
     <string name="emergency_dispatch_warning_title">Экстренное уведомление</string>
-    <string name="emergency_dispatch_warning_desc">Dosezy не является диспетчерской службой и не заменяет вызов 112/911. При угрозе жизни немедленно звоните в местную службу экстренной помощи. Убедитесь, что номер соответствует вашему региону.</string>
-    <string name="pdf_report_disclaimer_footer">Dosezy Трекер Лекарств • Информационный журнал самоотчета (Неклинический)</string>
+    <string name="emergency_dispatch_warning_desc">Dozync не является диспетчерской службой и не заменяет вызов 112/911. При угрозе жизни немедленно звоните в местную службу экстренной помощи. Убедитесь, что номер соответствует вашему региону.</string>
+    <string name="pdf_report_disclaimer_footer">Dozync Трекер Лекарств • Информационный журнал самоотчета (Неклинический)</string>
     <string name="pharmacy_refill_estimation_disclaimer">Примечание: Количество для пополнения является приблизительным на основе частоты приема. Уточняйте у врача или фармацевта.</string>
     <string name="alarm_unlock_to_view_details">Разблокируйте для просмотра деталей</string>
     <string name="alarm_lockscreen_privacy_title">Информация о лекарствах скрыта</string>

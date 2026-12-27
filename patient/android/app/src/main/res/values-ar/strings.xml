@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Dosezy</string>
+    <string name="app_name">Dozync</string>
     <string name="app_tagline">الالتزام بالدواء بشكل مبسط</string>
 
     <string name="nav_home">الرئيسية</string>
@@ -199,13 +199,13 @@
     <string name="faq_online_docs_button">فتح الأسئلة الشائعة عبر الإنترنت</string>
 
     <string name="faq_q_battery">لماذا لم يرن المنبه أو رن متأخرا؟</string>
-    <string name="faq_a_battery">قد يؤدي تحسين البطارية الصارم في بعض الأجهزة إلى تأخير المنبهات أو كتمها. اضبط استخدام بطارية Dosezy على \"غير مقيد\" (في أندرويد 14+، انقر على نص \"السماح بالاستخدام في الخلفية\" وليس المفتاح فقط) وامنح أذونات المنبهات الدقيقة والظهور فوق التطبيقات من القائمة > التفضيلات > الأذونات.</string>
+    <string name="faq_a_battery">قد يؤدي تحسين البطارية الصارم في بعض الأجهزة إلى تأخير المنبهات أو كتمها. اضبط استخدام بطارية Dozync على \"غير مقيد\" (في أندرويد 14+، انقر على نص \"السماح بالاستخدام في الخلفية\" وليس المفتاح فقط) وامنح أذونات المنبهات الدقيقة والظهور فوق التطبيقات من القائمة > التفضيلات > الأذونات.</string>
 
     <string name="faq_q_privacy">هل يتم رفع بياناتي الصحية إلى السحابة؟</string>
-    <string name="faq_a_privacy">لا! تطبيق Dosezy يعمل محليا بنسبة 100%. يتم تخزين أدويتك وسجلاتك وملفاتك الشخصية على جهازك فقط في قاعدة بيانات محلية بدون أي تعقب. لا تتم المزامنة أو المشاركة إلا عندما تختار أنت صراحة ما تريد مشاركته.</string>
+    <string name="faq_a_privacy">لا! تطبيق Dozync يعمل محليا بنسبة 100%. يتم تخزين أدويتك وسجلاتك وملفاتك الشخصية على جهازك فقط في قاعدة بيانات محلية بدون أي تعقب. لا تتم المزامنة أو المشاركة إلا عندما تختار أنت صراحة ما تريد مشاركته.</string>
 
     <string name="faq_q_grouped">ماذا يحدث إذا تمت جدولة عدة أدوية في نفس الوقت؟</string>
-    <string name="faq_a_grouped">يجمعها Dosezy في شاشة تنبيه واحدة مع قائمة مشتركة. يمكنك الضغط على \"تناول الكل\" أو تأكيد كل دواء على حدة.</string>
+    <string name="faq_a_grouped">يجمعها Dozync في شاشة تنبيه واحدة مع قائمة مشتركة. يمكنك الضغط على \"تناول الكل\" أو تأكيد كل دواء على حدة.</string>
 
     <string name="faq_q_silence">هل يمكنني كتم المنبه باستخدام الأزرار الفعلية؟</string>
     <string name="faq_a_silence">نعم! يؤدي الضغط على زري رفع أو خفض الصوت إلى كتم الصوت وإيقاف الاهتزاز فورا دون إغلاق التذكير أو الحاجة لفتح القفل.</string>
@@ -223,7 +223,7 @@
     <string name="faq_a_retro">نعم! في شاشة الجدول، حدد تاريخ الأمس. يتيح لك التطبيق تسجيل الجرعات الفائتة خلال 48 ساعة سريرية مع تحديث المخزون وحفظ ملاحظة تدقيق.</string>
 
     <string name="faq_q_timezone">ماذا يحدث عندما أسافر عبر مناطق زمنية مختلفة؟</string>
-    <string name="faq_a_timezone">يبقي Dosezy جدول أدويتك متوافقا مع روتينك اليومي المحلي. تتنقل تنبيهات الجرعات بسلاسة مع منطقتك الزمنية الجديدة دون الحاجة لإعادة الضبط يدويا.</string>
+    <string name="faq_a_timezone">يبقي Dozync جدول أدويتك متوافقا مع روتينك اليومي المحلي. تتنقل تنبيهات الجرعات بسلاسة مع منطقتك الزمنية الجديدة دون الحاجة لإعادة الضبط يدويا.</string>
 
     <string name="faq_q_profiles">هل يمكنني إدارة أدوية أفراد عائلتي؟</string>
     <string name="faq_a_profiles">نعم! اضغط على أيقونة الملف الشخصي أو انتقل إلى القائمة > إدارة الملفات الشخصية لإضافة ملفات للأطفال أو الوالدين أو الحيوانات الأليفة، مع قائمة وجدول مستقلين لكل منهم.</string>
@@ -238,10 +238,10 @@
     <string name="emergency_police">الشرطة</string>
     <string name="manage_profile_title">إدارة الملف الشخصي</string>
 
-    <string name="setup_welcome_title">مرحبًا بك في Dosezy</string>
+    <string name="setup_welcome_title">مرحبًا بك في Dozync</string>
     <string name="setup_welcome_sub">مساعدك الشخصي لإدارة الأدوية.</string>
     <string name="setup_features_title">صحتك، مبسطة!</string>
-    <string name="setup_features_sub">الميزات الرئيسية لـ Dosezy</string>
+    <string name="setup_features_sub">الميزات الرئيسية لـ Dozync</string>
     <string name="setup_feat1_title">لا تفوت جرعة أبدًا</string>
     <string name="setup_feat1_desc">احصل على تذكيرات في الوقت المناسب لكل دواء.</string>
     <string name="setup_feat2_title">إدارة سهلة للأدوية</string>
@@ -335,8 +335,8 @@
     <string name="analytics_title">تحليلات الأدوية</string>
     <string name="analytics_adherence_rate">معدل الالتزام</string>
     <string name="analytics_adherence_sub">إجمالي الجرعات المأخوذة في موعدها</string>
-    <string name="analytics_using_since">استخدام دوزي منذ %s</string>
-    <string name="analytics_using_today">استخدام دوزي منذ اليوم</string>
+    <string name="analytics_using_since">استخدام Dozync منذ %s</string>
+    <string name="analytics_using_today">استخدام Dozync منذ اليوم</string>
     <string name="analytics_taken_on_time">أُخذت في الوقت المحدد</string>
     <string name="analytics_taken_late">أُخذت متأخرة</string>
     <string name="analytics_missed_doses">جرعات فائتة</string>
@@ -363,7 +363,7 @@
     <string name="export_format_pdf_note">(تقرير طبي باللغة الإنجليزية)</string>
 
     <string name="menu_network_section">الشبكة</string>
-    <string name="menu_cloud_config">إعدادات السحابة Dosezy</string>
+    <string name="menu_cloud_config">إعدادات السحابة Dozync</string>
     <string name="menu_check_updates">التحقق من التحديثات</string>
     <string name="menu_data_section">البيانات</string>
     <string name="optional">اختياري</string>
@@ -395,7 +395,7 @@
     <string name="backup_header_sub">قم بتأمين بيانات أدويتك وسجل الالتزام.</string>
     <string name="backup_storage_note">ملفات النسخ الاحتياطي تكون بصيغة .zip مشفرة/مضغوطة وقابلة للنقل بأمان.</string>
     <string name="backup_offline_badge" formatted="false">محلي بنسبة 100% وخاص</string>
-    <string name="backup_cloud_title">Dosezy السحابي</string>
+    <string name="backup_cloud_title">Dozync السحابي</string>
     <string name="backup_cloud_sub">منصة المزامنة ورعاية المرضى المُدارة</string>
     <string name="backup_cloud_desc">منصة سحابية اختيارية لمشاركة البيانات مع العائلة، والمراقبة عن بُعد من قبل مقدمي الرعاية، والمزامنة التلقائية عبر أجهزة متعددة مع الحفاظ التام على الخصوصية.</string>
     <string name="backup_export_title">تصدير نسخة احتياطية كاملة (.zip)</string>
@@ -448,7 +448,7 @@
     <string name="backup_tab_manual">يدوي</string>
     <string name="backup_self_hosted_title">مقدم رعاية مستضاف ذاتياً</string>
     <string name="backup_self_hosted_sub" formatted="false">مفتوح المصدر وخاص بنسبة 100%</string>
-    <string name="backup_self_hosted_desc">اتصل مباشرة بخادم Dosezy الخاص بك للتمتع بالسيادة الكاملة على بياناتك، ولوحة تحكم الرعاية الأسرية، والتحكم الكامل في البنية التحتية.</string>
+    <string name="backup_self_hosted_desc">اتصل مباشرة بخادم Dozync الخاص بك للتمتع بالسيادة الكاملة على بياناتك، ولوحة تحكم الرعاية الأسرية، والتحكم الكامل في البنية التحتية.</string>
     <string name="backup_status_inspecting">جاري فحص حزمة النسخ الاحتياطي...</string>
     <string name="backup_status_no_profiles">لم يتم العثور على ملفات شخصية في النسخة الاحتياطية.</string>
     <string name="backup_status_packaging">جاري تحزيم ملفات النسخ الاحتياطي...</string>
@@ -625,12 +625,12 @@
     <string name="notif_nagging_text">تذكير %1$d/%2$d: جرعة %3$s ما زالت معلقة ولم تؤخذ بعد.</string>
     <string name="notif_nagging_text_continuous">تذكير رقم %1$d: جرعة %2$s ما زالت معلقة ولم تؤخذ بعد.</string>
 
-    <string name="widget_title">Dosezy اليوم</string>
+    <string name="widget_title">Dozync اليوم</string>
     <string name="widget_no_meds">لا توجد جرعات قادمة</string>
     <string name="widget_all_taken">تم تناول جميع الجرعات اليوم! 🎉</string>
     <string name="widget_tap_to_open">انقر لفتح التطبيق</string>
     <string name="widget_no_profile">لم يتم إنشاء ملف شخصي</string>
-    <string name="widget_open_app">افتح Dosezy للإعداد</string>
+    <string name="widget_open_app">افتح Dozync للإعداد</string>
     <string name="widget_taken_summary">تم تناول %1$d من %2$d</string>
     <string name="widget_all_completed">اكتملت جميع جرعات اليوم! 🎉</string>
     <string name="widget_no_doses_today">لا توجد جرعات مجدولة اليوم</string>
@@ -663,8 +663,8 @@
     <string name="dialog_delete_permanent_msg">هل أنت متأكد من حذف %1$s نهائياً؟ سيتم حذف جميع السجلات والتقارير الخاصة به.</string>
     <string name="help_github_issues_title">الإبلاغ عن مشكلة</string>
     <string name="help_github_issues_desc">أبلغ عن الأخطاء أو اقترح ميزات جديدة على GitHub</string>
-    <string name="menu_about_dosezy">حول Dosezy</string>
-    <string name="about_title">حول Dosezy</string>
+    <string name="menu_about_dosezy">حول Dozync</string>
+    <string name="about_title">حول Dozync</string>
     <string name="about_tagline">رفيق دوائي آمن وخاص يعمل بدون إنترنت للمرضى ومقدمي الرعاية.</string>
     <string name="about_star_github">نجمة على GitHub</string>
     <string name="about_star_github_desc">ادعم مشروعنا مفتوح المصدر عبر وضع نجمة على GitHub</string>
@@ -770,7 +770,7 @@
     <string name="pharmacy_order_date_header">التاريخ: %1$s</string>
     <string name="pharmacy_order_supply_header">طلب لإمداد %1$d يومًا:</string>
     <string name="pharmacy_order_footer_confirm">يرجى تأكيد التوفر وإمكانية التوصيل. شكراً لك!</string>
-    <string name="pharmacy_order_footer_brand">تم الإنشاء عبر Dosezy (رفيقك الدوائي)</string>
+    <string name="pharmacy_order_footer_brand">تم الإنشاء عبر Dozync (رفيقك الدوائي)</string>
     <string name="menu_pharmacy_order">طلب إعادة تعبئة الصيدلية</string>
     <string name="menu_pharmacy_order_desc">إنشاء وإرسال طلبات الأدوية إلى الصيدلي عبر البريد الإلكتروني أو الدردشة</string>
     <string name="pharmacy_order_markdown_preview">معاينة الرسالة</string>
@@ -841,7 +841,7 @@
     <string name="about_partner_name">Attenomy</string>
     <string name="about_partner_role">شريك النشر</string>
     <string name="about_partner_website">الموقع الرسمي</string>
-    <string name="about_features_title">لماذا دوزي؟</string>
+    <string name="about_features_title">لماذا Dozync؟</string>
     <string name="about_feat_offline_title" formatted="false">100% بلا إنترنت وخاص</string>
     <string name="about_feat_offline_desc">تبقى جميع بياناتك على جهازك فقط دون أي اعتماد على السحابة وبلا متتبعات.</string>
     <string name="about_feat_smart_alarms_title">منبهات موثوقة ومناطق زمنية</string>
@@ -945,7 +945,7 @@
     <string name="pref_lockscreen_details_title">إظهار التفاصيل على شاشة القفل</string>
     <string name="pref_lockscreen_details_desc">عرض أسماء الأدوية والجرعات على شاشة القفل. عند إيقاف التشغيل، تظل التفاصيل مخفية حتى يتم إلغاء قفل الجهاز.</string>
     <string name="disclaimer_dialog_title">إخلاء المسؤولية الطبية والقانونية</string>
-    <string name="disclaimer_dialog_summary">تطبيق دوزيزي هو أداة تذكير رقمية آلية وليس جهازاً طبياً معتمداً. لا يقدم التطبيق تشخيصاً طبياً أو حسابات جرعات أو نصائح سريرية. استشر دائماً طبيبك أو مقدم الرعاية الصحية للحصول على تعليمات الوصفة الطبية.</string>
+    <string name="disclaimer_dialog_summary">تطبيق Dozync هو أداة تذكير رقمية آلية وليس جهازاً طبياً معتمداً. لا يقدم التطبيق تشخيصاً طبياً أو حسابات جرعات أو نصائح سريرية. استشر دائماً طبيبك أو مقدم الرعاية الصحية للحصول على تعليمات الوصفة الطبية.</string>
     <string name="disclaimer_checkbox_consent">أفهم وأوافق على إخلاء المسؤولية الطبية وشروط الخدمة.</string>
     <string name="disclaimer_action_agree">قبول ومتابعة</string>
     <string name="disclaimer_link_medical">إخلاء المسؤولية الطبية</string>
@@ -956,8 +956,8 @@
     <string name="about_legal_privacy_desc">سياسة حماية البيانات والخصوصية</string>
     <string name="about_legal_terms_desc">شروط الخدمة وترخيص البرنامج</string>
     <string name="emergency_dispatch_warning_title">تنبيه الطوارئ</string>
-    <string name="emergency_dispatch_warning_desc">دوزيزي ليس خدمة طوارئ أو بديلاً عن أرقام الطوارئ 911/112. في الحالات الحرجة، اتصل بخدمات الطوارئ المحلية مباشرة. يرجى التحقق من مطابقة الرقم لمنطقتك.</string>
-    <string name="pdf_report_disclaimer_footer">متتبع الأدوية دوزيزي • سجل معلوماتي مسجل ذاتياً (غير سريري)</string>
+    <string name="emergency_dispatch_warning_desc">Dozync ليس خدمة طوارئ أو بديلاً عن أرقام الطوارئ 911/112. في الحالات الحرجة، اتصل بخدمات الطوارئ المحلية مباشرة. يرجى التحقق من مطابقة الرقم لمنطقتك.</string>
+    <string name="pdf_report_disclaimer_footer">متتبع الأدوية Dozync • سجل معلوماتي مسجل ذاتياً (غير سريري)</string>
     <string name="pharmacy_refill_estimation_disclaimer">ملاحظة: كميات إعادة التعبئة هي تقديرات تقريبية بناءً على وتيرة التناول. تحقق مع الصيدلي أو الطبيب.</string>
     <string name="alarm_unlock_to_view_details">قم بإلغاء القفل لعرض التفاصيل</string>
     <string name="alarm_lockscreen_privacy_title">تفاصيل الدواء مخفية</string>

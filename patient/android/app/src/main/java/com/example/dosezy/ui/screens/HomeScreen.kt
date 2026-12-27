@@ -381,7 +381,10 @@ fun HomeScreen(
         )
     }
 
-    val handleMarkAsTaken: (String) -> Unit = { entryId ->
+    var pendingLocationTake by remember { mutableStateOf<Triple<String, Boolean, String>?>(null) }
+    var pendingLocationTakeAll by remember(activeUserIdKey) { mutableStateOf<Pair<String, List<ScheduleWithMedicine>>?>(null) }
+
+    val proceedMarkAsTaken: (String) -> Unit = { entryId ->
         val target = todayEntries.find { it.scheduleEntry.entryId == entryId }
         if (currentUser?.allowCustomDoseTime == true) {
             if (target != null) {
@@ -406,29 +409,69 @@ fun HomeScreen(
         }
     }
 
-    val handleMarkAsLate: (String) -> Unit = { entryId ->
+    val formatEntryTime: (String) -> String = { entryId ->
         val target = todayEntries.find { it.scheduleEntry.entryId == entryId }
-        if (currentUser?.allowCustomDoseTime == true) {
-            if (target != null) {
-                manualRecordEntry = target
-            } else if (currentUser?.intakeSafeguardEnabled == true) {
-                startIntakeSafeguard(entryId, target, null)
-            } else {
-                executeTakeDose(entryId, LocalDateTime.now(), null)
-            }
-        } else if (currentUser?.allowDoseNotes == true && currentUser?.promptDoseNotes == true) {
-            if (target != null) {
-                notePromptEntry = target
-            } else if (currentUser?.intakeSafeguardEnabled == true) {
-                startIntakeSafeguard(entryId, target, null)
-            } else {
-                executeTakeDose(entryId, LocalDateTime.now(), null)
-            }
-        } else if (currentUser?.intakeSafeguardEnabled == true) {
-            startIntakeSafeguard(entryId, target, null)
+        val is24 = TimeFormatUtils.is24Hour(currentUser?.timeFormat, context)
+        val timePattern = if (is24) "HH:mm" else "h:mm a"
+        target?.scheduleEntry?.scheduledDateTime?.format(
+            java.time.format.DateTimeFormatter.ofPattern(timePattern, activeLocale)
+        ) ?: ""
+    }
+
+    val handleMarkAsTaken: (String) -> Unit = { entryId ->
+        if (com.example.dosezy.notifications.location.LocationSnoozes.isTakeVerificationRequired(context)) {
+            pendingLocationTake = Triple(entryId, false, formatEntryTime(entryId))
         } else {
-            executeTakeDose(entryId, LocalDateTime.now(), null)
+            proceedMarkAsTaken(entryId)
         }
+    }
+
+    val handleMarkAsLate: (String) -> Unit = { entryId ->
+        if (com.example.dosezy.notifications.location.LocationSnoozes.isTakeVerificationRequired(context)) {
+            pendingLocationTake = Triple(entryId, true, formatEntryTime(entryId))
+        } else {
+            proceedMarkAsTaken(entryId)
+        }
+    }
+
+    pendingLocationTakeAll?.let { (slotTime, slotEntries) ->
+        com.example.dosezy.notifications.location.LocationTakeGateDialog(
+            scheduledTimeText = slotTime,
+            onApproved = { inRange ->
+                pendingLocationTakeAll = null
+                inRange?.let {
+                    android.widget.Toast.makeText(
+                        context,
+                        com.example.dosezy.notifications.location.LocationSnoozes.formatInRangeMessage(
+                            context, it, slotTime
+                        ),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+                markAllConfirmSlot = Pair(slotTime, slotEntries)
+            },
+            onDismiss = { pendingLocationTakeAll = null }
+        )
+    }
+
+    pendingLocationTake?.let { (entryId, _, scheduledTimeText) ->
+        com.example.dosezy.notifications.location.LocationTakeGateDialog(
+            scheduledTimeText = scheduledTimeText,
+            onApproved = { inRange ->
+                pendingLocationTake = null
+                inRange?.let {
+                    android.widget.Toast.makeText(
+                        context,
+                        com.example.dosezy.notifications.location.LocationSnoozes.formatInRangeMessage(
+                            context, it, scheduledTimeText
+                        ),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+                proceedMarkAsTaken(entryId)
+            },
+            onDismiss = { pendingLocationTake = null }
+        )
     }
 
     Scaffold(
@@ -548,7 +591,11 @@ fun HomeScreen(
                                         val timeSlot = slotEntries.firstOrNull()?.let {
                                             TimeFormatUtils.formatTime(it.scheduleEntry.scheduledDateTime, timeFormat, activeLocale)
                                         } ?: ""
-                                        markAllConfirmSlot = Pair(timeSlot, slotEntries)
+                                        if (com.example.dosezy.notifications.location.LocationSnoozes.isTakeVerificationRequired(context)) {
+                                            pendingLocationTakeAll = Pair(timeSlot, slotEntries)
+                                        } else {
+                                            markAllConfirmSlot = Pair(timeSlot, slotEntries)
+                                        }
                                     }
                                 )
                             }
@@ -593,7 +640,11 @@ fun HomeScreen(
                                             skippingEntryId = entryId
                                         },
                                         onMarkAllTaken = { slotEntries ->
-                                            markAllConfirmSlot = Pair(time, slotEntries)
+                                            if (com.example.dosezy.notifications.location.LocationSnoozes.isTakeVerificationRequired(context)) {
+                                                pendingLocationTakeAll = Pair(time, slotEntries)
+                                            } else {
+                                                markAllConfirmSlot = Pair(time, slotEntries)
+                                            }
                                         }
                                     )
                                     Spacer(modifier = Modifier.height(16.dp))

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.pdf.PdfDocument
 import android.os.Build
 import androidx.annotation.RequiresApi
+import com.example.dosezy.R
 import com.example.dosezy.data.model.Medicine
 import com.example.dosezy.data.model.getLocalizedName
 import com.example.dosezy.data.model.ScheduleEntry
@@ -78,7 +79,7 @@ class DataExporter(
 
         val timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
         val safeName = sanitizeFileName(user.fullName)
-        val fileName = "dosezy_export_${safeName}_$timestamp.csv"
+        val fileName = "dozync_export_${safeName}_$timestamp.csv"
 
         val csvContent = buildCsvContent(user, medicines, schedules)
         return@withContext saveExportToFile(csvContent, fileName)
@@ -93,7 +94,7 @@ class DataExporter(
 
         val timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
         val safeName = sanitizeFileName(user.fullName)
-        val fileName = "dosezy_export_${safeName}_$timestamp.json"
+        val fileName = "dozync_export_${safeName}_$timestamp.json"
 
         val jsonContent = buildJsonContent(user, medicines, schedules)
         return@withContext saveExportToFile(jsonContent, fileName)
@@ -108,7 +109,7 @@ class DataExporter(
 
         val timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
         val safeName = sanitizeFileName(user.fullName)
-        val fileName = "dosezy_report_${safeName}_$timestamp.pdf"
+        val fileName = "dozync_report_${safeName}_$timestamp.pdf"
 
         val pdfDoc = pdfReportGenerator.buildPdfDocument(user, medicines, schedules)
         // Guard: Close native Skia PdfDocument in finally block to prevent C++ memory and file descriptor leaks on I/O failures
@@ -130,7 +131,7 @@ class DataExporter(
         val timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
         // Guard: Use getExportDirectory() fallback to filesDir when externalFilesDir is null/unmounted to prevent NPE
         val exportDir = getExportDirectory()
-        val zipFile = File(exportDir, "dosezy_export_$timestamp.zip")
+        val zipFile = File(exportDir, "dozync_export_$timestamp.zip")
 
         val usedFolders = mutableSetOf<String>()
         var writtenCount = 0
@@ -216,7 +217,7 @@ class DataExporter(
     @RequiresApi(Build.VERSION_CODES.O)
     internal fun buildJsonContent(user: User, medicines: List<Medicine>, schedules: List<ScheduleEntry>): String {
         val root = JSONObject()
-        root.put("appName", "Dosezy")
+        root.put("appName", context.getString(R.string.app_name))
         root.put("appVersion", com.example.dosezy.BuildConfig.VERSION_NAME)
         root.put("exportedAt", LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME))
 

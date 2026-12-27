@@ -105,9 +105,12 @@ class BackupRestoreManager(
         val timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"))
         // Guard: Store unencrypted patient backup ZIPs in private internal cache instead of shared external storage to prevent cleartext PHI exposure over USB MTP
         val exportDir = File(context.cacheDir, "backups").apply { mkdirs() }
-        exportDir.listFiles { f -> f.isFile && f.name.startsWith("dosezy_backup_") && f.name.endsWith(".zip") }
+        exportDir.listFiles { file ->
+            file.isFile && file.name.endsWith(".zip") &&
+                (file.name.startsWith("dozync_backup_") || file.name.startsWith("dosezy_backup_"))
+        }
             ?.forEach { oldZip -> runCatching { oldZip.delete() } }
-        val zipFile = File(exportDir, "dosezy_backup_v${com.example.dosezy.BuildConfig.VERSION_NAME}_$timestamp.zip")
+        val zipFile = File(exportDir, "dozync_backup_v${com.example.dosezy.BuildConfig.VERSION_NAME}_$timestamp.zip")
 
         val users = database.userDao().getAllUsersDirect()
         val profileIds = users.map { it.userId }

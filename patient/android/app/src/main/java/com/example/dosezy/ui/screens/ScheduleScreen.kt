@@ -316,6 +316,18 @@ fun ScheduleScreen(navController: NavController) {
         }
     }
 
+    var pendingLocationTake by remember { mutableStateOf<Pair<ScheduleWithMedicine, String>?>(null) }
+
+    val proceedTakeScheduleDose: (ScheduleWithMedicine) -> Unit = { swm ->
+        if (currentUser?.allowCustomDoseTime == true) {
+            manualRecordEntry = swm
+        } else if (currentUser?.promptDoseNotes == true && currentUser?.allowDoseNotes == true) {
+            notePromptEntry = swm
+        } else {
+            executeTakeScheduleDose(swm, resolveDefaultDoseTime(swm), null)
+        }
+    }
+
     // Modal dialog to manage dose and retrospectively update missed items (#109)
     if (actionDialogEntry != null) {
         val targetSwm = actionDialogEntry!!
@@ -327,12 +339,15 @@ fun ScheduleScreen(navController: NavController) {
             onTakeDose = {
                 val swm = targetSwm
                 actionDialogEntry = null
-                if (currentUser?.allowCustomDoseTime == true) {
-                    manualRecordEntry = swm
-                } else if (currentUser?.promptDoseNotes == true && currentUser?.allowDoseNotes == true) {
-                    notePromptEntry = swm
+                if (com.example.dosezy.notifications.location.LocationSnoozes.isTakeVerificationRequired(context)) {
+                    val is24 = com.example.dosezy.utils.TimeFormatUtils.is24Hour(timeFormat, context)
+                    val timePattern = if (is24) "HH:mm" else "h:mm a"
+                    val scheduledTimeText = swm.scheduleEntry.scheduledDateTime.format(
+                        java.time.format.DateTimeFormatter.ofPattern(timePattern, currentLocale)
+                    )
+                    pendingLocationTake = Pair(swm, scheduledTimeText)
                 } else {
-                    executeTakeScheduleDose(swm, resolveDefaultDoseTime(swm), null)
+                    proceedTakeScheduleDose(swm)
                 }
             },
             onSkipDose = {
@@ -353,6 +368,26 @@ fun ScheduleScreen(navController: NavController) {
             onDismiss = {
                 actionDialogEntry = null
             }
+        )
+    }
+
+    pendingLocationTake?.let { (targetSwm, scheduledTimeText) ->
+        com.example.dosezy.notifications.location.LocationTakeGateDialog(
+            scheduledTimeText = scheduledTimeText,
+            onApproved = { inRange ->
+                pendingLocationTake = null
+                inRange?.let {
+                    android.widget.Toast.makeText(
+                        context,
+                        com.example.dosezy.notifications.location.LocationSnoozes.formatInRangeMessage(
+                            context, it, scheduledTimeText
+                        ),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+                proceedTakeScheduleDose(targetSwm)
+            },
+            onDismiss = { pendingLocationTake = null }
         )
     }
 

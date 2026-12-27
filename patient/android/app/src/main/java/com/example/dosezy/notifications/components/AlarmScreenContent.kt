@@ -94,7 +94,8 @@ fun AlarmScreenContent(
     onUnlockRequest: ((() -> Unit)?) -> Unit = {},
     onTakeAction: () -> Unit,
     onSnoozeAction: (Int) -> Unit,
-    onSkipAction: (String) -> Unit
+    onSkipAction: (String) -> Unit,
+    onSnoozeOptions: ((Int) -> Unit)? = null
 ) {
     val context = LocalContext.current
     var showSkipReasonDialog by remember { mutableStateOf(false) }
@@ -134,13 +135,13 @@ fun AlarmScreenContent(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.loader_icon),
-                        contentDescription = "Dosezy Logo",
+                        contentDescription = stringResource(R.string.app_name),
                         modifier = Modifier.size(32.dp),
                         contentScale = ContentScale.Fit
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Dosezy",
+                        text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 24.sp,
@@ -572,7 +573,7 @@ fun AlarmScreenContent(
                 }
 
                 // Guard: Dynamic snooze duration selector chips only shown when custom snooze popup preference is enabled
-                if (user?.customSnoozePopupEnabled == true) {
+                if (onSnoozeOptions == null && user?.customSnoozePopupEnabled == true) {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -631,11 +632,12 @@ fun AlarmScreenContent(
                         trackColor = Color(0xFFF59E0B),
                         thumbColor = Color(0xFFF59E0B),
                         slideToLeft = true,
-                        onConfirmed = { if (actionsEnabled) onSnoozeAction(selectedSnoozeMinutes) }
+                        resetKey = slideResetTrigger,
+                        onConfirmed = { if (actionsEnabled) (onSnoozeOptions ?: onSnoozeAction)(selectedSnoozeMinutes) }
                     )
                 } else {
                     Button(
-                        onClick = { onSnoozeAction(selectedSnoozeMinutes) },
+                        onClick = { (onSnoozeOptions ?: onSnoozeAction)(selectedSnoozeMinutes) },
                         enabled = actionsEnabled,
                         modifier = Modifier
                             .fillMaxWidth()

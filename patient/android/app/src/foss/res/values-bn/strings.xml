@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_support_dev_title">উন্নয়নে সহায়তা করুন</string>
-    <string name="about_support_dev_desc" formatted="false">Dosezy সম্পূর্ণ বিনামূল্যে, নিরাপদ এবং বিজ্ঞাপনহীন। আপনার অনুদান এই প্রজেক্টকে সচল রাখতে সাহায্য করে!</string>
+    <string name="about_support_dev_desc" formatted="false">Dozync সম্পূর্ণ বিনামূল্যে, নিরাপদ এবং বিজ্ঞাপনহীন। আপনার অনুদান এই প্রজেক্টকে সচল রাখতে সাহায্য করে!</string>
     <string name="about_buymeacoffee">Buy Me a Coffee-তে সাপোর্ট করুন</string>
     <string name="about_buymeacoffee_desc">কার্ড বা PayPal-এর মাধ্যমে অনুদান প্রদান করুন</string>
     <string name="about_crypto_donations">ক্রিপ্টোকারেন্সি অনুদান</string>

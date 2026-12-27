@@ -136,7 +136,7 @@ fun AboutScreen(navController: NavController) {
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.loader_icon),
-                            contentDescription = "Dosezy Logo",
+                            contentDescription = stringResource(R.string.app_name),
                             modifier = Modifier.size(48.dp)
                         )
                     }
@@ -144,7 +144,7 @@ fun AboutScreen(navController: NavController) {
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = "Dosezy",
+                        text = stringResource(R.string.app_name),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface

@@ -1,6 +1,8 @@
 // AlarmScheduler.kt
 package com.example.dosezy.notifications
 
+import com.example.dosezy.notifications.location.LocationSnoozes
+
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -451,7 +453,8 @@ class AlarmScheduler(private val context: Context) {
         Log.d(TAG, "Cancelled grouped slot alarm: $slotKey")
     }
 
-    fun cancelSnooze(entryId: String) {
+    fun cancelSnooze(entryId: String, cancelLocation: Boolean = true) {
+        if (cancelLocation) LocationSnoozes.cancelEntry(context, entryId)
         val intent = Intent(context, MedicineAlarmReceiver::class.java)
         val pendingIntent = PendingIntent.getBroadcast(
             context,

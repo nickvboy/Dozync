@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Dosezy</string>
+    <string name="app_name">Dozync</string>
     <string name="app_tagline">ওষুধের সময়সূচী এখন আরও সহজ</string>
 
     <string name="nav_home">হোম</string>
@@ -199,13 +199,13 @@
     <string name="faq_online_docs_button">অনলাইন সাধারণ প্রশ্নাবলী খুলুন</string>
 
     <string name="faq_q_battery">আমার অ্যালার্ম কেন বাজেনি বা দেরিতে বেজেছে?</string>
-    <string name="faq_a_battery">কিছু ডিভাইসে কঠোর ব্যাটারি অপ্টিমাইজেশন অ্যালার্ম দেরি বা বন্ধ করে দিতে পারে। Dosezy-র ব্যাটারি ব্যবহার Unrestricted করুন (Android 14+-এ শুধু সুইচ নয়, \"Allow background usage\" লেখায় ট্যাপ করুন) এবং মেনু > পছন্দসমূহ > অনুমতি থেকে সঠিক অ্যালার্ম ও ওভারলে অনুমতি দিন।</string>
+    <string name="faq_a_battery">কিছু ডিভাইসে কঠোর ব্যাটারি অপ্টিমাইজেশন অ্যালার্ম দেরি বা বন্ধ করে দিতে পারে। Dozync-র ব্যাটারি ব্যবহার Unrestricted করুন (Android 14+-এ শুধু সুইচ নয়, \"Allow background usage\" লেখায় ট্যাপ করুন) এবং মেনু > পছন্দসমূহ > অনুমতি থেকে সঠিক অ্যালার্ম ও ওভারলে অনুমতি দিন।</string>
 
     <string name="faq_q_privacy">আমার স্বাস্থ্য সংক্রান্ত তথ্য কি ক্লাউডে সংরক্ষিত হয়?</string>
-    <string name="faq_a_privacy">না! Dosezy ১০০% অফলাইন। আপনার ওষুধ, রুটিন এবং প্রোফাইল সম্পূর্ণ নিরাপদে আপনার ডিভাইসের নিজস্ব ডেটাবেসে থাকে, কোনো ট্র্যাকার নেই। সিঙ্ক বা শেয়ারিং তখনই ঘটে যখন আপনি স্পষ্টভাবে কী শেয়ার করতে চান তা নির্বাচন করেন।</string>
+    <string name="faq_a_privacy">না! Dozync ১০০% অফলাইন। আপনার ওষুধ, রুটিন এবং প্রোফাইল সম্পূর্ণ নিরাপদে আপনার ডিভাইসের নিজস্ব ডেটাবেসে থাকে, কোনো ট্র্যাকার নেই। সিঙ্ক বা শেয়ারিং তখনই ঘটে যখন আপনি স্পষ্টভাবে কী শেয়ার করতে চান তা নির্বাচন করেন।</string>
 
     <string name="faq_q_grouped">একই সময়ে একাধিক ওষুধের সময়সূচী থাকলে কী হবে?</string>
-    <string name="faq_a_grouped">Dosezy সেগুলিকে একটি অ্যালার্ম স্ক্রিনে একত্রিত করে। আপনি \"সব নিন\" চাপতে পারেন অথবা প্রতিটি ওষুধ আলাদাভাবে চিহ্নিত করতে পারেন।</string>
+    <string name="faq_a_grouped">Dozync সেগুলিকে একটি অ্যালার্ম স্ক্রিনে একত্রিত করে। আপনি \"সব নিন\" চাপতে পারেন অথবা প্রতিটি ওষুধ আলাদাভাবে চিহ্নিত করতে পারেন।</string>
 
     <string name="faq_q_silence">আমি কি ফোনের বাটন দিয়ে অ্যালার্ম বন্ধ করতে পারি?</string>
     <string name="faq_a_silence">হ্যাঁ! ভলিউম বাড়ানো বা কমানোর বাটন চাপলে অ্যালার্মের শব্দ ও কম্পন সাথে সাথে বন্ধ হয়ে যাবে, রিমাইন্ডার বাতিল না করেই।</string>
@@ -220,10 +220,10 @@
     <string name="faq_a_backup">মেনু > ব্যাকআপ ও রিস্টোর > ম্যানুয়াল-এ যান। একটি পোর্টেবল .zip ব্যাকআপ ফাইল তৈরি করতে \"ব্যাকআপ রপ্তানি করুন\" চাপুন এবং নতুন ডিভাইসে \"ব্যাকআপ পুনরুদ্ধার করুন\" নির্বাচন করুন।</string>
 
     <string name="faq_q_retro">আমি কি গতকালের বাদ পড়া ডোজ রেকর্ড করতে পারি?</string>
-    <string name="faq_a_retro">হ্যাঁ! সময়সূচী স্ক্রিনে গতকালের তারিখ নির্বাচন করুন। Dosezy আপনাকে ৪৮ ঘণ্টার মধ্যে মিসড ডোজ লগ করার অনুমতি দেয়, যা স্টক এবং ইতিহাস আপডেট করবে।</string>
+    <string name="faq_a_retro">হ্যাঁ! সময়সূচী স্ক্রিনে গতকালের তারিখ নির্বাচন করুন। Dozync আপনাকে ৪৮ ঘণ্টার মধ্যে মিসড ডোজ লগ করার অনুমতি দেয়, যা স্টক এবং ইতিহাস আপডেট করবে।</string>
 
     <string name="faq_q_timezone">টাইম জোন পরিবর্তন করলে কী হবে?</string>
-    <string name="faq_a_timezone">Dosezy আপনার ওষুধের সময়সূচীকে স্থানীয় দৈনিক রুটিনের সাথে মিলিয়ে রাখে। নতুন টাইম জোনে আপনার অ্যালার্ম স্বয়ংক্রিয়ভাবে সামঞ্জস্যপূর্ণ হয়ে যায়।</string>
+    <string name="faq_a_timezone">Dozync আপনার ওষুধের সময়সূচীকে স্থানীয় দৈনিক রুটিনের সাথে মিলিয়ে রাখে। নতুন টাইম জোনে আপনার অ্যালার্ম স্বয়ংক্রিয়ভাবে সামঞ্জস্যপূর্ণ হয়ে যায়।</string>
 
     <string name="faq_q_profiles">আমি কি পরিবারের সদস্যদের ওষুধ পরিচালনা করতে পারি?</string>
     <string name="faq_a_profiles">হ্যাঁ! প্রোফাইল আইকন চাপুন অথবা মেনু > প্রোফাইল পরিচালনা-এ গিয়ে সন্তান, পিতামাতা বা পোষা প্রাণীর জন্য আলাদা প্রোফাইল তৈরি করুন।</string>
@@ -238,10 +238,10 @@
     <string name="emergency_police">পুলিশ</string>
     <string name="manage_profile_title">প্রোফাইল ব্যবস্থাপনা</string>
 
-    <string name="setup_welcome_title">Dosezy-তে স্বাগতম</string>
+    <string name="setup_welcome_title">Dozync-তে স্বাগতম</string>
     <string name="setup_welcome_sub">আপনার ব্যক্তিগত ওষুধ সহকারী।</string>
     <string name="setup_features_title">আপনার স্বাস্থ্য, সহজ ও সুন্দর!</string>
-    <string name="setup_features_sub">Dosezy-র প্রধান সুবিধাসমূহ</string>
+    <string name="setup_features_sub">Dozync-র প্রধান সুবিধাসমূহ</string>
     <string name="setup_feat1_title">কখনোই ডোজ মিস করবেন না</string>
     <string name="setup_feat1_desc">প্রতিটি ওষুধের জন্য সময়মতো রিমাইন্ডার পান।</string>
     <string name="setup_feat2_title">সহজ ওষুধ ব্যবস্থাপনা</string>
@@ -335,8 +335,8 @@
     <string name="analytics_title">ওষুধের অ্যানালিটিক্স</string>
     <string name="analytics_adherence_rate">ওষুধ গ্রহণের হার</string>
     <string name="analytics_adherence_sub">নির্ধারিত ডোজ সঠিকভাবে গ্রহণ করা হয়েছে</string>
-    <string name="analytics_using_since">%s থেকে ডোজী ব্যবহার করছেন</string>
-    <string name="analytics_using_today">আজ থেকে ডোজী ব্যবহার করছেন</string>
+    <string name="analytics_using_since">%s থেকে Dozync ব্যবহার করছেন</string>
+    <string name="analytics_using_today">আজ থেকে Dozync ব্যবহার করছেন</string>
     <string name="analytics_taken_on_time">সময়মতো গৃহীত</string>
     <string name="analytics_taken_late">দেরিতে গৃহীত</string>
     <string name="analytics_missed_doses">বাদ পড়া ডোজ</string>
@@ -363,7 +363,7 @@
     <string name="export_format_pdf_note">(ইংরেজি ভাষায় চিকিৎসা সংক্রান্ত প্রতিবেদন)</string>
 
     <string name="menu_network_section">নেটওয়ার্ক</string>
-    <string name="menu_cloud_config">Dosezy ক্লাউড কনফিগারেশন</string>
+    <string name="menu_cloud_config">Dozync ক্লাউড কনফিগারেশন</string>
     <string name="menu_check_updates">আপডেট পরীক্ষা করুন</string>
     <string name="menu_data_section">ডেটা</string>
     <string name="optional">ঐচ্ছিক</string>
@@ -395,7 +395,7 @@
     <string name="backup_header_sub">আপনার ওষুধের সময়সূচী ও ইতিহাস সুরক্ষিত রাখুন।</string>
     <string name="backup_storage_note">ব্যাকআপ ফাইলগুলো .zip ফরম্যাটে সংরক্ষিত হয় এবং নিরাপদে স্থানান্তরযোগ্য।</string>
     <string name="backup_offline_badge" formatted="false">১০০% অফলাইন এবং ব্যক্তিগত</string>
-    <string name="backup_cloud_title">ডোজইজি ক্লাউড</string>
+    <string name="backup_cloud_title">Dozync ক্লাউড</string>
     <string name="backup_cloud_sub">পরিচালিত কেয়ারগিভার ও সিঙ্ক প্ল্যাটফর্ম</string>
     <string name="backup_cloud_desc">পরিবারের সাথে রিয়েল-টাইম শেয়ারিং, কেয়ারগিভার রিমোট মনিটরিং এবং স্বয়ংক্রিয় মাল্টি-ডিভাইস সিঙ্ক করার জন্য ঐচ্ছিক ক্লাউড প্ল্যাটফর্ম।</string>
     <string name="backup_export_title">সম্পূর্ণ ব্যাকআপ তৈরি করুন (.zip)</string>
@@ -448,7 +448,7 @@
     <string name="backup_tab_manual">ম্যানুয়াল</string>
     <string name="backup_self_hosted_title">স্ব-হোস্টেড কেয়ারগিভার</string>
     <string name="backup_self_hosted_sub" formatted="false">১০০% ওপেন সোর্স এবং ব্যক্তিগত</string>
-    <string name="backup_self_hosted_desc">সম্পূর্ণ ডেটা সার্বভৌমত্ব, পারিবারিক কেয়ারগিভার ড্যাশবোর্ড এবং ব্যক্তিগত নিয়ন্ত্রণের জন্য আপনার নিজস্ব ডোজইজি সার্ভারের সাথে সরাসরি সংযোগ করুন।</string>
+    <string name="backup_self_hosted_desc">সম্পূর্ণ ডেটা সার্বভৌমত্ব, পারিবারিক কেয়ারগিভার ড্যাশবোর্ড এবং ব্যক্তিগত নিয়ন্ত্রণের জন্য আপনার নিজস্ব Dozync সার্ভারের সাথে সরাসরি সংযোগ করুন।</string>
     <string name="backup_status_inspecting">ব্যাকআপ প্যাকেজ পরীক্ষা করা হচ্ছে...</string>
     <string name="backup_status_no_profiles">ব্যাকআপে কোনো প্রোফাইল পাওয়া যায়নি।</string>
     <string name="backup_status_packaging">ব্যাকআপ সংরক্ষণাগার তৈরি হচ্ছে...</string>
@@ -485,7 +485,7 @@
     <string name="dialog_delete_med_msg">আপনি কি নিশ্চিত যে আপনি এই ওষুধটি মুছতে চান? এটি পূর্বাবস্থায় ফিরিয়ে আনা যাবে না।</string>
     <string name="backup_coming_soon">শীঘ্রই আসছে</string>
     <string name="backup_restore_title">ব্যাকআপ থেকে পুনরুদ্ধার করুন (.zip)</string>
-    <string name="backup_restore_desc">পূর্বে সংরক্ষিত ডোজইজি .zip ফাইল থেকে প্রোফাইল, ফটো, সময়সূচী এবং অ্যালার্ম পুনরুদ্ধার করুন।</string>
+    <string name="backup_restore_desc">পূর্বে সংরক্ষিত Dozync .zip ফাইল থেকে প্রোফাইল, ফটো, সময়সূচী এবং অ্যালার্ম পুনরুদ্ধার করুন।</string>
     <string name="backup_restore_btn">ব্যাকআপ পুনরুদ্ধার করুন</string>
     <string name="import_from_server_or_backup">সার্ভার/ব্যাকআপ থেকে আমদানি করুন</string>
     <string name="tab_cloud_server">ক্লাউড / সার্ভার</string>
@@ -625,12 +625,12 @@
     <string name="notif_nagging_text">অনুস্মারক %1$d/%2$d: %3$s এর ডোজ এখনও গ্রহণ করা হয়নি।</string>
     <string name="notif_nagging_text_continuous">অনুস্মারক #%1$d: %2$s এর ডোজ এখনও গ্রহণ করা হয়নি।</string>
 
-    <string name="widget_title">Dosezy আজকের ওষুধ</string>
+    <string name="widget_title">Dozync আজকের ওষুধ</string>
     <string name="widget_no_meds">আসন্ন কোন ডোজ নেই</string>
     <string name="widget_all_taken">আজকের সব ওষুধ গ্রহণ সম্পন্ন! 🎉</string>
     <string name="widget_tap_to_open">অ্যাপ খুলতে ট্যাপ করুন</string>
     <string name="widget_no_profile">কোন প্রোফাইল তৈরি করা হয়নি</string>
-    <string name="widget_open_app">সেটআপ করতে Dosezy খুলুন</string>
+    <string name="widget_open_app">সেটআপ করতে Dozync খুলুন</string>
     <string name="widget_taken_summary">%1$d / %2$d গৃহীত</string>
     <string name="widget_all_completed">সকল ডোজ সম্পন্ন হয়েছে! 🎉</string>
     <string name="widget_no_doses_today">আজকের জন্য কোনো ডোজ নির্ধারিত নেই</string>
@@ -663,8 +663,8 @@
     <string name="dialog_delete_permanent_msg">আপনি কি নিশ্চিতভাবে %1$s মুছে ফেলতে চান? এর সমস্ত রেকর্ড ও ইতিহাস মুছে যাবে।</string>
     <string name="help_github_issues_title">সমস্যা রিপোর্ট করুন</string>
     <string name="help_github_issues_desc">GitHub-এ সমস্যা জানান বা নতুন ফিচারের প্রস্তাব দিন</string>
-    <string name="menu_about_dosezy">Dosezy সম্পর্কে</string>
-    <string name="about_title">Dosezy সম্পর্কে</string>
+    <string name="menu_about_dosezy">Dozync সম্পর্কে</string>
+    <string name="about_title">Dozync সম্পর্কে</string>
     <string name="about_tagline">রোগী ও পরিচর্যাকারীদের জন্য সম্পূর্ণ অফলাইন ও নিরাপদ ওষুধ সহযোগী।</string>
     <string name="about_star_github">GitHub-এ স্টার দিন</string>
     <string name="about_star_github_desc">GitHub-এ স্টার দিয়ে আমাদের ওপেন সোর্স প্রজেক্টকে সমর্থন জানান</string>
@@ -766,7 +766,7 @@
     <string name="pharmacy_order_date_header">তারিখ: %1$s</string>
     <string name="pharmacy_order_supply_header">%1$d দিনের জন্য অর্ডারের তালিকা:</string>
     <string name="pharmacy_order_footer_confirm">দয়া করে প্রাপ্যতা এবং ডেলিভারি নিশ্চিত করুন। ধন্যবাদ!</string>
-    <string name="pharmacy_order_footer_brand">Dosezy দ্বারা প্রস্তুতকৃত (আপনার ওষুধের সঙ্গী)</string>
+    <string name="pharmacy_order_footer_brand">Dozync দ্বারা প্রস্তুতকৃত (আপনার ওষুধের সঙ্গী)</string>
     <string name="menu_pharmacy_order">ফার্মেসি রিফিল অর্ডার</string>
     <string name="menu_pharmacy_order_desc">ইমেল বা চ্যাটের মাধ্যমে আপনার ফার্মাসিস্ট বা ওষুধের দোকানে অর্ডার তৈরি ও পাঠান</string>
     <string name="pharmacy_order_markdown_preview">মেসেজ প্রিভিউ</string>
@@ -837,7 +837,7 @@
     <string name="about_partner_name">Attenomy</string>
     <string name="about_partner_role">পাবলিশিং পার্টনার</string>
     <string name="about_partner_website">অফিসিয়াল ওয়েবসাইট</string>
-    <string name="about_features_title">কেন ডোজেজি?</string>
+    <string name="about_features_title">কেন Dozync?</string>
     <string name="about_feat_offline_title" formatted="false">১০০% অফলাইন ও ব্যক্তিগত</string>
     <string name="about_feat_offline_desc">সমস্ত ডেটা আপনার ডিভাইসেই থাকে, ক্লাউডের কোনো নির্ভরতা বা ট্র্যাকার নেই।</string>
     <string name="about_feat_smart_alarms_title">নির্ভরযোগ্য অ্যালার্ম ও টাইম জোন</string>
@@ -944,7 +944,7 @@
     <string name="pref_lockscreen_details_title">লক স্ক্রিনে বিবরণ দেখান</string>
     <string name="pref_lockscreen_details_desc">লক স্ক্রিনে ওষুধের নাম ও ডোজ দেখান। বন্ধ থাকলে, ডিভাইস আনলক না হওয়া পর্যন্ত বিবরণ গোপন থাকবে।</string>
     <string name="disclaimer_dialog_title">চিকিৎসা ও আইনি দাবিত্যাগ</string>
-    <string name="disclaimer_dialog_summary">ডোজইজি একটি স্বয়ংক্রিয় ডিজিটাল রিমাইন্ডার এবং কোনো নিয়ন্ত্রিত চিকিৎসা ডিভাইস নয়। এটি চিকিৎসা নির্ণয়, ডোজ গণনা বা ক্লিনিকাল পরামর্শ প্রদান করে না। প্রেসক্রিপশন নির্দেশাবলীর জন্য সর্বদা আপনার চিকিৎসকের পরামর্শ নিন।</string>
+    <string name="disclaimer_dialog_summary">Dozync একটি স্বয়ংক্রিয় ডিজিটাল রিমাইন্ডার এবং কোনো নিয়ন্ত্রিত চিকিৎসা ডিভাইস নয়। এটি চিকিৎসা নির্ণয়, ডোজ গণনা বা ক্লিনিকাল পরামর্শ প্রদান করে না। প্রেসক্রিপশন নির্দেশাবলীর জন্য সর্বদা আপনার চিকিৎসকের পরামর্শ নিন।</string>
     <string name="disclaimer_checkbox_consent">আমি চিকিৎসা দাবিত্যাগ এবং পরিষেবার শর্তাবলী বুঝতে পেরেছি এবং গ্রহণ করছি।</string>
     <string name="disclaimer_action_agree">স্বীকার করুন ও এগিয়ে যান</string>
     <string name="disclaimer_link_medical">চিকিৎসা দাবিত্যাগ</string>
@@ -955,8 +955,8 @@
     <string name="about_legal_privacy_desc">উপাত্ত সুরক্ষা এবং গোপনীয়তা নীতি</string>
     <string name="about_legal_terms_desc">ব্যবহারের শর্তাবলী এবং সফ্টওয়্যার লাইসেন্স</string>
     <string name="emergency_dispatch_warning_title">জরুরী নোটিশ</string>
-    <string name="emergency_dispatch_warning_desc">ডোজইজি কোনো জরুরী পরিষেবা প্রদানকারী বা ৯১১/১১২ এর বিকল্প নয়। জীবন-হুমকিপূর্ণ পরিস্থিতিতে সরাসরি আপনার স্থানীয় জরুরী সেবায় কল করুন। প্রদর্শিত নম্বরটি আপনার এলাকার সাথে মিলছে কিনা তা যাচাই করুন।</string>
-    <string name="pdf_report_disclaimer_footer">ডোজইজি মেডিসিন ট্র্যাকার • স্ব-প্রতিবেদিত তথ্যমূলক লগ (নন-ক্লিনিকাল)</string>
+    <string name="emergency_dispatch_warning_desc">Dozync কোনো জরুরী পরিষেবা প্রদানকারী বা ৯১১/১১২ এর বিকল্প নয়। জীবন-হুমকিপূর্ণ পরিস্থিতিতে সরাসরি আপনার স্থানীয় জরুরী সেবায় কল করুন। প্রদর্শিত নম্বরটি আপনার এলাকার সাথে মিলছে কিনা তা যাচাই করুন।</string>
+    <string name="pdf_report_disclaimer_footer">Dozync মেডিসিন ট্র্যাকার • স্ব-প্রতিবেদিত তথ্যমূলক লগ (নন-ক্লিনিকাল)</string>
     <string name="pharmacy_refill_estimation_disclaimer">বিজ্ঞপ্তি: রিফিল পরিমাণ নির্ধারিত ফ্রিকোয়েন্সির উপর ভিত্তি করে আনুমানিক গণনা। আপনার ফার্মাসিস্ট বা ডাক্তারের সাথে যাচাই করুন।</string>
     <string name="alarm_unlock_to_view_details">বিস্তারিত দেখতে আনলক করুন</string>
     <string name="alarm_lockscreen_privacy_title">ওষুধের বিবরণ লুকানো আছে</string>

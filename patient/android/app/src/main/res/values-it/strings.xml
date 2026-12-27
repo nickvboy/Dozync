@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Dosezy</string>
+    <string name="app_name">Dozync</string>
     <string name="app_tagline">Aderenza ai farmaci semplificata</string>
 
     <string name="nav_home">Home</string>
@@ -199,31 +199,31 @@
     <string name="faq_online_docs_button">Apri le FAQ online</string>
 
     <string name="faq_q_battery">Perché il mio allarme non ha suonato o ha suonato in ritardo?</string>
-    <string name="faq_a_battery">L\'ottimizzazione aggressiva della batteria può ritardare o bloccare gli allarmi. Imposta la batteria di Dosezy su \"Senza limitazioni\" (su Android 14+, tocca il testo \"Consenti utilizzo in background\", non solo l\'interruttore) e concedi i permessi in Menu > Preferenze > Autorizzazioni.</string>
+    <string name="faq_a_battery">L\'ottimizzazione aggressiva della batteria può ritardare o bloccare gli allarmi. Imposta la batteria di Dozync su \"Senza limitazioni\" (su Android 14+, tocca il testo \"Consenti utilizzo in background\", non solo l\'interruttore) e concedi i permessi in Menu > Preferenze > Autorizzazioni.</string>
 
     <string name="faq_q_privacy">I miei dati sanitari vengono caricati sul cloud?</string>
-    <string name="faq_a_privacy">No! Dosezy è 100% offline. I tuoi farmaci e registri rimangono esclusivamente sul tuo dispositivo in un database locale senza tracker. La sincronizzazione o la condivisione avviene solo quando scegli esplicitamente di condividere e selezioni cosa vuoi condividere.</string>
+    <string name="faq_a_privacy">No! Dozync è 100% offline. I tuoi farmaci e registri rimangono esclusivamente sul tuo dispositivo in un database locale senza tracker. La sincronizzazione o la condivisione avviene solo quando scegli esplicitamente di condividere e selezioni cosa vuoi condividere.</string>
 
     <string name="faq_q_grouped">Cosa succede se più farmaci sono programmati alla stessa ora?</string>
-    <string name="faq_a_grouped">Dosezy li unisce in una singola schermata con una lista condivisa. Puoi toccare \"Prendi tutti\" o spuntare ciascun farmaco singolarmente.</string>
+    <string name="faq_a_grouped">Dozync li unisce in una singola schermata con una lista condivisa. Puoi toccare \"Prendi tutti\" o spuntare ciascun farmaco singolarmente.</string>
 
     <string name="faq_q_silence">Posso silenziare un allarme usando i tasti fisici?</string>
     <string name="faq_a_silence">Sì! Premendo il tasto Volume Su o Volume Giù silenzi immediatamente l\'audio e la vibrazione senza ignorare il promemoria.</string>
 
     <string name="faq_q_adhd">Cos\'è la protezione con conto alla rovescia?</string>
-    <string name="faq_a_adhd">Quando tocchi \"Prendi\", si avvia un timer. Se ti distrai prima di prendere il farmaco, Dosezy suona di nuovo per evitare dimenticanze.</string>
+    <string name="faq_a_adhd">Quando tocchi \"Prendi\", si avvia un timer. Se ti distrai prima di prendere il farmaco, Dozync suona di nuovo per evitare dimenticanze.</string>
 
     <string name="faq_q_stock">Come funziona il monitoraggio delle scorte e l\'avviso di ricarica?</string>
-    <string name="faq_a_stock">La scorta si riduce automaticamente a ogni dose assunta. Raggiunta la soglia minima, Dosezy mostra un avviso per ricordarti di riacquistarlo.</string>
+    <string name="faq_a_stock">La scorta si riduce automaticamente a ogni dose assunta. Raggiunta la soglia minima, Dozync mostra un avviso per ricordarti di riacquistarlo.</string>
 
     <string name="faq_q_backup">Come faccio il backup o trasferisco i dati su un nuovo telefono?</string>
     <string name="faq_a_backup">Vai su Menu > Backup e Ripristino > Manuale. Tocca \"Esporta backup\" per creare un file .zip portatile e sul nuovo dispositivo tocca \"Ripristina da backup\".</string>
 
     <string name="faq_q_retro">Posso registrare una dose dimenticata di ieri?</string>
-    <string name="faq_a_retro">Sì! Nella schermata Orari seleziona la data di ieri. Dosezy consente di registrare dosi dimenticate entro una finestra clinica di 48 ore.</string>
+    <string name="faq_a_retro">Sì! Nella schermata Orari seleziona la data di ieri. Dozync consente di registrare dosi dimenticate entro una finestra clinica di 48 ore.</string>
 
     <string name="faq_q_timezone">Cosa succede quando cambio fuso orario?</string>
-    <string name="faq_a_timezone">Dosezy mantiene i tuoi promemoria allineati alla tua routine quotidiana locale, aggiornandosi automaticamente al nuovo fuso orario.</string>
+    <string name="faq_a_timezone">Dozync mantiene i tuoi promemoria allineati alla tua routine quotidiana locale, aggiornandosi automaticamente al nuovo fuso orario.</string>
 
     <string name="faq_q_profiles">Posso gestire i farmaci per i membri della famiglia?</string>
     <string name="faq_a_profiles">Sì! Tocca l\'icona del profilo o vai su Menu > Gestisci profili per creare profili separati per figli, genitori o animali domestici.</string>
@@ -238,10 +238,10 @@
     <string name="emergency_police">Polizia</string>
     <string name="manage_profile_title">Gestisci Profilo</string>
 
-    <string name="setup_welcome_title">Benvenuto in Dosezy</string>
+    <string name="setup_welcome_title">Benvenuto in Dozync</string>
     <string name="setup_welcome_sub">Il tuo assistente personale per i farmaci.</string>
     <string name="setup_features_title">La tua salute, semplificata!</string>
-    <string name="setup_features_sub">Caratteristiche principali di Dosezy</string>
+    <string name="setup_features_sub">Caratteristiche principali di Dozync</string>
     <string name="setup_feat1_title">Non perdere mai una dose</string>
     <string name="setup_feat1_desc">Ricevi promemoria puntuali per ogni farmaco.</string>
     <string name="setup_feat2_title">Gestione facile dei farmaci</string>
@@ -335,8 +335,8 @@
     <string name="analytics_title">Statistiche Farmaci</string>
     <string name="analytics_adherence_rate">Tasso di Aderenza</string>
     <string name="analytics_adherence_sub">Dosi programmate assunte</string>
-    <string name="analytics_using_since">Usa Dosezy dal %s</string>
-    <string name="analytics_using_today">Usa Dosezy da oggi</string>
+    <string name="analytics_using_since">Usa Dozync dal %s</string>
+    <string name="analytics_using_today">Usa Dozync da oggi</string>
     <string name="analytics_taken_on_time">Assunto in Orario</string>
     <string name="analytics_taken_late">Assunto in Ritardo</string>
     <string name="analytics_missed_doses">Dosi Mancate</string>
@@ -363,7 +363,7 @@
     <string name="export_format_pdf_note">(Report medico in inglese)</string>
 
     <string name="menu_network_section">Rete</string>
-    <string name="menu_cloud_config">Configurazione Cloud Dosezy</string>
+    <string name="menu_cloud_config">Configurazione Cloud Dozync</string>
     <string name="menu_check_updates">Controlla aggiornamenti</string>
     <string name="menu_data_section">Dati</string>
     <string name="optional">Opzionale</string>
@@ -395,7 +395,7 @@
     <string name="backup_header_sub">Proteggi i tuoi farmaci, gli orari e la cronologia delle assunzioni.</string>
     <string name="backup_storage_note">I file di backup sono in formato .zip compresso e sono facilmente trasferibili.</string>
     <string name="backup_offline_badge" formatted="false">100% Locale e Privato</string>
-    <string name="backup_cloud_title">Dosezy Cloud</string>
+    <string name="backup_cloud_title">Dozync Cloud</string>
     <string name="backup_cloud_sub">Piattaforma gestita per caregiver e sincronizzazione</string>
     <string name="backup_cloud_desc">Piattaforma cloud opzionale per la condivisione familiare in tempo reale, il monitoraggio remoto dei caregiver e la sincronizzazione multidispositivo.</string>
     <string name="backup_export_title">Esporta backup completo (.zip)</string>
@@ -448,7 +448,7 @@ Vuoi continuare?</string>
     <string name="backup_tab_manual">Manuale</string>
     <string name="backup_self_hosted_title">Caregiver self-hosted</string>
     <string name="backup_self_hosted_sub" formatted="false">100% Open Source e privato</string>
-    <string name="backup_self_hosted_desc">Collegati direttamente alla tua istanza server Dosezy per la piena sovranità dei dati, dashboard per i caregiver e controllo privato dell\'infrastruttura.</string>
+    <string name="backup_self_hosted_desc">Collegati direttamente alla tua istanza server Dozync per la piena sovranità dei dati, dashboard per i caregiver e controllo privato dell\'infrastruttura.</string>
     <string name="backup_status_inspecting">Ispezione del pacchetto di backup in corso...</string>
     <string name="backup_status_no_profiles">Nessun profilo trovato nell\'archivio di backup.</string>
     <string name="backup_status_packaging">Creazione dell\'archivio di backup...</string>
@@ -492,7 +492,7 @@ Vuoi continuare?</string>
     <string name="tab_local_file">File locale</string>
     <string name="local_backup_card_title">Ripristina da file locale</string>
     <string name="cloud_sync_locked_desc">La sincronizzazione cloud per i caregiver e le connessioni server dedicate sono in fase di sviluppo.</string>
-    <string name="local_backup_select_desc">Seleziona un file .zip di Dosezy esportato in precedenza dal dispositivo o da Google Drive.</string>
+    <string name="local_backup_select_desc">Seleziona un file .zip di Dozync esportato in precedenza dal dispositivo o da Google Drive.</string>
     <string name="local_backup_select_btn">Seleziona file di backup .zip</string>
     <string name="import_source_dialog_title">Importa dati paziente</string>
     <string name="import_source_dialog_sub">Scegli l\'origine del backup per ripristinare profili, farmaci e orari.</string>
@@ -625,12 +625,12 @@ Vuoi continuare?</string>
     <string name="notif_nagging_text">Promemoria %1$d/%2$d: La dose per %3$s è ancora in sospeso.</string>
     <string name="notif_nagging_text_continuous">Promemoria #%1$d: La dose per %2$s è ancora in sospeso.</string>
 
-    <string name="widget_title">Dosezy Oggi</string>
+    <string name="widget_title">Dozync Oggi</string>
     <string name="widget_no_meds">Nessuna dose in programma</string>
     <string name="widget_all_taken">Tutti i farmaci di oggi assunti! 🎉</string>
     <string name="widget_tap_to_open">Tocca per aprire l\'app</string>
     <string name="widget_no_profile">Nessun profilo creato</string>
-    <string name="widget_open_app">Apri Dosezy per configurare</string>
+    <string name="widget_open_app">Apri Dozync per configurare</string>
     <string name="widget_taken_summary">%1$d / %2$d assunti</string>
     <string name="widget_all_completed">Tutte le dosi completate! 🎉</string>
     <string name="widget_no_doses_today">Nessuna dose prevista per oggi</string>
@@ -663,8 +663,8 @@ Vuoi continuare?</string>
     <string name="dialog_delete_permanent_msg">Sei sicuro di voler cancellare definitivamente %1$s? Tutta la cronologia verrà eliminata.</string>
     <string name="help_github_issues_title">Segnala un problema</string>
     <string name="help_github_issues_desc">Segnala bug o suggerisci nuove funzionalità su GitHub</string>
-    <string name="menu_about_dosezy">Informazioni su Dosezy</string>
-    <string name="about_title">Informazioni su Dosezy</string>
+    <string name="menu_about_dosezy">Informazioni su Dozync</string>
+    <string name="about_title">Informazioni su Dozync</string>
     <string name="about_tagline">Compagno di terapia privato e offline per pazienti e assistenti.</string>
     <string name="about_star_github">Metti una stella su GitHub</string>
     <string name="about_star_github_desc">Supporta il nostro progetto open source mettendo una stella su GitHub</string>
@@ -770,7 +770,7 @@ Vuoi continuare?</string>
     <string name="pharmacy_order_date_header">Data: %1$s</string>
     <string name="pharmacy_order_supply_header">Ordine per una fornitura di %1$d giorni:</string>
     <string name="pharmacy_order_footer_confirm">Si prega di confermare disponibilità e consegna. Grazie!</string>
-    <string name="pharmacy_order_footer_brand">Generato tramite Dosezy (Il tuo assistente terapeutico)</string>
+    <string name="pharmacy_order_footer_brand">Generato tramite Dozync (Il tuo assistente terapeutico)</string>
     <string name="menu_pharmacy_order">Ordine farmacia</string>
     <string name="menu_pharmacy_order_desc">Crea e invia ordini di farmaci alla tua farmacia via e-mail o chat</string>
     <string name="pharmacy_order_markdown_preview">Anteprima del messaggio</string>
@@ -841,7 +841,7 @@ Vuoi continuare?</string>
     <string name="about_partner_name">Attenomy</string>
     <string name="about_partner_role">Partner di pubblicazione</string>
     <string name="about_partner_website">Sito ufficiale</string>
-    <string name="about_features_title">Perché Dosezy?</string>
+    <string name="about_features_title">Perché Dozync?</string>
     <string name="about_feat_offline_title" formatted="false">100% offline e privato</string>
     <string name="about_feat_offline_desc">Tutti i dati rimangono sul tuo dispositivo senza dipendenza dal cloud o traccianti.</string>
     <string name="about_feat_smart_alarms_title">Sveglie affidabili e fusi orari</string>
@@ -945,7 +945,7 @@ Vuoi continuare?</string>
     <string name="pref_lockscreen_details_title">Mostra dettagli su schermata di blocco</string>
     <string name="pref_lockscreen_details_desc">Mostra i nomi e i dosaggi dei farmaci sulla schermata di blocco. Se disattivato, i dettagli rimangono nascosti fino allo sblocco del dispositivo.</string>
     <string name="disclaimer_dialog_title">Disclaimer medico e legale</string>
-    <string name="disclaimer_dialog_summary">Dosezy è un\'utilità digitale automatizzata e NON è un dispositivo medico regolamentato. Non fornisce diagnosi, calcoli di dosaggio o consigli clinici. Consulta sempre il tuo medico o farmacista per le prescrizioni.</string>
+    <string name="disclaimer_dialog_summary">Dozync è un\'utilità digitale automatizzata e NON è un dispositivo medico regolamentato. Non fornisce diagnosi, calcoli di dosaggio o consigli clinici. Consulta sempre il tuo medico o farmacista per le prescrizioni.</string>
     <string name="disclaimer_checkbox_consent">Comprendo e accetto il disclaimer medico e i termini di servizio.</string>
     <string name="disclaimer_action_agree">Accetta e continua</string>
     <string name="disclaimer_link_medical">Disclaimer medico</string>
@@ -956,8 +956,8 @@ Vuoi continuare?</string>
     <string name="about_legal_privacy_desc">Protezione dei dati e informativa sulla privacy</string>
     <string name="about_legal_terms_desc">Termini di servizio e licenza software</string>
     <string name="emergency_dispatch_warning_title">Avviso di emergenza</string>
-    <string name="emergency_dispatch_warning_desc">Dosezy non è un servizio di emergenza né un sostituto del 112/911. In situazioni critiche, chiama direttamente i soccorsi locali. Verifica che il numero corrisponda alla tua posizione.</string>
-    <string name="pdf_report_disclaimer_footer">Dosezy Monitoraggio Farmaci • Registro informativo autodichiarato (Non clinico)</string>
+    <string name="emergency_dispatch_warning_desc">Dozync non è un servizio di emergenza né un sostituto del 112/911. In situazioni critiche, chiama direttamente i soccorsi locali. Verifica che il numero corrisponda alla tua posizione.</string>
+    <string name="pdf_report_disclaimer_footer">Dozync Monitoraggio Farmaci • Registro informativo autodichiarato (Non clinico)</string>
     <string name="pharmacy_refill_estimation_disclaimer">Nota: Le quantità di ricarica sono stime approssimative basate sulla frequenza. Verifica con il tuo farmacista o medico.</string>
     <string name="alarm_unlock_to_view_details">Sblocca per visualizzare i dettagli</string>
     <string name="alarm_lockscreen_privacy_title">Dettagli dei farmaci nascosti</string>

@@ -4,6 +4,7 @@
    Excludes unencrypted local SQLite database from cloud auto-backup to honor strict offline-first privacy.
 -->
 <full-backup-content>
+    <exclude domain="sharedpref" path="location_snoozes.xml"/>
     <!-- Guard: Exclude patient medical SQLite database from cloud auto-backup to uphold offline-first privacy -->
     <exclude domain="database" path="dosezy_database"/>
     <exclude domain="database" path="dosezy_database-shm"/>

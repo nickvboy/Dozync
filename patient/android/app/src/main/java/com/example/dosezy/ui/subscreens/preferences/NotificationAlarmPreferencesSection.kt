@@ -38,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import com.example.dosezy.notifications.location.LocationSnoozeActivity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -118,7 +120,12 @@ fun LazyListScope.notificationAlarmPreferencesSection(
         val matchesCustomSnooze = query.isEmpty() || customSnoozeTitle.contains(query, ignoreCase = true) || customSnoozeDesc.contains(query, ignoreCase = true)
         val matchesNagging = query.isEmpty() || naggingTitle.contains(query, ignoreCase = true) || naggingDesc.contains(query, ignoreCase = true) || naggingIntervalTitle.contains(query, ignoreCase = true) || naggingRepeatsTitle.contains(query, ignoreCase = true)
 
-        val hasAnyMatch = matchesReminder || matchesSlide || matchesLock || matchesSound || matchesDuration || matchesSnooze || matchesCustomSnooze || matchesNagging
+        val locationTitle = stringResource(R.string.location_settings_title)
+        val locationValue = stringResource(R.string.location_preferences_value)
+        val matchesLocation = query.isEmpty() || locationTitle.contains(query, ignoreCase = true) ||
+            locationValue.contains(query, ignoreCase = true)
+        val context = LocalContext.current
+        val hasAnyMatch = matchesLocation || matchesReminder || matchesSlide || matchesLock || matchesSound || matchesDuration || matchesSnooze || matchesCustomSnooze || matchesNagging
 
         if (hasAnyMatch) {
             Column {
@@ -267,6 +274,15 @@ fun LazyListScope.notificationAlarmPreferencesSection(
                         currentValue = snoozeValue,
                         iconName = "snooze",
                         onClick = onSnoozeClick
+                    )
+                }
+
+                if (matchesLocation) {
+                    PreferenceItem(
+                        title = locationTitle,
+                        currentValue = locationValue,
+                        iconName = "snooze",
+                        onClick = { context.startActivity(LocationSnoozeActivity.settings(context)) }
                     )
                 }
 

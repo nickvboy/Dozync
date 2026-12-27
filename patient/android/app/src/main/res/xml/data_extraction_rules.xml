@@ -5,6 +5,7 @@
 -->
 <data-extraction-rules>
     <cloud-backup>
+        <exclude domain="sharedpref" path="location_snoozes.xml"/>
         <!-- Guard: Prevent patient medical database from leaking to Google Drive cloud backups (#HIPAA, #GDPR) -->
         <exclude domain="database" path="dosezy_database"/>
         <exclude domain="database" path="dosezy_database-shm"/>
@@ -16,5 +17,6 @@
         <include domain="database" path="dosezy_database-shm"/>
         <include domain="database" path="dosezy_database-wal"/>
         <include domain="sharedpref" path="."/>
+        <exclude domain="sharedpref" path="location_snoozes.xml"/>
     </device-transfer>
 </data-extraction-rules>

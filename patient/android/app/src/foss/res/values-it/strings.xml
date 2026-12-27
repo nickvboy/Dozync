@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_support_dev_title">Supporta lo sviluppo</string>
-    <string name="about_support_dev_desc" formatted="false">Dosezy è al 100% gratuito, privato e senza pubblicità. Le tue donazioni aiutano il progetto!</string>
+    <string name="about_support_dev_desc" formatted="false">Dozync è al 100% gratuito, privato e senza pubblicità. Le tue donazioni aiutano il progetto!</string>
     <string name="about_buymeacoffee">Offrimi un caffè</string>
     <string name="about_buymeacoffee_desc">Supporta con carta o PayPal su BuyMeACoffee</string>
     <string name="about_crypto_donations">Donazioni in criptovalute</string>

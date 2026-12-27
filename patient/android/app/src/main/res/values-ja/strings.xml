@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Dosezy</string>
+    <string name="app_name">Dozync</string>
     <string name="app_tagline">服薬管理をシンプルに</string>
 
     <string name="nav_home">ホーム</string>
@@ -199,13 +199,13 @@
     <string name="faq_online_docs_button">オンラインFAQを開く</string>
 
     <string name="faq_q_battery">アラームが鳴らない、または遅れて鳴るのはなぜですか？</string>
-    <string name="faq_a_battery">端末のバッテリー最適化によりアラームが遅れたり鳴らなかったりする場合があります。Dosezyのバッテリー使用量を「制限なし」に設定し（Android 14以降ではスイッチだけでなく「バックグラウンドでの使用を許可」の文字をタップ）、メニュー > 設定 > 権限 から正確なアラームなどの権限を許可してください。</string>
+    <string name="faq_a_battery">端末のバッテリー最適化によりアラームが遅れたり鳴らなかったりする場合があります。Dozyncのバッテリー使用量を「制限なし」に設定し（Android 14以降ではスイッチだけでなく「バックグラウンドでの使用を許可」の文字をタップ）、メニュー > 設定 > 権限 から正確なアラームなどの権限を許可してください。</string>
 
     <string name="faq_q_privacy">健康データはクラウドにアップロードされますか？</string>
-    <string name="faq_a_privacy">いいえ。Dosezyは100%ローカルで動作します。お薬や服用記録は端末内のローカルデータベースにのみ保存され、トラッカーはありません。同期や共有は、お客様が明示的に何を共有するかを選択した場合にのみ行われます。</string>
+    <string name="faq_a_privacy">いいえ。Dozyncは100%ローカルで動作します。お薬や服用記録は端末内のローカルデータベースにのみ保存され、トラッカーはありません。同期や共有は、お客様が明示的に何を共有するかを選択した場合にのみ行われます。</string>
 
     <string name="faq_q_grouped">同じ時間に複数の薬がある場合はどうなりますか？</string>
-    <string name="faq_a_grouped">Dosezyはそれらを1つのアラーム画面にまとめて表示します。「すべて服用」をタップするか、個別にお薬をチェックできます。</string>
+    <string name="faq_a_grouped">Dozyncはそれらを1つのアラーム画面にまとめて表示します。「すべて服用」をタップするか、個別にお薬をチェックできます。</string>
 
     <string name="faq_q_silence">端末の音量ボタンでアラームを消音できますか？</string>
     <string name="faq_a_silence">はい。音量アップまたはダウンボタンを押すと、リマインダーを解除することなく、すぐに音と振動を消音できます。</string>
@@ -223,7 +223,7 @@
     <string name="faq_a_retro">はい。スケジュール画面で昨日の日付を選択してください。48時間以内であれば、過去の飲み忘れを記録して在庫に反映できます。</string>
 
     <string name="faq_q_timezone">タイムゾーンを越えて旅行した場合はどうなりますか？</string>
-    <string name="faq_a_timezone">Dosezyはお薬のスケジュールを現地の日常ルーチンに合わせて維持します。手動で設定し直す必要はありません。</string>
+    <string name="faq_a_timezone">Dozyncはお薬のスケジュールを現地の日常ルーチンに合わせて維持します。手動で設定し直す必要はありません。</string>
 
     <string name="faq_q_profiles">家族のお薬も管理できますか？</string>
     <string name="faq_a_profiles">はい。プロフィールアイコンまたは メニュー > プロフィール管理 から、お子様、ご両親、ペット用の個別プロフィールを追加できます。</string>
@@ -238,10 +238,10 @@
     <string name="emergency_police">警察</string>
     <string name="manage_profile_title">プロフィール管理</string>
 
-    <string name="setup_welcome_title">Dosezyへようこそ</string>
+    <string name="setup_welcome_title">Dozyncへようこそ</string>
     <string name="setup_welcome_sub">あなたのパーソナル服薬アシスタント。</string>
     <string name="setup_features_title">健康管理をよりシンプルに！</string>
-    <string name="setup_features_sub">Dosezyの主な機能</string>
+    <string name="setup_features_sub">Dozyncの主な機能</string>
     <string name="setup_feat1_title">飲み忘れをゼロに</string>
     <string name="setup_feat1_desc">お薬ごとに適切なタイミングでリマインダーを送信します。</string>
     <string name="setup_feat2_title">簡単なお薬管理</string>
@@ -335,8 +335,8 @@
     <string name="analytics_title">服薬統計・分析</string>
     <string name="analytics_adherence_rate">服薬達成率</string>
     <string name="analytics_adherence_sub">予定された服薬の達成度</string>
-    <string name="analytics_using_since">%s から Dosezy を利用中</string>
-    <string name="analytics_using_today">今日から Dosezy を利用中</string>
+    <string name="analytics_using_since">%s から Dozync を利用中</string>
+    <string name="analytics_using_today">今日から Dozync を利用中</string>
     <string name="analytics_taken_on_time">時間通りに服用</string>
     <string name="analytics_taken_late">遅れて服用</string>
     <string name="analytics_missed_doses">飲み忘れ</string>
@@ -363,7 +363,7 @@
     <string name="export_format_pdf_note">（英語の医療レポート）</string>
 
     <string name="menu_network_section">ネットワーク</string>
-    <string name="menu_cloud_config">Dosezy クラウド設定</string>
+    <string name="menu_cloud_config">Dozync クラウド設定</string>
     <string name="menu_check_updates">更新を確認</string>
     <string name="menu_data_section">データ</string>
     <string name="optional">任意</string>
@@ -395,7 +395,7 @@
     <string name="backup_header_sub">お薬のスケジュールと服薬履歴を安全に保護します。</string>
     <string name="backup_storage_note">バックアップファイルは.zip形式で圧縮され、安全に移動できます。</string>
     <string name="backup_offline_badge" formatted="false">100% オフライン＆プライベート</string>
-    <string name="backup_cloud_title">Dosezy クラウド</string>
+    <string name="backup_cloud_title">Dozync クラウド</string>
     <string name="backup_cloud_sub">マネージド介護・同期プラットフォーム</string>
     <string name="backup_cloud_desc">プライバシーを保護しながら、家族間リアルタイム共有、介護者によるリモート見守り、複数端末での自動同期を提供するクラウドプラットフォームです。</string>
     <string name="backup_export_title">完全なバックアップを出力 (.zip)</string>
@@ -448,7 +448,7 @@
     <string name="backup_tab_manual">手動</string>
     <string name="backup_self_hosted_title">セルフホスト ケアギバー</string>
     <string name="backup_self_hosted_sub" formatted="false">100% オープンソース＆プライベート</string>
-    <string name="backup_self_hosted_desc">完全なデータ主権、家族向け介護ダッシュボード、プライベートインフラ制御のために、独自のDosezyサーバーに直接接続します。</string>
+    <string name="backup_self_hosted_desc">完全なデータ主権、家族向け介護ダッシュボード、プライベートインフラ制御のために、独自のDozyncサーバーに直接接続します。</string>
     <string name="backup_status_inspecting">バックアップパッケージを検査中...</string>
     <string name="backup_status_no_profiles">バックアップアーカイブ内にプロフィールが見つかりませんでした。</string>
     <string name="backup_status_packaging">バックアップアーカイブを作成中...</string>
@@ -485,14 +485,14 @@
     <string name="dialog_delete_med_msg">このお薬を削除してもよろしいですか？この操作は取り消せません。</string>
     <string name="backup_coming_soon">近日公開</string>
     <string name="backup_restore_title">バックアップから復元 (.zip)</string>
-    <string name="backup_restore_desc">以前に出力したDosezyの.zipファイルから、プロフィール、写真、スケジュール、アラームを復元します。</string>
+    <string name="backup_restore_desc">以前に出力したDozyncの.zipファイルから、プロフィール、写真、スケジュール、アラームを復元します。</string>
     <string name="backup_restore_btn">バックアップから復元</string>
     <string name="import_from_server_or_backup">サーバー/バックアップからインポート</string>
     <string name="tab_cloud_server">クラウド / サーバー</string>
     <string name="tab_local_file">ローカルファイル</string>
     <string name="local_backup_card_title">ローカルファイルから復元</string>
     <string name="cloud_sync_locked_desc">介護者向けクラウド同期およびセルフホストサーバー接続機能は現在開発中であり、今後のアップデートで提供予定です。</string>
-    <string name="local_backup_select_desc">端末内またはGoogleドライブから、以前に出力したDosezyの.zipファイルを選択してデータを復元します。</string>
+    <string name="local_backup_select_desc">端末内またはGoogleドライブから、以前に出力したDozyncの.zipファイルを選択してデータを復元します。</string>
     <string name="local_backup_select_btn">.zip バックアップファイルを選択</string>
     <string name="import_source_dialog_title">患者データをインポート</string>
     <string name="import_source_dialog_sub">プロフィール、お薬、スケジュールを復元するバックアップ元を選択してください。</string>
@@ -625,12 +625,12 @@
     <string name="notif_nagging_text">再通知 %1$d/%2$d: %3$s の予定薬がまだ服用されていません。</string>
     <string name="notif_nagging_text_continuous">再通知 #%1$d: %2$s の予定薬がまだ服用されていません。</string>
 
-    <string name="widget_title">Dosezy 今日の服薬</string>
+    <string name="widget_title">Dozync 今日の服薬</string>
     <string name="widget_no_meds">予定されている薬はありません</string>
     <string name="widget_all_taken">今日のすべての薬を服用しました！🎉</string>
     <string name="widget_tap_to_open">タップしてアプリを開く</string>
     <string name="widget_no_profile">プロフィールが作成されていません</string>
-    <string name="widget_open_app">Dosezy を開いて設定してください</string>
+    <string name="widget_open_app">Dozync を開いて設定してください</string>
     <string name="widget_taken_summary">%1$d / %2$d 服用済み</string>
     <string name="widget_all_completed">すべての服薬が完了しました！🎉</string>
     <string name="widget_no_doses_today">本日の予定はありません</string>
@@ -663,8 +663,8 @@
     <string name="dialog_delete_permanent_msg">%1$s を完全に削除してもよろしいですか？過去の服薬履歴もすべて削除されます。</string>
     <string name="help_github_issues_title">問題を報告</string>
     <string name="help_github_issues_desc">GitHub で不具合の報告や新機能の提案を行う</string>
-    <string name="menu_about_dosezy">Dosezy について</string>
-    <string name="about_title">Dosezy について</string>
+    <string name="menu_about_dosezy">Dozync について</string>
+    <string name="about_title">Dozync について</string>
     <string name="about_tagline">患者様とご家族のための、完全オフライン＆プライバシー重視の服薬管理アプリ。</string>
     <string name="about_star_github">GitHub でスターをつける</string>
     <string name="about_star_github_desc">GitHub でスターをつけてオープンソースプロジェクトを応援する</string>
@@ -770,7 +770,7 @@
     <string name="pharmacy_order_date_header">日付: %1$s</string>
     <string name="pharmacy_order_supply_header">%1$d 日分の処方注文:</string>
     <string name="pharmacy_order_footer_confirm">在庫の確認および配送の確認をお願い申し上げます。ありがとうございます。</string>
-    <string name="pharmacy_order_footer_brand">Dosezy で生成 (あなたの服薬パートナー)</string>
+    <string name="pharmacy_order_footer_brand">Dozync で生成 (あなたの服薬パートナー)</string>
     <string name="menu_pharmacy_order">薬局への注文リスト</string>
     <string name="menu_pharmacy_order_desc">メールやチャットで薬剤師・薬局へ注文リストを作成して送信</string>
     <string name="pharmacy_order_markdown_preview">メッセージプレビュー</string>
@@ -841,7 +841,7 @@
     <string name="about_partner_name">Attenomy</string>
     <string name="about_partner_role">パブリッシングパートナー</string>
     <string name="about_partner_website">公式サイト</string>
-    <string name="about_features_title">Dosezy の特長</string>
+    <string name="about_features_title">Dozync の特長</string>
     <string name="about_feat_offline_title" formatted="false">100% オフライン＆プライベート</string>
     <string name="about_feat_offline_desc">すべてのデータはお手元の端末内にのみ保存され、クラウド送信や追跡は一切行われません。</string>
     <string name="about_feat_smart_alarms_title">確実なアラームとタイムゾーン対応</string>
@@ -945,7 +945,7 @@
     <string name="pref_lockscreen_details_title">ロック画面に詳細を表示</string>
     <string name="pref_lockscreen_details_desc">ロック画面に薬の名前と用量を表示します。オフにすると、端末のロックを解除するまで詳細が非表示になります。</string>
     <string name="disclaimer_dialog_title">医療および法的免責事項</string>
-    <string name="disclaimer_dialog_summary">Dosezyは自動服薬スケジュール補助ツールであり、医療機器ではありません。診断、用量計算、または医学的アドバイスは提供しません。処方薬の服用指示については必ず医師または薬剤師にご相談ください。</string>
+    <string name="disclaimer_dialog_summary">Dozyncは自動服薬スケジュール補助ツールであり、医療機器ではありません。診断、用量計算、または医学的アドバイスは提供しません。処方薬の服用指示については必ず医師または薬剤師にご相談ください。</string>
     <string name="disclaimer_checkbox_consent">医療免責事項および利用規約を理解し、同意します。</string>
     <string name="disclaimer_action_agree">同意して続行</string>
     <string name="disclaimer_link_medical">医療免責事項</string>
@@ -956,8 +956,8 @@
     <string name="about_legal_privacy_desc">データ保護およびプライバシーポリシー</string>
     <string name="about_legal_terms_desc">利用規約およびソフトウェアライセンス</string>
     <string name="emergency_dispatch_warning_title">緊急連絡に関する注意事項</string>
-    <string name="emergency_dispatch_warning_desc">Dosezyは緊急通報機関ではなく、110/119等の代替手段ではありません。生命の危険がある場合は直ちに地域の緊急通報を行ってください。表示番号が現在地に対応しているかご確認ください。</string>
-    <string name="pdf_report_disclaimer_footer">Dosezy 服薬トラッカー • 自己申告情報ログ（非臨床記録）</string>
+    <string name="emergency_dispatch_warning_desc">Dozyncは緊急通報機関ではなく、110/119等の代替手段ではありません。生命の危険がある場合は直ちに地域の緊急通報を行ってください。表示番号が現在地に対応しているかご確認ください。</string>
+    <string name="pdf_report_disclaimer_footer">Dozync 服薬トラッカー • 自己申告情報ログ（非臨床記録）</string>
     <string name="pharmacy_refill_estimation_disclaimer">注：補充薬の数量は登録された頻度に基づく概算です。正確な数量は薬剤師または医師にご確認ください。</string>
     <string name="alarm_unlock_to_view_details">ロックを解除して詳細を表示</string>
     <string name="alarm_lockscreen_privacy_title">服薬の詳細を非表示中</string>

@@ -272,7 +272,7 @@ class PdfReportGenerator(private val context: Context) {
                 page = pdfDocument.startPage(pageInfo)
                 canvas = page.canvas
                 y = 40f
-                canvas.drawText("Dosezy Report - ${user.fullName}", 40f, y, subtitlePaint)
+                canvas.drawText(context.getString(R.string.pdf_report_page_title, context.getString(R.string.app_name), user.fullName), 40f, y, subtitlePaint)
                 y += 12f
                 canvas.drawLine(40f, y, 555f, y, linePaint)
                 y += 20f
@@ -287,7 +287,7 @@ class PdfReportGenerator(private val context: Context) {
             brandIcon.draw(canvas)
         }
 
-        canvas.drawText("DOSEZY - Patient Health & Medication Report", 76f, y, titlePaint)
+        canvas.drawText(context.getString(R.string.pdf_report_title, context.getString(R.string.app_name)), 76f, y, titlePaint)
         y += 16f
         val timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
         canvas.drawText("Generated: $timestamp | Private & Offline Export", 76f, y, subtitlePaint)

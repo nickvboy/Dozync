@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Dosezy</string>
+    <string name="app_name">Dozync</string>
     <string name="app_tagline">简化服药管理</string>
 
     <!-- Navigation -->
@@ -214,31 +214,31 @@
     <string name="faq_online_docs_button">打开在线常见问题</string>
 
     <string name="faq_q_battery">为什么我的闹钟没有响或延迟响铃？</string>
-    <string name="faq_a_battery">部分设备激进的电池优化可能会延迟或压制闹钟。请将 Dosezy 的电池用量设为“无限制”（在 Android 14+ 上需点击“允许后台使用”文字而非仅打开开关），并在“菜单 > 偏好设置 > 权限”中授予“精准闹钟”和“悬浮窗”权限。</string>
+    <string name="faq_a_battery">部分设备激进的电池优化可能会延迟或压制闹钟。请将 Dozync 的电池用量设为“无限制”（在 Android 14+ 上需点击“允许后台使用”文字而非仅打开开关），并在“菜单 > 偏好设置 > 权限”中授予“精准闹钟”和“悬浮窗”权限。</string>
 
     <string name="faq_q_privacy">我的健康数据会被上传到云端吗？</string>
-    <string name="faq_a_privacy">不会！Dosezy 100% 本地离线运行。您的药品、服药记录和档案严格保存在手机本地数据库中，无任何追踪器。只有在您明确选择分享并挑选要分享的内容时，才会进行同步或分享。</string>
+    <string name="faq_a_privacy">不会！Dozync 100% 本地离线运行。您的药品、服药记录和档案严格保存在手机本地数据库中，无任何追踪器。只有在您明确选择分享并挑选要分享的内容时，才会进行同步或分享。</string>
 
     <string name="faq_q_grouped">如果同一时间有多种药物需要服用怎么办？</string>
-    <string name="faq_a_grouped">Dosezy 会将它们整合到一个闹钟界面中。您可以点击“全部服用”，也可以单独核对并勾选每种药物。</string>
+    <string name="faq_a_grouped">Dozync 会将它们整合到一个闹钟界面中。您可以点击“全部服用”，也可以单独核对并勾选每种药物。</string>
 
     <string name="faq_q_silence">我可以用手机音量键静音闹钟吗？</string>
     <string name="faq_a_silence">可以！按下音量加或音量减键可立即静音并停止震动，且不会关闭提醒或需要解锁手机。</string>
 
     <string name="faq_q_adhd">什么是服药倒计时安全防范机制？</string>
-    <string name="faq_a_adhd">当您点击“服用”时会启动安全倒计时。如果您在实际服药前分心走开，Dosezy 会自动再次提醒，避免漏服。</string>
+    <string name="faq_a_adhd">当您点击“服用”时会启动安全倒计时。如果您在实际服药前分心走开，Dozync 会自动再次提醒，避免漏服。</string>
 
     <string name="faq_q_stock">药品库存追踪和补充提醒是如何工作的？</string>
-    <string name="faq_a_stock">每次记录服药后库存会自动扣减。当剩余药量低于设定的低库存阈值时，Dosezy 会显示补充提醒。</string>
+    <string name="faq_a_stock">每次记录服药后库存会自动扣减。当剩余药量低于设定的低库存阈值时，Dozync 会显示补充提醒。</string>
 
     <string name="faq_q_backup">如何备份数据或转移到新手机？</string>
     <string name="faq_a_backup">前往“菜单 > 备份与恢复 > 手动”，点击“导出完整备份”生成便携式 .zip 备份文件。在新设备上点击“从备份恢复”即可无缝导入全部记录。</string>
 
     <string name="faq_q_retro">我可以补记昨天的漏服记录吗？</string>
-    <string name="faq_a_retro">可以！在“用药日程”界面选择昨天的日期。Dosezy 允许在 48 小时临床窗口内补记漏服记录，并自动同步库存。</string>
+    <string name="faq_a_retro">可以！在“用药日程”界面选择昨天的日期。Dozync 允许在 48 小时临床窗口内补记漏服记录，并自动同步库存。</string>
 
     <string name="faq_q_timezone">跨时区旅行时会发生什么？</string>
-    <string name="faq_a_timezone">Dosezy 会将用药计划固定在您当地的日常生活作息中，提醒时间会自动适应新时区，无需手动调整。</string>
+    <string name="faq_a_timezone">Dozync 会将用药计划固定在您当地的日常生活作息中，提醒时间会自动适应新时区，无需手动调整。</string>
 
     <string name="faq_q_profiles">我可以为家庭成员管理用药吗？</string>
     <string name="faq_a_profiles">可以！点击您的个人头像或前往“菜单 > 管理档案”，即可为孩子、父母或宠物添加独立的用药档案和日程。</string>
@@ -254,10 +254,10 @@
     <string name="manage_profile_title">管理配置文件</string>
 
     <!-- Setup / Onboarding Screens -->
-    <string name="setup_welcome_title">欢迎使用 Dosezy</string>
+    <string name="setup_welcome_title">欢迎使用 Dozync</string>
     <string name="setup_welcome_sub">您的贴心服药助手。</string>
     <string name="setup_features_title">关注健康，轻松便捷！</string>
-    <string name="setup_features_sub">Dosezy 的核心功能</string>
+    <string name="setup_features_sub">Dozync 的核心功能</string>
     <string name="setup_feat1_title">按时服药提醒</string>
     <string name="setup_feat1_desc">为您准时发送服药提醒，保障健康无忧。</string>
     <string name="setup_feat2_title">简单高效的管理</string>
@@ -352,8 +352,8 @@
     <string name="analytics_title">用药统计分析</string>
     <string name="analytics_adherence_rate">用药依从率</string>
     <string name="analytics_adherence_sub">已按计划服用的总剂量</string>
-    <string name="analytics_using_since">自 %s 起使用 Dosezy</string>
-    <string name="analytics_using_today">自今日起使用 Dosezy</string>
+    <string name="analytics_using_since">自 %s 起使用 Dozync</string>
+    <string name="analytics_using_today">自今日起使用 Dozync</string>
     <string name="analytics_taken_on_time">准时服用</string>
     <string name="analytics_taken_late">延迟服用</string>
     <string name="analytics_missed_doses">漏服剂量</string>
@@ -380,7 +380,7 @@
     <string name="export_format_pdf_note">（英文医疗报告）</string>
 
     <string name="menu_network_section">网络</string>
-    <string name="menu_cloud_config">Dosezy 云端配置</string>
+    <string name="menu_cloud_config">Dozync 云端配置</string>
     <string name="menu_check_updates">检查更新</string>
     <string name="menu_data_section">数据</string>
     <string name="optional">可选</string>
@@ -411,14 +411,14 @@
     <string name="backup_header_sub">安全保护您的药物、服药计划和依从性记录。</string>
     <string name="backup_storage_note">备份文件为.zip压缩包格式，可安全迁移与保存。</string>
     <string name="backup_offline_badge" formatted="false">100% 本地与私密</string>
-    <string name="backup_cloud_title">Dosezy 云端</string>
+    <string name="backup_cloud_title">Dozync 云端</string>
     <string name="backup_cloud_sub">托管式看护者与多端同步平台</string>
     <string name="backup_cloud_desc">可选的托管云平台，支持家庭实时共享、看护者远程监控以及多设备自动同步，同时确保绝对的数据隐私。</string>
     <string name="backup_export_title">导出完整备份 (.zip)</string>
     <string name="backup_export_desc">创建包含所有已注册档案、在用药物、照片及服药历史的便携式.zip压缩包。</string>
     <string name="backup_export_btn">导出完整备份</string>
     <string name="backup_import_title">从文件恢复</string>
-    <string name="backup_import_desc">从先前导出的Dosezy备份文件（.zip）中恢复数据。</string>
+    <string name="backup_import_desc">从先前导出的Dozync备份文件（.zip）中恢复数据。</string>
     <string name="backup_import_btn">选择备份文件</string>
     <string name="backup_privacy_title">隐私与数据结构</string>
     <string name="backup_privacy_point1">本地存储：数据库仅保存在您的设备本地。</string>
@@ -464,7 +464,7 @@
     <string name="backup_tab_manual">手动</string>
     <string name="backup_self_hosted_title">自建照护端</string>
     <string name="backup_self_hosted_sub" formatted="false">100% 开源与私有化</string>
-    <string name="backup_self_hosted_desc">直接连接至您自行搭建的Dosezy服务实例，享有完全的数据自主权、家庭看护仪表盘及私有基础设施控制。</string>
+    <string name="backup_self_hosted_desc">直接连接至您自行搭建的Dozync服务实例，享有完全的数据自主权、家庭看护仪表盘及私有基础设施控制。</string>
     <string name="backup_status_inspecting">正在检查备份压缩包...</string>
     <string name="backup_status_no_profiles">备份文件中未找到任何档案。</string>
     <string name="backup_status_packaging">正在打包备份文件...</string>
@@ -501,14 +501,14 @@
     <string name="dialog_delete_med_msg">确定要删除此药物吗？此操作无法撤销。</string>
     <string name="backup_coming_soon">即将推出</string>
     <string name="backup_restore_title">从备份文件恢复 (.zip)</string>
-    <string name="backup_restore_desc">从先前导出的Dosezy .zip备份文件中恢复患者档案、照片、服药计划和提醒闹钟。</string>
+    <string name="backup_restore_desc">从先前导出的Dozync .zip备份文件中恢复患者档案、照片、服药计划和提醒闹钟。</string>
     <string name="backup_restore_btn">从备份恢复</string>
     <string name="import_from_server_or_backup">从服务器/备份文件导入</string>
     <string name="tab_cloud_server">云端 / 服务器</string>
     <string name="tab_local_file">本地文件</string>
     <string name="local_backup_card_title">从本地文件恢复</string>
     <string name="cloud_sync_locked_desc">看护者云端同步及自建服务器连接功能目前正在开发中，将在后续版本更新中提供。</string>
-    <string name="local_backup_select_desc">从您的设备本地或Google Drive中选择先前导出的Dosezy .zip备份文件以恢复档案与药物数据。</string>
+    <string name="local_backup_select_desc">从您的设备本地或Google Drive中选择先前导出的Dozync .zip备份文件以恢复档案与药物数据。</string>
     <string name="local_backup_select_btn">选择 .zip 备份文件</string>
     <string name="import_source_dialog_title">导入患者数据</string>
     <string name="import_source_dialog_sub">选择您的备份来源以恢复患者档案、药物及用药计划。</string>
@@ -641,12 +641,12 @@
     <string name="notif_nagging_text">提醒 %1$d/%2$d：原定于 %3$s 的药物尚未服用。</string>
     <string name="notif_nagging_text_continuous">提醒 #%1$d：原定于 %2$s 的药物尚未服用。</string>
 
-    <string name="widget_title">Dosezy 今日服药</string>
+    <string name="widget_title">Dozync 今日服药</string>
     <string name="widget_no_meds">暂无待服药物</string>
     <string name="widget_all_taken">今日所有药物均已服用！🎉</string>
     <string name="widget_tap_to_open">点击打开应用</string>
     <string name="widget_no_profile">未创建用户档案</string>
-    <string name="widget_open_app">打开 Dosezy 进行设置</string>
+    <string name="widget_open_app">打开 Dozync 进行设置</string>
     <string name="widget_taken_summary">%1$d / %2$d 已服用</string>
     <string name="widget_all_completed">今日药物已全部完成！🎉</string>
     <string name="widget_no_doses_today">今日未安排任何药物</string>
@@ -679,8 +679,8 @@
     <string name="dialog_delete_permanent_msg">确定要永久删除 %1$s 吗？该药物的所有历史记录都将被清除。</string>
     <string name="help_github_issues_title">提交问题或建议</string>
     <string name="help_github_issues_desc">在 GitHub 上反馈错误或提出新功能建议</string>
-    <string name="menu_about_dosezy">关于 Dosezy</string>
-    <string name="about_title">关于 Dosezy</string>
+    <string name="menu_about_dosezy">关于 Dozync</string>
+    <string name="about_title">关于 Dozync</string>
     <string name="about_tagline">专为患者与看护者打造的离线隐私用药助手。</string>
     <string name="about_star_github">在 GitHub 上点亮 Star</string>
     <string name="about_star_github_desc">在 GitHub 上为我们的开源项目点亮 Star 予以支持</string>
@@ -786,7 +786,7 @@
     <string name="pharmacy_order_date_header">日期：%1$s</string>
     <string name="pharmacy_order_supply_header">%1$d 天用量补购订单：</string>
     <string name="pharmacy_order_footer_confirm">请确认药品库存及配送安排，十分感谢！</string>
-    <string name="pharmacy_order_footer_brand">由 Dosezy 生成 (您的贴身用药管家)</string>
+    <string name="pharmacy_order_footer_brand">由 Dozync 生成 (您的贴身用药管家)</string>
     <string name="menu_pharmacy_order">药店补药清单</string>
     <string name="menu_pharmacy_order_desc">生成补购清单，通过邮件或聊天应用发送给您的药师或药房</string>
     <string name="pharmacy_order_markdown_preview">消息预览</string>
@@ -857,7 +857,7 @@
     <string name="about_partner_name">Attenomy</string>
     <string name="about_partner_role">发布合作伙伴</string>
     <string name="about_partner_website">官方网站</string>
-    <string name="about_features_title">为何选择 Dosezy？</string>
+    <string name="about_features_title">为何选择 Dozync？</string>
     <string name="about_feat_offline_title" formatted="false">100% 离线与隐私安全</string>
     <string name="about_feat_offline_desc">所有数据严格保存在您的设备本地，绝不依赖云端，零隐私追踪。</string>
     <string name="about_feat_smart_alarms_title">可靠响铃与时区自适应</string>
@@ -961,7 +961,7 @@
     <string name="pref_lockscreen_details_title">在锁定屏幕上显示详情</string>
     <string name="pref_lockscreen_details_desc">在锁定屏幕上显示药品名称和剂量。关闭时，详细信息将在解锁设备前保持隐藏。</string>
     <string name="disclaimer_dialog_title">医疗与法律免责声明</string>
-    <string name="disclaimer_dialog_summary">Dosezy 是一款自动化数字服药日程提醒工具，并非受监管的医疗器械。本应用不提供医疗诊断、剂量计算或临床建议。用药说明请务必遵从您的医生或药剂师指导。</string>
+    <string name="disclaimer_dialog_summary">Dozync 是一款自动化数字服药日程提醒工具，并非受监管的医疗器械。本应用不提供医疗诊断、剂量计算或临床建议。用药说明请务必遵从您的医生或药剂师指导。</string>
     <string name="disclaimer_checkbox_consent">我已理解并同意医疗免责声明和用户服务协议。</string>
     <string name="disclaimer_action_agree">同意并继续</string>
     <string name="disclaimer_link_medical">医疗免责声明</string>
@@ -972,8 +972,8 @@
     <string name="about_legal_privacy_desc">数据保护与隐私政策</string>
     <string name="about_legal_terms_desc">服务条款与软件许可</string>
     <string name="emergency_dispatch_warning_title">紧急救援提示</string>
-    <string name="emergency_dispatch_warning_desc">Dosezy 不是紧急调度机构，不能替代 120/110/911 等急救电话。如遇生命危险，请直接拨打当地急救电话。请核对显示的急救号码是否符合您当前所在地区。</string>
-    <string name="pdf_report_disclaimer_footer">Dosezy 药品追踪器 • 自主申报信息日志（非临床诊断记录）</string>
+    <string name="emergency_dispatch_warning_desc">Dozync 不是紧急调度机构，不能替代 120/110/911 等急救电话。如遇生命危险，请直接拨打当地急救电话。请核对显示的急救号码是否符合您当前所在地区。</string>
+    <string name="pdf_report_disclaimer_footer">Dozync 药品追踪器 • 自主申报信息日志（非临床诊断记录）</string>
     <string name="pharmacy_refill_estimation_disclaimer">注意：补充药品数量为根据记录频度计算的参考估算值。请务必咨询您的药师或医生核准。</string>
     <string name="alarm_unlock_to_view_details">解锁以查看详情</string>
     <string name="alarm_lockscreen_privacy_title">用药详情已隐藏</string>

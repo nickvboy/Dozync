@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_support_dev_title">Поддержать разработку</string>
-    <string name="about_support_dev_desc" formatted="false">Dosezy на 100% бесплатен, конфиденциален и без рекламы. Ваша поддержка помогает проекту развиваться!</string>
+    <string name="about_support_dev_desc" formatted="false">Dozync на 100% бесплатен, конфиденциален и без рекламы. Ваша поддержка помогает проекту развиваться!</string>
     <string name="about_buymeacoffee">Купить кофе автору</string>
     <string name="about_buymeacoffee_desc">Поддержать картой или через PayPal на BuyMeACoffee</string>
     <string name="about_crypto_donations">Пожертвования в криптовалюте</string>

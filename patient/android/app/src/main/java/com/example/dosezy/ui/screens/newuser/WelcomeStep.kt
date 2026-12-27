@@ -73,7 +73,7 @@ fun WelcomePage(
         // Logo/Image
         Image(
             painter = painterResource(id = R.drawable.loader_icon),
-            contentDescription = "Dosezy Logo",
+            contentDescription = stringResource(R.string.app_name),
             modifier = Modifier.size(240.dp),
             contentScale = ContentScale.Fit
         )

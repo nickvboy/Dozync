@@ -5,6 +5,9 @@
 
 package com.example.dosezy.notifications
 
+import com.example.dosezy.notifications.location.LocationSnoozes
+import com.example.dosezy.notifications.location.LocationTakeGateDialog
+
 import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.Context
@@ -19,6 +22,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -108,6 +112,9 @@ class AlarmActivity : ComponentActivity() {
     private val isKeyguardLockedState = mutableStateOf(false)
     // Guard: Incremented whenever keyguard unlock is cancelled/errored so SlideToConfirmButton unlocks and springs back (#BUG-SLIDE-UNLOCK-CANCEL)
     private val unlockResetCounterState = mutableStateOf(0)
+    private val snoozeChooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        unlockResetCounterState.value += 1
+    }
     // Guard: Defer API 24-25 unlock actions until OS keyguard is actually dismissed (#BUG-KEYGUARD-API24)
     private var pendingUnlockAction: (() -> Unit)? = null
     private var awaitingLegacyUnlock: Boolean = false
@@ -363,8 +370,9 @@ class AlarmActivity : ComponentActivity() {
             val submitLock = remember(currentEntryIds, unlockResetCounter) { java.util.concurrent.atomic.AtomicBoolean(false) }
             val unlockPendingLock = remember(currentEntryIds, unlockResetCounter) { java.util.concurrent.atomic.AtomicBoolean(false) }
             var isActionSubmitting by remember(currentEntryIds, unlockResetCounter) { mutableStateOf(false) }
+            var showLocationTakeGate by remember(currentEntryIds, unlockResetCounter) { mutableStateOf(false) }
 
-            val executeTakeAction: () -> Unit = {
+            val submitTakeAction: () -> Unit = {
                 // Guard: Enforce single terminal action submission per alarm cohort so double-taps/Back cannot race (#BUG-ALARM-DOUBLE-SUBMIT)
                 if (submitLock.compareAndSet(false, true)) {
                     isActionSubmitting = true
@@ -378,6 +386,14 @@ class AlarmActivity : ComponentActivity() {
                         isIntakeReAlert = currentIsIntakeReAlert,
                         onComplete = dismissAction
                     )
+                }
+            }
+
+            val executeTakeAction: () -> Unit = {
+                if (LocationSnoozes.isTakeVerificationRequired(context)) {
+                    showLocationTakeGate = true
+                } else {
+                    submitTakeAction()
                 }
             }
 
@@ -421,6 +437,7 @@ class AlarmActivity : ComponentActivity() {
                         actionsEnabled = !isActionSubmitting,
                         onUnlockRequest = { callback -> requestDeviceUnlock(callback) },
                         onTakeAction = handleTakeAction,
+                        onSnoozeOptions = null,
                         // Guard: Support dynamic snooze duration chosen directly on alarm screen (#103)
                         onSnoozeAction = { minutes ->
                             if (submitLock.compareAndSet(false, true)) {
@@ -455,6 +472,29 @@ class AlarmActivity : ComponentActivity() {
                             }
                         }
                     )
+
+                    if (showLocationTakeGate) {
+                        LocationTakeGateDialog(
+                            scheduledTimeText = currentSchedTime,
+                            onApproved = { inRange ->
+                                showLocationTakeGate = false
+                                inRange?.let {
+                                    try {
+                                        Toast.makeText(
+                                            context,
+                                            LocationSnoozes.formatInRangeMessage(context, it, currentSchedTime),
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    } catch (_: Exception) {}
+                                }
+                                submitTakeAction()
+                            },
+                            onDismiss = {
+                                showLocationTakeGate = false
+                                unlockResetCounterState.value++
+                            }
+                        )
+                    }
                 }
             }
         }
