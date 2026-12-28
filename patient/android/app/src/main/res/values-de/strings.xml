@@ -86,6 +86,14 @@
     <string name="pref_theme">Design</string>
     <string name="pref_time_format">Zeitformat</string>
     <string name="pref_language">Sprache</string>
+    <string name="pref_require_take_photo">Foto für Einnahmebestätigung verlangen</string>
+    <string name="pref_require_take_photo_description">Bei jeder Bestätigung wird ein neues Foto auf diesem Gerät gespeichert. Das Foto dokumentiert deine Bestätigung und belegt keine Einnahme.</string>
+    <string name="take_photo_title">Bestätigungsfoto</string>
+    <string name="take_photo_description">Mach ein neues Foto, um fortzufahren. Es bleibt privat auf diesem Gerät und dokumentiert deine Bestätigung.</string>
+    <string name="take_photo_capture">Foto aufnehmen</string>
+    <string name="take_photo_permission">Erlaube den Kamerazugriff für ein Bestätigungsfoto. Du kannst die Anforderung unter Einstellungen → Allgemein deaktivieren.</string>
+    <string name="take_photo_allow_camera">Kamerazugriff erlauben</string>
+    <string name="take_photo_failed">Das Bestätigungsfoto konnte nicht gespeichert werden. Die Dosis ist weiterhin offen. Versuch es erneut oder deaktiviere die Fotoanforderung unter Einstellungen → Allgemein.</string>
     <string name="pref_late_after">Als verspätet betrachten nach</string>
     <string name="pref_missed_after">Als verpasst betrachten nach</string>
     <string name="mark_late">Als verspätet markieren</string>
@@ -287,8 +295,8 @@
     <string name="alarm_snooze">SCHLUMMERN (%1$d MIN)</string>
     <string name="alarm_mark_late">ALS SPÄT MARKIEREN</string>
 
-    <string name="pref_snooze_duration">Snooze-Dauer</string>
-    <string name="pref_select_snooze_duration">Snooze-Dauer auswählen</string>
+    <string name="pref_snooze_duration">Standard-Snooze-Dauer</string>
+    <string name="pref_select_snooze_duration">Standard-Snooze-Dauer auswählen</string>
     <string name="minutes_format">%1$d Minuten</string>
     <string name="profile">Profil</string>
 

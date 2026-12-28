@@ -21,6 +21,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import com.example.dosezy.notifications.photo.rememberPhotoConfirmation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -104,32 +105,35 @@ fun ScheduleScreen(navController: NavController) {
     }
 
     // Guard: Helper function to execute dose taking on the schedule screen with retrospective audit tagging (#109)
+    val confirmPhoto = rememberPhotoConfirmation()
     fun executeTakeScheduleDose(
         swm: ScheduleWithMedicine,
         takenDateTime: LocalDateTime,
         userNote: String?
     ) {
-        val entryId = swm.scheduleEntry.entryId
-        val medName = swm.medicine?.medicationName ?: ""
-        val isPast = swm.scheduleEntry.scheduledDateTime.toLocalDate().isBefore(LocalDate.now())
+        confirmPhoto(listOf(swm.scheduleEntry.entryId)) {
+            val entryId = swm.scheduleEntry.entryId
+            val medName = swm.medicine?.medicationName ?: ""
+            val isPast = swm.scheduleEntry.scheduledDateTime.toLocalDate().isBefore(LocalDate.now())
 
-        // Guard: Attach canonical [Logged retrospectively] audit tag so UI strippers, note editors, and undo work uniformly in every locale (#109, #BUG-RETRO-TAG-LOCALE)
-        val effectiveNote = if (isPast) {
-            val tag = com.example.dosezy.utils.DosageFormatUtils.CANONICAL_RETROSPECTIVE_TAG
-            if (!userNote.isNullOrBlank()) "$userNote | $tag" else tag
-        } else {
-            userNote
-        }
-
-        scheduleViewModel.markAsTaken(entryId, takenDateTime.toString(), effectiveNote)
-
-        coroutineScope.launch {
-            val message = if (medName.isNotBlank()) {
-                context.getString(R.string.schedule_dose_marked_taken, medName)
+            // Guard: Attach canonical [Logged retrospectively] audit tag so UI strippers, note editors, and undo work uniformly in every locale (#109, #BUG-RETRO-TAG-LOCALE)
+            val effectiveNote = if (isPast) {
+                val tag = com.example.dosezy.utils.DosageFormatUtils.CANONICAL_RETROSPECTIVE_TAG
+                if (!userNote.isNullOrBlank()) "$userNote | $tag" else tag
             } else {
-                context.getString(R.string.home_action_taken)
+                userNote
             }
-            snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short)
+
+            scheduleViewModel.markAsTaken(entryId, takenDateTime.toString(), effectiveNote)
+
+            coroutineScope.launch {
+                val message = if (medName.isNotBlank()) {
+                    context.getString(R.string.schedule_dose_marked_taken, medName)
+                } else {
+                    context.getString(R.string.home_action_taken)
+                }
+                snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short)
+            }
         }
     }
 

@@ -77,9 +77,24 @@
             android:theme="@style/Theme.Dosezy" />
 
         <activity
+            android:name=".notifications.SnoozeChooserActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Dosezy.SnoozeModal" />
+
+        <activity
             android:name=".notifications.location.LocationSnoozeActivity"
             android:exported="false"
             android:theme="@style/Theme.Dosezy" />
+
+        <activity
+            android:name=".notifications.photo.ConfirmationCameraActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Dosezy" />
+
+        <activity
+            android:name=".notifications.photo.AlarmConfirmationCameraActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Dosezy.SnoozeModal" />
 
         <!-- Full-Screen Alarm Activity for medicine reminders -->
         <activity

@@ -49,7 +49,9 @@ class NotificationActionReceiver : BroadcastReceiver() {
         when (action) {
             IntakeSafeguardManager.ACTION_INTAKE_CONFIRM -> {
                 runAsyncWithWakeLock(context, "Dosezy:NotifActionConfirmWakeLock") {
-                    IntakeSafeguardManager.confirmIntake(context, database)
+                    IntakeSafeguardManager.confirmIntake(
+                        context, database, intent.getStringExtra(MedicineAlarmReceiver.EXTRA_ENTRY_ID)
+                    )
                     try {
                         com.example.dosezy.widget.DosezyAppWidgetProvider.updateAppWidgetsImmediate(context)
                     } catch (_: Exception) {}
@@ -131,10 +133,6 @@ class NotificationActionReceiver : BroadcastReceiver() {
     ) {
         val scheduleRepository = ScheduleRepository(database)
 
-        // Immediately stop active alarm sound and dismiss full-screen activity
-        AlarmAudioPlayer.stop()
-        AlarmActivity.stopActiveAlarm()
-
         // Guard: Reconcile all pending sibling schedule entries in the same time slot to ensure 4+ medication cohorts are fully loaded (#115)
         val targetIds = allIds.toMutableList()
         val firstEntry = database.scheduleDao().getScheduleEntryById(primaryEntryId)
@@ -176,7 +174,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
         }
 
         if (action == "TAKEN_ACTION" &&
-            com.example.dosezy.notifications.location.LocationSnoozes.isTakeVerificationRequired(context) &&
+            com.example.dosezy.notifications.photo.PhotoConfirmation.isTakeGateRequired(context) &&
             finalAllIds.isNotEmpty()
         ) {
             val scheduledTimeStr = intent?.getStringExtra(MedicineAlarmReceiver.EXTRA_SCHEDULED_TIME)
@@ -191,9 +189,37 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 scheduledTime = scheduledTimeStr,
                 isIntakeReAlert = isIntakeReAlert
             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(verifyIntent)
+            if (com.example.dosezy.notifications.photo.PhotoConfirmation.isEnabled(context) &&
+                android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+            ) {
+                // Android blocks notification trampolines. Upgrade a reminder posted before
+                // the setting was enabled so its next tap opens the gate directly.
+                val manager = context.getSystemService(android.app.NotificationManager::class.java)
+                val posted = manager.activeNotifications.firstOrNull { it.id == primaryEntryId.hashCode() }
+                val actions = posted?.notification?.actions
+                if (posted != null && !actions.isNullOrEmpty()) {
+                    val pending = android.app.PendingIntent.getActivity(
+                        context, "${primaryEntryId}_action_taken".hashCode(), verifyIntent,
+                        android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+                    )
+                    actions[0] = android.app.Notification.Action.Builder(
+                        actions[0].getIcon(), actions[0].title, pending
+                    ).build()
+                    val refreshed = android.app.Notification.Builder.recoverBuilder(context, posted.notification)
+                        .setActions(*actions)
+                        .setFullScreenIntent(null, false)
+                        .setOnlyAlertOnce(true)
+                        .build()
+                    manager.notify(posted.tag, posted.id, refreshed)
+                }
+            } else {
+                context.startActivity(verifyIntent)
+            }
             return
         }
+
+        AlarmAudioPlayer.stop()
+        AlarmActivity.stopActiveAlarm()
 
         // Cancel notification for both Taken and Snooze actions (and dismiss stale notifications when no actionable entries remain)
         val notificationManager =

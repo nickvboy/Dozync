@@ -95,6 +95,14 @@
     <string name="pref_theme">主题</string>
     <string name="pref_time_format">时间格式</string>
     <string name="pref_language">语言</string>
+    <string name="pref_require_take_photo">标记已服用时要求拍照</string>
+    <string name="pref_require_take_photo_description">每次确认时在此设备上保存一张新拍的照片。照片用于记录确认，不能证明已经服药。</string>
+    <string name="take_photo_title">确认照片</string>
+    <string name="take_photo_description">拍摄一张新照片以继续。照片仅保存在此设备上，用于记录您的确认。</string>
+    <string name="take_photo_capture">拍照</string>
+    <string name="take_photo_permission">允许访问相机以拍摄确认照片。您可以在设置 → 常规中关闭此要求。</string>
+    <string name="take_photo_allow_camera">允许访问相机</string>
+    <string name="take_photo_failed">无法保存确认照片。剂量仍待确认。请重试，或在设置 → 常规中关闭照片要求。</string>
     <string name="pref_late_after">判定迟服时间</string>
     <string name="pref_missed_after">判定漏服时间</string>
     <string name="mark_late">标记迟服</string>
@@ -304,8 +312,8 @@
     <string name="alarm_snooze">稍后提醒（%1$d分钟）</string>
     <string name="alarm_mark_late">标记为迟到</string>
 
-    <string name="pref_snooze_duration">稍后提醒时间</string>
-    <string name="pref_select_snooze_duration">选择稍后提醒时间</string>
+    <string name="pref_snooze_duration">默认稍后提醒时长</string>
+    <string name="pref_select_snooze_duration">选择默认稍后提醒时长</string>
     <string name="minutes_format">%1$d 分钟</string>
     <string name="profile">个人资料</string>
 

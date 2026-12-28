@@ -94,22 +94,13 @@ fun AlarmScreenContent(
     onUnlockRequest: ((() -> Unit)?) -> Unit = {},
     onTakeAction: () -> Unit,
     onSnoozeAction: (Int) -> Unit,
-    onSkipAction: (String) -> Unit,
-    onSnoozeOptions: ((Int) -> Unit)? = null
+    onSkipAction: (String) -> Unit
 ) {
     val context = LocalContext.current
     var showSkipReasonDialog by remember { mutableStateOf(false) }
     // Guard: Prioritize loaded user snooze preference, falling back to passed intent snooze duration to avoid 10m default flash (#113)
     val defaultSnooze = user?.snoozeDuration ?: initialSnoozeMinutes
-    var selectedSnoozeMinutes by remember(user?.snoozeDuration, initialSnoozeMinutes) { mutableStateOf(defaultSnooze) }
-    val snoozeOptions = remember(defaultSnooze) {
-        (listOf(5, 10, 15, 30) + defaultSnooze).distinct().sorted()
-    }
-
-    // Guard: Intercept hardware/system back gesture to safely trigger personalized snooze with alert feedback
-    BackHandler(enabled = actionsEnabled) {
-        onSnoozeAction(selectedSnoozeMinutes)
-    }
+    BackHandler(enabled = actionsEnabled) { onSnoozeAction(defaultSnooze) }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -572,59 +563,8 @@ fun AlarmScreenContent(
                     }
                 }
 
-                // Guard: Dynamic snooze duration selector chips only shown when custom snooze popup preference is enabled
-                if (onSnoozeOptions == null && user?.customSnoozePopupEnabled == true) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(R.string.alarm_snooze_duration_label),
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            snoozeOptions.forEach { minutes ->
-                                val isSelected = minutes == selectedSnoozeMinutes
-                                Surface(
-                                    onClick = { selectedSnoozeMinutes = minutes },
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = if (isSelected) Color(0xFFF59E0B) else if (isDarkTheme) Color(0xFF262A34) else MaterialTheme.colorScheme.surfaceVariant,
-                                    contentColor = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
-                                    border = if (isSelected) null else dosezyStrongBorder(),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(38.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.snooze_duration_chip_format, minutes),
-                                            style = MaterialTheme.typography.labelMedium.copy(
-                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                            )
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
                 if (useSlideActions) {
-                    val slideSnoozeText = stringResource(R.string.alarm_slide_to_snooze, selectedSnoozeMinutes)
+                    val slideSnoozeText = stringResource(R.string.snooze_slide_to_choose)
                     // Guard: Snooze dragged right-to-left (slideToLeft = true)
                     SlideToConfirmButton(
                         text = slideSnoozeText,
@@ -633,11 +573,11 @@ fun AlarmScreenContent(
                         thumbColor = Color(0xFFF59E0B),
                         slideToLeft = true,
                         resetKey = slideResetTrigger,
-                        onConfirmed = { if (actionsEnabled) (onSnoozeOptions ?: onSnoozeAction)(selectedSnoozeMinutes) }
+                        onConfirmed = { if (actionsEnabled) onSnoozeAction(defaultSnooze) }
                     )
                 } else {
                     Button(
-                        onClick = { (onSnoozeOptions ?: onSnoozeAction)(selectedSnoozeMinutes) },
+                        onClick = { onSnoozeAction(defaultSnooze) },
                         enabled = actionsEnabled,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -652,7 +592,7 @@ fun AlarmScreenContent(
                         Icon(imageVector = Icons.Default.Snooze, contentDescription = null, tint = Color.White)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = stringResource(R.string.alarm_snooze_format, selectedSnoozeMinutes),
+                            text = stringResource(R.string.snooze_choose_title),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = Color.White,
                             fontSize = 17.sp

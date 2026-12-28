@@ -571,7 +571,8 @@ class ScheduleRepository(private val database: DosezyDatabase) {
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun recordDoseMissed(
         entryId: String,
-        context: Context? = null
+        context: Context? = null,
+        preserveActiveSnooze: Boolean = false
     ) {
         // Guard: Transition strictly from PENDING so concurrent autoMarkMissed never overwrites a just-taken or skipped dose
         val entry = database.scheduleDao().getScheduleEntryById(entryId)
@@ -579,6 +580,12 @@ class ScheduleRepository(private val database: DosezyDatabase) {
         if (rowsUpdated == 0) {
             return
         }
+
+        // An automatic missed-status transition must not disarm the user's snooze.
+        // The snooze receiver can re-alert a missed dose at the selected time or arrival.
+        if (preserveActiveSnooze && context != null &&
+            entryId in com.example.dosezy.notifications.location.LocationSnoozes.activeEntryIds(context)
+        ) return
 
         // 2. Stop any active alarm sound / popup
         com.example.dosezy.notifications.AlarmActivity.stopActiveAlarm()

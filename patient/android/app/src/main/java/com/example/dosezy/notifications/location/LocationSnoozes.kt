@@ -39,7 +39,8 @@ data class LocationSnooze(
     val id: String,
     val placeId: String,
     val entryIds: List<String>,
-    val deadline: Long
+    val deadline: Long,
+    val placeRevision: String = ""
 )
 
 enum class LocationUnavailableReason {
@@ -81,6 +82,8 @@ object LocationSnoozes {
     const val MAX_ACCURACY_METERS = 100f
     const val LOCATION_TIMEOUT_MS = 10_000L
 
+    const val ARRIVAL_FALLBACK_MINUTES = 60
+    private const val PLACE_REVISION = "place_revision"
     private const val PREFS = "location_snoozes"
     private const val ACTIVE = "active_"
     private val delivering = mutableSetOf<String>()
@@ -109,8 +112,12 @@ object LocationSnoozes {
     fun isPermissionSetupComplete(context: Context): Boolean =
         enabled(context) && hasPreciseLocation(context) && configuredPlace(context) != null
 
-    // Location-based snooze is superseded by Mark as Taken verification.
-    fun offerAvailable(@Suppress("UNUSED_PARAMETER") context: Context): Boolean = false
+    fun hasBackgroundLocation(context: Context) = Build.VERSION.SDK_INT < 29 ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+
+    fun canMonitorArrival(context: Context) =
+        hasPreciseLocation(context) && hasBackgroundLocation(context) && locationAvailable(context)
 
     fun places(context: Context): List<SavedPlace> {
         val values = JSONArray(prefs(context).getString("places", "[]"))
@@ -255,19 +262,58 @@ object LocationSnoozes {
         val ids = value.getJSONArray("entries")
         return LocationSnooze(
             id, value.getString("place"), List(ids.length()) { ids.getString(it) },
-            value.getLong("deadline")
+            value.getLong("deadline"), value.optString(PLACE_REVISION)
         )
     }
 
     private fun active(context: Context) = prefs(context).all.keys
         .filter { it.startsWith(ACTIVE) }.mapNotNull { read(context, it.removePrefix(ACTIVE)) }
 
+    private fun serialize(snooze: LocationSnooze) =
+        JSONObject().put("place", snooze.placeId).put("entries", JSONArray(snooze.entryIds))
+            .put("deadline", snooze.deadline).put(PLACE_REVISION, snooze.placeRevision).toString()
+
     private fun persist(context: Context, snooze: LocationSnooze): Boolean =
-        prefs(context).edit().putString(
-            ACTIVE + snooze.id,
-            JSONObject().put("place", snooze.placeId).put("entries", JSONArray(snooze.entryIds))
-                .put("deadline", snooze.deadline).toString()
-        ).commit()
+        prefs(context).edit().putString(ACTIVE + snooze.id, serialize(snooze)).commit()
+
+    @Synchronized
+    internal fun scheduleAlert(
+        context: Context, entryIds: List<String>, deadline: Long, place: SavedPlace?
+    ): LocationSnooze? {
+        if (entryIds.isEmpty() || deadline <= System.currentTimeMillis()) return null
+        val snooze = LocationSnooze(
+            UUID.randomUUID().toString(), place?.id.orEmpty(), entryIds.distinct(),
+            deadline, place?.revision.orEmpty()
+        )
+        if (!armTimer(context, snooze)) return null
+
+        // Replace overlapping memberships in one write so a reboot cannot restore both snoozes.
+        val previous = active(context).filter { old -> old.entryIds.any { it in snooze.entryIds } }
+        val superseded = mutableListOf<String>()
+        val edit = prefs(context).edit().putString(ACTIVE + snooze.id, serialize(snooze))
+        previous.forEach { old ->
+            val remaining = old.entryIds - snooze.entryIds.toSet()
+            if (remaining.isEmpty()) {
+                edit.remove(ACTIVE + old.id)
+                superseded.add(old.id)
+            } else {
+                edit.putString(ACTIVE + old.id, serialize(old.copy(entryIds = remaining)))
+            }
+        }
+        if (!edit.commit()) {
+            val rollback = prefs(context).edit().remove(ACTIVE + snooze.id)
+            previous.forEach { rollback.putString(ACTIVE + it.id, serialize(it)) }
+            rollback.commit()
+            disarmTimer(context, snooze.id)
+            return null
+        }
+        superseded.forEach { finish(context, it) }
+        return snooze
+    }
+
+    @Synchronized
+    internal fun monitorArrival(context: Context, id: String): Boolean =
+        read(context, id)?.let { armFence(context, it) } == true
 
     @Synchronized
     fun activeEntryIds(context: Context): Set<String> = active(context).flatMap { it.entryIds }.toSet()
@@ -295,11 +341,9 @@ object LocationSnoozes {
     @Synchronized
     fun restore(context: Context) {
         active(context).forEach { snooze ->
-            // Disarm any legacy proximity alert fence while keeping the fallback timer armed
-            // so no previously snoozed reminder is ever lost.
-            disarmFence(context, snooze.id)
             if (snooze.id !in delivering) {
                 armTimer(context, snooze)
+                armFence(context, snooze)
             }
         }
     }
@@ -307,12 +351,13 @@ object LocationSnoozes {
     @Synchronized
     fun claim(context: Context, intent: Intent): LocationSnooze? {
         val id = intent.data?.lastPathSegment ?: return null
-        if (intent.action == ACTION_ARRIVAL) {
-            disarmFence(context, id)
-            return null
-        }
-        if (intent.action != ACTION_TIMEOUT) return null
         val snooze = read(context, id) ?: return null
+        if (intent.action == ACTION_ARRIVAL) {
+            if (!intent.getBooleanExtra(LocationManager.KEY_PROXIMITY_ENTERING, false) ||
+                !canMonitorArrival(context) || arrivalPlace(context, snooze) == null ||
+                intent.getStringExtra(PLACE_REVISION) != snooze.placeRevision
+            ) return null
+        } else if (intent.action != ACTION_TIMEOUT) return null
         return snooze.takeIf { delivering.add(id) }
     }
 
@@ -384,6 +429,34 @@ object LocationSnoozes {
     }
 
     private fun fenceFlags() = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
+
+    private fun arrivalPlace(context: Context, snooze: LocationSnooze): SavedPlace? =
+        configuredPlace(context)?.takeIf {
+            snooze.placeRevision.isNotEmpty() && it.id == snooze.placeId && it.revision == snooze.placeRevision
+        }
+
+    @SuppressLint("MissingPermission")
+    @Suppress("DEPRECATION")
+    private fun armFence(context: Context, snooze: LocationSnooze): Boolean {
+        disarmFence(context, snooze.id)
+        if (snooze.placeRevision.isEmpty() || !canMonitorArrival(context)) return false
+        val place = arrivalPlace(context, snooze) ?: return false
+        val remaining = snooze.deadline - System.currentTimeMillis()
+        if (remaining <= 0) return false
+        val manager = context.getSystemService(LocationManager::class.java) ?: return false
+        val pending = PendingIntent.getBroadcast(
+            context, 0, eventIntent(context, snooze.id, ACTION_ARRIVAL)
+                .putExtra(PLACE_REVISION, snooze.placeRevision),
+            fenceFlags() or PendingIntent.FLAG_UPDATE_CURRENT
+        ) ?: return false
+        return try {
+            manager.addProximityAlert(place.latitude, place.longitude, place.radiusMeters.toFloat(), remaining, pending)
+            true
+        } catch (_: RuntimeException) {
+            pending.cancel()
+            false
+        }
+    }
 
     @Suppress("DEPRECATION")
     private fun disarmFence(context: Context, id: String) {

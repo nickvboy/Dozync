@@ -86,6 +86,14 @@
     <string name="pref_theme">Thème</string>
     <string name="pref_time_format">Format de l\'heure</string>
     <string name="pref_language">Langue</string>
+    <string name="pref_require_take_photo">Exiger une photo pour marquer une prise</string>
+    <string name="pref_require_take_photo_description">Enregistrez une nouvelle photo sur cet appareil à chaque confirmation. Elle documente votre confirmation et ne prouve pas la prise de la dose.</string>
+    <string name="take_photo_title">Photo de confirmation</string>
+    <string name="take_photo_description">Prenez une nouvelle photo pour continuer. Elle reste privée sur cet appareil et documente votre confirmation.</string>
+    <string name="take_photo_capture">Prendre une photo</string>
+    <string name="take_photo_permission">Autorisez l’accès à l’appareil photo pour prendre une photo de confirmation. Vous pouvez désactiver cette exigence dans Paramètres → Général.</string>
+    <string name="take_photo_allow_camera">Autoriser l’appareil photo</string>
+    <string name="take_photo_failed">Impossible d’enregistrer la photo de confirmation. La dose reste en attente. Réessayez ou désactivez l’exigence dans Paramètres → Général.</string>
     <string name="pref_late_after">Considérer en retard après</string>
     <string name="pref_missed_after">Considérer comme manqué après</string>
     <string name="mark_late">Marquer en retard</string>
@@ -287,8 +295,8 @@
     <string name="alarm_snooze">REPORTER (%1$d MIN)</string>
     <string name="alarm_mark_late">MARQUER EN RETARD</string>
 
-    <string name="pref_snooze_duration">Durée du rappel</string>
-    <string name="pref_select_snooze_duration">Sélectionner la durée du rappel</string>
+    <string name="pref_snooze_duration">Durée de répétition par défaut</string>
+    <string name="pref_select_snooze_duration">Choisir la durée de répétition par défaut</string>
     <string name="minutes_format">%1$d minutes</string>
     <string name="profile">Profil</string>
 

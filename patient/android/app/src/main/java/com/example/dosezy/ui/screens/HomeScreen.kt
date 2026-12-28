@@ -35,6 +35,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.example.dosezy.notifications.photo.rememberPhotoConfirmation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -325,36 +326,40 @@ fun HomeScreen(
         }
     }
 
+    val confirmPhoto = rememberPhotoConfirmation()
+
     val executeTakeDose: (String, LocalDateTime, String?) -> Unit = { entryId, resolvedDateTime, note ->
-        val medName = todayEntries.find { it.scheduleEntry.entryId == entryId }?.medicine?.medicationName ?: ""
-        val lateAfter = currentUser?.lateAfterMinutes ?: 180
-        val targetScheduleEntry = todayEntries.find { it.scheduleEntry.entryId == entryId }?.scheduleEntry
-        // Guard: Use isTakenLate so overdue doses past missedAfter are correctly recorded as TAKEN_LATE instead of reverting to on-time
-        val isLate = if (targetScheduleEntry != null) {
-            TimeCalculationUtils.isTakenLate(targetScheduleEntry.scheduledDateTime, resolvedDateTime, lateAfter)
-        } else false
+        confirmPhoto(listOf(entryId)) {
+            val medName = todayEntries.find { it.scheduleEntry.entryId == entryId }?.medicine?.medicationName ?: ""
+            val lateAfter = currentUser?.lateAfterMinutes ?: 180
+            val targetScheduleEntry = todayEntries.find { it.scheduleEntry.entryId == entryId }?.scheduleEntry
+            // Guard: Use isTakenLate so overdue doses past missedAfter are correctly recorded as TAKEN_LATE instead of reverting to on-time
+            val isLate = if (targetScheduleEntry != null) {
+                TimeCalculationUtils.isTakenLate(targetScheduleEntry.scheduledDateTime, resolvedDateTime, lateAfter)
+            } else false
 
-        val takenAt = resolvedDateTime.toString()
-        if (isLate) {
-            scheduleViewModel.markAsLate(entryId, takenAt, note)
-        } else {
-            scheduleViewModel.markAsTaken(entryId, takenAt, note)
-        }
-
-        coroutineScope.launch {
-            val message = if (medName.isNotBlank()) {
-                context.getString(R.string.home_dose_recorded, medName)
+            val takenAt = resolvedDateTime.toString()
+            if (isLate) {
+                scheduleViewModel.markAsLate(entryId, takenAt, note)
             } else {
-                context.getString(R.string.home_action_taken)
+                scheduleViewModel.markAsTaken(entryId, takenAt, note)
             }
-            val allowUndo = currentUser?.allowDoseUndo == true
-            val result = snackbarHostState.showSnackbar(
-                message = message,
-                actionLabel = if (allowUndo) context.getString(R.string.btn_undo) else null,
-                duration = SnackbarDuration.Short
-            )
-            if (result == SnackbarResult.ActionPerformed && allowUndo) {
-                undoConfirmTarget = todayEntries.find { it.scheduleEntry.entryId == entryId }
+
+            coroutineScope.launch {
+                val message = if (medName.isNotBlank()) {
+                    context.getString(R.string.home_dose_recorded, medName)
+                } else {
+                    context.getString(R.string.home_action_taken)
+                }
+                val allowUndo = currentUser?.allowDoseUndo == true
+                val result = snackbarHostState.showSnackbar(
+                    message = message,
+                    actionLabel = if (allowUndo) context.getString(R.string.btn_undo) else null,
+                    duration = SnackbarDuration.Short
+                )
+                if (result == SnackbarResult.ActionPerformed && allowUndo) {
+                    undoConfirmTarget = todayEntries.find { it.scheduleEntry.entryId == entryId }
+                }
             }
         }
     }
@@ -678,21 +683,25 @@ fun HomeScreen(
                 state = profileActiveIntake,
                 onConfirm = {
                     val snapshot = profileActiveIntake ?: return@IntakeSafeguardBanner
-                    coroutineScope.launch {
-                        val medName = snapshot.medicineName
-                        val entryCount = snapshot.entryIds.size.coerceAtLeast(1)
-                        IntakeSafeguardManager.confirmIntake(context, database)
-                        if (entryCount > 1) {
-                            // Guard: Display cohort take all success toast when multiple medicines in cohort are confirmed via safeguard (#BUG-SAFEGUARD-COHORT-NAMES)
-                            snackbarHostState.showSnackbar(
-                                message = context.getString(R.string.take_all_success_toast, entryCount),
-                                duration = SnackbarDuration.Short
-                            )
-                        } else if (medName.isNotBlank()) {
-                            snackbarHostState.showSnackbar(
-                                message = context.getString(R.string.home_intake_confirmed, medName),
-                                duration = SnackbarDuration.Short
-                            )
+                    confirmPhoto(snapshot.entryIds) {
+                        coroutineScope.launch {
+                            val medName = snapshot.medicineName
+                            val entryCount = snapshot.entryIds.size.coerceAtLeast(1)
+                            if (!IntakeSafeguardManager.confirmIntake(context, database, snapshot.entryId, photoConfirmed = true)) {
+                                return@launch
+                            }
+                            if (entryCount > 1) {
+                                // Guard: Display cohort take all success toast when multiple medicines in cohort are confirmed via safeguard (#BUG-SAFEGUARD-COHORT-NAMES)
+                                snackbarHostState.showSnackbar(
+                                    message = context.getString(R.string.take_all_success_toast, entryCount),
+                                    duration = SnackbarDuration.Short
+                                )
+                            } else if (medName.isNotBlank()) {
+                                snackbarHostState.showSnackbar(
+                                    message = context.getString(R.string.home_intake_confirmed, medName),
+                                    duration = SnackbarDuration.Short
+                                )
+                            }
                         }
                     }
                 },
@@ -742,13 +751,15 @@ fun HomeScreen(
                         // Guard: Clear medToLogConfirm upfront so same-frame double-taps cannot log duplicate PRN doses
                         val activeMed = medToLogConfirm ?: return@Button
                         medToLogConfirm = null
-                        val medName = activeMed.medicationName
-                        scheduleViewModel.logAsNeededDose(activeMed)
-                        coroutineScope.launch {
-                            snackbarHostState.showSnackbar(
-                                message = context.getString(R.string.prn_logged_success, medName),
-                                duration = SnackbarDuration.Short
-                            )
+                        confirmPhoto(emptyList()) {
+                            val medName = activeMed.medicationName
+                            scheduleViewModel.logAsNeededDose(activeMed)
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar(
+                                    message = context.getString(R.string.prn_logged_success, medName),
+                                    duration = SnackbarDuration.Short
+                                )
+                            }
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1193D4))
@@ -986,13 +997,15 @@ fun HomeScreen(
                             )
                         } else {
                             val now = LocalDateTime.now()
-                            val lateAfter = user?.lateAfterMinutes ?: 180
-                            scheduleViewModel.markCohortAsTaken(entryIds, now.toString(), lateAfter)
-                            coroutineScope.launch {
-                                snackbarHostState.showSnackbar(
-                                    message = context.getString(R.string.take_all_success_toast, count),
-                                    duration = SnackbarDuration.Short
-                                )
+                            confirmPhoto(entryIds) {
+                                val lateAfter = user?.lateAfterMinutes ?: 180
+                                scheduleViewModel.markCohortAsTaken(entryIds, now.toString(), lateAfter)
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        message = context.getString(R.string.take_all_success_toast, count),
+                                        duration = SnackbarDuration.Short
+                                    )
+                                }
                             }
                         }
                     },
@@ -1042,13 +1055,15 @@ fun HomeScreen(
                         notes = trimmedNote
                     )
                 } else {
-                    val lateAfter = currentUser?.lateAfterMinutes ?: 180
-                    scheduleViewModel.markCohortAsTaken(entryIds, resolvedDateTime.toString(), lateAfter, notes = trimmedNote)
-                    coroutineScope.launch {
-                        snackbarHostState.showSnackbar(
-                            message = context.getString(R.string.take_all_success_toast, count),
-                            duration = SnackbarDuration.Short
-                        )
+                    confirmPhoto(entryIds) {
+                        val lateAfter = currentUser?.lateAfterMinutes ?: 180
+                        scheduleViewModel.markCohortAsTaken(entryIds, resolvedDateTime.toString(), lateAfter, notes = trimmedNote)
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar(
+                                message = context.getString(R.string.take_all_success_toast, count),
+                                duration = SnackbarDuration.Short
+                            )
+                        }
                     }
                 }
             }
@@ -1081,13 +1096,15 @@ fun HomeScreen(
                         notes = trimmedNote
                     )
                 } else {
-                    val lateAfter = currentUser?.lateAfterMinutes ?: 180
-                    scheduleViewModel.markCohortAsTaken(entryIds, LocalDateTime.now().toString(), lateAfter, notes = trimmedNote)
-                    coroutineScope.launch {
-                        snackbarHostState.showSnackbar(
-                            message = context.getString(R.string.take_all_success_toast, count),
-                            duration = SnackbarDuration.Short
-                        )
+                    confirmPhoto(entryIds) {
+                        val lateAfter = currentUser?.lateAfterMinutes ?: 180
+                        scheduleViewModel.markCohortAsTaken(entryIds, LocalDateTime.now().toString(), lateAfter, notes = trimmedNote)
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar(
+                                message = context.getString(R.string.take_all_success_toast, count),
+                                duration = SnackbarDuration.Short
+                            )
+                        }
                     }
                 }
             },
@@ -1106,13 +1123,15 @@ fun HomeScreen(
                         notes = null
                     )
                 } else {
-                    val lateAfter = currentUser?.lateAfterMinutes ?: 180
-                    scheduleViewModel.markCohortAsTaken(entryIds, LocalDateTime.now().toString(), lateAfter, notes = null)
-                    coroutineScope.launch {
-                        snackbarHostState.showSnackbar(
-                            message = context.getString(R.string.take_all_success_toast, count),
-                            duration = SnackbarDuration.Short
-                        )
+                    confirmPhoto(entryIds) {
+                        val lateAfter = currentUser?.lateAfterMinutes ?: 180
+                        scheduleViewModel.markCohortAsTaken(entryIds, LocalDateTime.now().toString(), lateAfter, notes = null)
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar(
+                                message = context.getString(R.string.take_all_success_toast, count),
+                                duration = SnackbarDuration.Short
+                            )
+                        }
                     }
                 }
             },

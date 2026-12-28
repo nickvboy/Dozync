@@ -23,8 +23,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Snooze
 import androidx.compose.material.icons.filled.Swipe
@@ -54,7 +54,6 @@ fun LazyListScope.notificationAlarmPreferencesSection(
     onReminderTypeClick: () -> Unit,
     onSlideActionsChange: (Boolean) -> Unit,
     onLockscreenDetailsChange: (Boolean) -> Unit,
-    onCustomSnoozePopupChange: (Boolean) -> Unit,
     onAlarmSoundClick: () -> Unit,
     onAlarmDurationClick: () -> Unit,
     onSnoozeClick: () -> Unit,
@@ -103,8 +102,6 @@ fun LazyListScope.notificationAlarmPreferencesSection(
             stringResource(R.string.minutes_format, it)
         } ?: stringResource(R.string.minutes_format, 10)
 
-        val customSnoozeTitle = stringResource(R.string.pref_custom_snooze_title)
-        val customSnoozeDesc = stringResource(R.string.pref_custom_snooze_desc)
 
         val naggingTitle = stringResource(R.string.pref_nagging_title)
         val naggingDesc = stringResource(R.string.pref_nagging_desc)
@@ -117,7 +114,6 @@ fun LazyListScope.notificationAlarmPreferencesSection(
         val matchesSound = query.isEmpty() || soundTitle.contains(query, ignoreCase = true) || soundDisplayValue.contains(query, ignoreCase = true)
         val matchesDuration = query.isEmpty() || durationTitle.contains(query, ignoreCase = true) || durationText.contains(query, ignoreCase = true)
         val matchesSnooze = query.isEmpty() || snoozeTitle.contains(query, ignoreCase = true) || snoozeValue.contains(query, ignoreCase = true)
-        val matchesCustomSnooze = query.isEmpty() || customSnoozeTitle.contains(query, ignoreCase = true) || customSnoozeDesc.contains(query, ignoreCase = true)
         val matchesNagging = query.isEmpty() || naggingTitle.contains(query, ignoreCase = true) || naggingDesc.contains(query, ignoreCase = true) || naggingIntervalTitle.contains(query, ignoreCase = true) || naggingRepeatsTitle.contains(query, ignoreCase = true)
 
         val locationTitle = stringResource(R.string.location_settings_title)
@@ -125,7 +121,7 @@ fun LazyListScope.notificationAlarmPreferencesSection(
         val matchesLocation = query.isEmpty() || locationTitle.contains(query, ignoreCase = true) ||
             locationValue.contains(query, ignoreCase = true)
         val context = LocalContext.current
-        val hasAnyMatch = matchesLocation || matchesReminder || matchesSlide || matchesLock || matchesSound || matchesDuration || matchesSnooze || matchesCustomSnooze || matchesNagging
+        val hasAnyMatch = matchesLocation || matchesReminder || matchesSlide || matchesLock || matchesSound || matchesDuration || matchesSnooze || matchesNagging
 
         if (hasAnyMatch) {
             Column {
@@ -284,57 +280,6 @@ fun LazyListScope.notificationAlarmPreferencesSection(
                         iconName = "snooze",
                         onClick = { context.startActivity(LocationSnoozeActivity.settings(context)) }
                     )
-                }
-
-                if (matchesCustomSnooze) {
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 0.dp,
-                        shadowElevation = 2.dp,
-                        border = dosezyStrongBorder(),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 6.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                modifier = Modifier.weight(1f).padding(end = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(16.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Schedule,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(36.dp)
-                                )
-                                Column {
-                                    Text(
-                                        text = customSnoozeTitle,
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = customSnoozeDesc,
-                                        fontSize = 14.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                            AppSwitch(
-                                checked = currentUser?.customSnoozePopupEnabled == true,
-                                onCheckedChange = onCustomSnoozePopupChange
-                            )
-                        }
-                    }
                 }
 
                 if (matchesNagging) {

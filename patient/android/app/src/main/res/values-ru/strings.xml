@@ -86,6 +86,14 @@
     <string name="pref_theme">Тема</string>
     <string name="pref_time_format">Формат времени</string>
     <string name="pref_language">Язык</string>
+    <string name="pref_require_take_photo">Требовать фото для отметки о приёме</string>
+    <string name="pref_require_take_photo_description">При каждом подтверждении сохраняется новое фото на этом устройстве. Фото фиксирует подтверждение и не доказывает, что доза принята.</string>
+    <string name="take_photo_title">Фото для подтверждения</string>
+    <string name="take_photo_description">Сделайте новое фото, чтобы продолжить. Оно останется на этом устройстве и зафиксирует подтверждение.</string>
+    <string name="take_photo_capture">Сделать фото</string>
+    <string name="take_photo_permission">Разрешите доступ к камере, чтобы сделать фото для подтверждения. Это требование можно отключить в разделе Настройки → Общие.</string>
+    <string name="take_photo_allow_camera">Разрешить доступ к камере</string>
+    <string name="take_photo_failed">Не удалось сохранить фото для подтверждения. Доза ещё не отмечена как принятая. Повторите попытку или отключите требование фото в разделе Настройки → Общие.</string>
     <string name="pref_late_after">Считать опозданием через</string>
     <string name="pref_missed_after">Считать пропущенным через</string>
     <string name="mark_late">Отметить как опоздание</string>
@@ -287,8 +295,8 @@
     <string name="alarm_snooze">ОТЛОЖИТЬ (%1$d МИН)</string>
     <string name="alarm_mark_late">ОТМЕТИТЬ ОПОЗДАНИЕ</string>
 
-    <string name="pref_snooze_duration">Время отложения</string>
-    <string name="pref_select_snooze_duration">Выберите время отложения</string>
+    <string name="pref_snooze_duration">Время отложения по умолчанию</string>
+    <string name="pref_select_snooze_duration">Выберите время отложения по умолчанию</string>
     <string name="minutes_format">%1$d мин</string>
     <string name="profile">Профиль</string>
 

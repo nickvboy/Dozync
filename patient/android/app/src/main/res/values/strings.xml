@@ -100,10 +100,20 @@
     <string name="pref_theme">Theme</string>
     <string name="pref_time_format">Time Format</string>
     <string name="pref_language">Language</string>
+    <string name="pref_require_take_photo">Require photo to mark as taken</string>
+    <string name="pref_require_take_photo_description">Save a fresh photo on this device with each confirmation. A photo records your confirmation. Only you can confirm that you took the dose.</string>
+    <string name="take_photo_title">Confirmation photo</string>
+    <string name="take_photo_description">Take a fresh photo to continue. The photo stays private on this device and documents your confirmation.</string>
+    <string name="take_photo_capture">Take photo</string>
+    <string name="take_photo_permission">Allow camera access to take a confirmation photo. You can turn off this requirement in Settings → General.</string>
+    <string name="take_photo_allow_camera">Allow camera access</string>
+    <string name="take_photo_failed">A confirmation photo could not be saved. Your dose is still pending. Try again or turn off the photo requirement in Settings → General.</string>
+    <string name="take_photo_permission_setup_notice">Set up Camera Permission (optional)</string>
+    <string name="take_photo_permission_setup_explanation">Allow camera access if you enable Require photo to mark as taken in Settings → General. Photos stay private on this device.</string>
     <string name="pref_late_after">Consider Late After</string>
     <string name="pref_missed_after">Consider Missed After</string>
-    <string name="pref_snooze_duration">Snooze Duration</string>
-    <string name="pref_select_snooze_duration">Select Snooze Duration</string>
+    <string name="pref_snooze_duration">Default snooze time</string>
+    <string name="pref_select_snooze_duration">Select default snooze time</string>
     <string name="minutes_format">%1$d minutes</string>
     <string name="profile">Profile</string>
     <string name="mark_late">Mark Late</string>
@@ -1154,4 +1164,24 @@ Do you want to continue?</string>
     <string name="location_take_unavailable_no_fix">Could not get a fresh GPS fix to verify you are within %2$d m of %1$s.</string>
     <string name="location_take_reminder_remains_active">This reminder stays active. Location alone never marks a dose taken.</string>
     <string name="location_take_retry">Try again</string>
+
+    <string name="snooze_choose_title">Snooze</string>
+    <string name="snooze_slide_to_choose">Slide to snooze</string>
+    <string name="snooze_choice_default">%1$d minutes (default)</string>
+    <string name="snooze_choice_datetime">Until a specific time</string>
+    <string name="snooze_choice_arrival">Until I arrive</string>
+    <string name="snooze_choose_datetime">Pick time</string>
+    <string name="snooze_date_today">Today</string>
+    <string name="snooze_future_required">Choose a time in the future.</string>
+    <string name="snooze_datetime_format">%1$s • %2$s</string>
+    <string name="snooze_arrival_place">Saved place: %1$s</string>
+    <string name="snooze_arrival_fallback">If arrival is not detected, the reminder is scheduled to return in %1$d minutes.</string>
+    <string name="snooze_arrival_no_place">Save a place first, or choose a timed snooze.</string>
+    <string name="snooze_arrival_precise">Arrival snooze needs precise location. Timed snooze is available without it.</string>
+    <string name="snooze_arrival_background">Allow location all the time so Android can detect arrival while Dozync is closed. Timed snooze is available without it.</string>
+    <string name="snooze_allow_background">Allow background location</string>
+    <string name="snooze_arrival_services">Device location is off. Turn it on or choose a timed snooze.</string>
+    <string name="snooze_schedule_failed">Could not schedule this snooze. The reminder is still available if it has not been resolved.</string>
+    <string name="snooze_scheduled">Reminder snoozed</string>
+    <string name="snooze_arrival_fallback_only">Arrival detection is unavailable. The reminder is scheduled to return in %1$d minutes.</string>
 </resources>

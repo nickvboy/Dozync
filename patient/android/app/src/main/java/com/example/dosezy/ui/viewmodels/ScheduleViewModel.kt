@@ -418,7 +418,7 @@ class ScheduleViewModel @Inject constructor(
                         )
                         if (isMissed) {
                             // Guard: Use recordDoseMissed to clear notification shade and disarm Doze wakeups via AlarmManager
-                            scheduleRepository.recordDoseMissed(entry.entryId, context)
+                            scheduleRepository.recordDoseMissed(entry.entryId, context, preserveActiveSnooze = true)
                             hasUpdated = true
                         }
                     } finally {

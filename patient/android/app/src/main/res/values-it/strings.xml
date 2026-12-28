@@ -86,6 +86,14 @@
     <string name="pref_theme">Tema</string>
     <string name="pref_time_format">Formato ora</string>
     <string name="pref_language">Lingua</string>
+    <string name="pref_require_take_photo">Richiedi una foto per segnare la dose come assunta</string>
+    <string name="pref_require_take_photo_description">Salva una nuova foto su questo dispositivo a ogni conferma. La foto documenta la conferma e non dimostra che la dose sia stata assunta.</string>
+    <string name="take_photo_title">Foto di conferma</string>
+    <string name="take_photo_description">Scatta una nuova foto per continuare. La foto resta privata su questo dispositivo e documenta la tua conferma.</string>
+    <string name="take_photo_capture">Scatta foto</string>
+    <string name="take_photo_permission">Consenti l’accesso alla fotocamera per scattare una foto di conferma. Puoi disattivare il requisito in Impostazioni → Generali.</string>
+    <string name="take_photo_allow_camera">Consenti accesso alla fotocamera</string>
+    <string name="take_photo_failed">Impossibile salvare la foto di conferma. La dose è ancora in sospeso. Riprova o disattiva il requisito in Impostazioni → Generali.</string>
     <string name="pref_late_after">Considera in ritardo dopo</string>
     <string name="pref_missed_after">Considera mancato dopo</string>
     <string name="mark_late">Segna come in ritardo</string>
@@ -287,8 +295,8 @@
     <string name="alarm_snooze">POSTICIPA (%1$d MIN)</string>
     <string name="alarm_mark_late">SEGNA IN RITARDO</string>
 
-    <string name="pref_snooze_duration">Durata posticipo</string>
-    <string name="pref_select_snooze_duration">Seleziona durata posticipo</string>
+    <string name="pref_snooze_duration">Durata di posticipo predefinita</string>
+    <string name="pref_select_snooze_duration">Scegli la durata di posticipo predefinita</string>
     <string name="minutes_format">%1$d minuti</string>
     <string name="profile">Profilo</string>
 

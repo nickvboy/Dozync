@@ -94,6 +94,14 @@
     <string name="pref_theme">Tema</string>
     <string name="pref_time_format">Formato de hora</string>
     <string name="pref_language">Idioma</string>
+    <string name="pref_require_take_photo">Requerir foto para marcar como tomado</string>
+    <string name="pref_require_take_photo_description">Guarda una foto nueva en este dispositivo con cada confirmación. La foto documenta tu confirmación y no demuestra que hayas tomado la dosis.</string>
+    <string name="take_photo_title">Foto de confirmación</string>
+    <string name="take_photo_description">Haz una foto nueva para continuar. La foto permanece privada en este dispositivo y documenta tu confirmación.</string>
+    <string name="take_photo_capture">Hacer una foto</string>
+    <string name="take_photo_permission">Permite el acceso a la cámara para hacer una foto de confirmación. Puedes desactivar el requisito en Ajustes → General.</string>
+    <string name="take_photo_allow_camera">Permitir acceso a la cámara</string>
+    <string name="take_photo_failed">No se pudo guardar la foto de confirmación. La dosis sigue pendiente. Vuelve a intentarlo o desactiva el requisito en Ajustes → General.</string>
     <string name="pref_late_after">Considerar atrasado después de</string>
     <string name="pref_missed_after">Considerar omitido después de</string>
     <string name="mark_late">Marcar atrasado</string>
@@ -303,8 +311,8 @@
     <string name="alarm_snooze">POSPONER (%1$d MIN)</string>
     <string name="alarm_mark_late">MARCAR TARDE</string>
 
-    <string name="pref_snooze_duration">Duración de posponer</string>
-    <string name="pref_select_snooze_duration">Seleccionar duración de posponer</string>
+    <string name="pref_snooze_duration">Duración predeterminada de posposición</string>
+    <string name="pref_select_snooze_duration">Seleccionar duración predeterminada de posposición</string>
     <string name="minutes_format">%1$d minutos</string>
     <string name="profile">Perfil</string>
 

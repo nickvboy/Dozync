@@ -1,8 +1,14 @@
 package com.example.dosezy.ui.components
 
+import android.Manifest
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityCompat
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -28,6 +34,7 @@ import androidx.compose.material.icons.filled.BatteryStd
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.WorkOutline
 import androidx.compose.material.icons.rounded.Autorenew
@@ -59,6 +66,7 @@ import androidx.compose.ui.window.Dialog
 import com.example.dosezy.R
 import com.example.dosezy.notifications.location.LocationSnoozeActivity
 import com.example.dosezy.notifications.location.LocationSnoozes
+import com.example.dosezy.notifications.photo.PhotoConfirmation
 import com.example.dosezy.utils.NotificationUtils
 import kotlinx.coroutines.delay
 
@@ -82,14 +90,35 @@ fun NotificationStatusDialog(
     var showLocationSetup by remember(context) {
         mutableStateOf(!LocationSnoozes.isPermissionSetupComplete(context))
     }
+    var showCameraSetup by remember(context) {
+        mutableStateOf(!PhotoConfirmation.hasCameraPermission(context))
+    }
     val locationSetup = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         refreshCounter++
+    }
+    val cameraPermissionRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        refreshCounter++
+        if (!granted) {
+            val activity = context as? Activity
+            val canAskAgain = activity?.let {
+                ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.CAMERA)
+            } ?: false
+            if (!canAskAgain) {
+                context.startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", context.packageName, null)
+                    )
+                )
+            }
+        }
     }
 
     // Auto-refresh status every 2 seconds
     LaunchedEffect(refreshCounter) {
         notificationStatuses = createNotificationStatuses(context)
         showLocationSetup = !LocationSnoozes.isPermissionSetupComplete(context)
+        showCameraSetup = !PhotoConfirmation.hasCameraPermission(context)
     }
 
     // Auto-refresh loop
@@ -158,6 +187,12 @@ fun NotificationStatusDialog(
                     if (showLocationSetup) {
                         LocationSnoozeSetupNotice(
                             onClick = { locationSetup.launch(LocationSnoozeActivity.settingsLink(context)) }
+                        )
+                    }
+
+                    if (showCameraSetup) {
+                        CameraPermissionSetupNotice(
+                            onClick = { cameraPermissionRequest.launch(Manifest.permission.CAMERA) }
                         )
                     }
 
@@ -252,6 +287,41 @@ private fun LocationSnoozeSetupNotice(onClick: () -> Unit) {
                 )
                 Text(
                     text = stringResource(R.string.location_opt_in_explanation),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = null,
+                modifier = Modifier.mirrorInRtl()
+            )
+        }
+    }
+}
+
+@Composable
+private fun CameraPermissionSetupNotice(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(imageVector = Icons.Default.PhotoCamera, contentDescription = null)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = stringResource(R.string.take_photo_permission_setup_notice),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = stringResource(R.string.take_photo_permission_setup_explanation),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }

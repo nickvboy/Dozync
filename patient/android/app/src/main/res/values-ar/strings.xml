@@ -86,6 +86,14 @@
     <string name="pref_theme">المظهر</string>
     <string name="pref_time_format">تنسيق الوقت</string>
     <string name="pref_language">اللغة</string>
+    <string name="pref_require_take_photo">طلب صورة لوضع علامة تم التناول</string>
+    <string name="pref_require_take_photo_description">احفظ صورة حديثة على هذا الجهاز مع كل تأكيد. توثّق الصورة تأكيدك ولا تثبت أنك تناولت الجرعة.</string>
+    <string name="take_photo_title">صورة التأكيد</string>
+    <string name="take_photo_description">التقط صورة حديثة للمتابعة. تبقى الصورة خاصة على هذا الجهاز وتوثّق تأكيدك.</string>
+    <string name="take_photo_capture">التقاط صورة</string>
+    <string name="take_photo_permission">اسمح باستخدام الكاميرا لالتقاط صورة التأكيد. يمكنك إيقاف هذا الشرط في الإعدادات ← عام.</string>
+    <string name="take_photo_allow_camera">السماح باستخدام الكاميرا</string>
+    <string name="take_photo_failed">تعذّر حفظ صورة التأكيد. لا تزال الجرعة معلّقة. حاول مجددًا أو أوقف طلب الصورة في الإعدادات ← عام.</string>
     <string name="pref_late_after">اعتبار متأخر بعد</string>
     <string name="pref_missed_after">اعتبار فائت بعد</string>
     <string name="mark_late">تحديد كمتأخر</string>
@@ -287,8 +295,8 @@
     <string name="alarm_snooze">تأجيل (%1$d دقائق)</string>
     <string name="alarm_mark_late">تحديد متأخر</string>
 
-    <string name="pref_snooze_duration">مدة الغفوة</string>
-    <string name="pref_select_snooze_duration">اختر مدة الغفوة</string>
+    <string name="pref_snooze_duration">مدة الغفوة الافتراضية</string>
+    <string name="pref_select_snooze_duration">اختر مدة الغفوة الافتراضية</string>
     <string name="minutes_format">%1$d دقائق</string>
     <string name="profile">الملف الشخصي</string>
 

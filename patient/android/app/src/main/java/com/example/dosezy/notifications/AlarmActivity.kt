@@ -6,7 +6,9 @@
 package com.example.dosezy.notifications
 
 import com.example.dosezy.notifications.location.LocationSnoozes
-import com.example.dosezy.notifications.location.LocationTakeGateDialog
+import com.example.dosezy.notifications.photo.AlarmConfirmationCameraActivity
+import com.example.dosezy.notifications.photo.PhotoConfirmation
+import com.example.dosezy.notifications.photo.TakeConfirmationGate
 
 import android.app.KeyguardManager
 import android.app.NotificationManager
@@ -25,6 +27,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -49,7 +55,16 @@ import java.lang.ref.WeakReference
 class AlarmActivity : ComponentActivity() {
 
     companion object {
+        private const val PHOTO_MODAL_ABANDON_TIMEOUT_MS = 60_000L
         private var activeInstance: WeakReference<AlarmActivity>? = null
+
+        internal fun onPhotoModalAbandoned() {
+            activeInstance?.get()?.let { activity ->
+                activity.runOnUiThread {
+                    activity.resumeAlarmAudioIfPausedForPhotoModal()
+                }
+            }
+        }
 
         // Guard: Prioritize recipient user's persisted profile theme over app_prefs so multi-profile alarms honor profile dark/light mode
         internal fun resolveAlarmDarkTheme(
@@ -119,6 +134,38 @@ class AlarmActivity : ComponentActivity() {
     private var pendingUnlockAction: (() -> Unit)? = null
     private var awaitingLegacyUnlock: Boolean = false
     private var legacyUnlockFocusLost: Boolean = false
+    private val photoAudioState = AlarmPhotoAudioState()
+    private var photoModalAbandonJob: Job? = null
+
+    private fun cancelPhotoModalAbandonWatchdog() {
+        photoModalAbandonJob?.cancel()
+        photoModalAbandonJob = null
+    }
+
+    private fun pauseAlarmAudioForPhotoModal() {
+        val wasSounding = AlarmAudioPlayer.isPlaying() || alarmViewModel.hasPendingPlayback()
+        if (photoAudioState.onPhotoModalOpening(wasSounding)) {
+            stopAlarm()
+            cancelPhotoModalAbandonWatchdog()
+            photoModalAbandonJob = lifecycleScope.launch {
+                delay(PHOTO_MODAL_ABANDON_TIMEOUT_MS)
+                if (!isFinishing && !isDestroyed && photoAudioState.isPausedForPhotoModal()) {
+                    AlarmConfirmationCameraActivity.finishIfActive()
+                    resumeAlarmAudioIfPausedForPhotoModal()
+                }
+            }
+        }
+    }
+
+    private fun resumeAlarmAudioIfPausedForPhotoModal() {
+        cancelPhotoModalAbandonWatchdog()
+        if (!isFinishing && !isDestroyed && photoAudioState.consumeResumeOnModalDismissed()) {
+            val resumeEntryId = alarmViewModel.uiState.value.medicinesList.firstOrNull()?.first?.entryId
+                ?: activeEntryIdsState.value.firstOrNull()
+                ?: ""
+            alarmViewModel.startPlaybackIfNeeded(resumeEntryId)
+        }
+    }
 
     internal fun resetLegacyUnlockState() {
         // Guard: Clear deferred API 24-25 unlock callback from prior alarm before checkKeyguardState() runs (#BUG-NEWINTENT-LEGACY-UNLOCK)
@@ -211,6 +258,8 @@ class AlarmActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        cancelPhotoModalAbandonWatchdog()
+        photoAudioState.invalidateSession()
         // Guard: Reset stale API 24-25 pending unlock state before checkKeyguardState() evaluates lock status (#BUG-NEWINTENT-LEGACY-UNLOCK)
         resetLegacyUnlockState()
         checkKeyguardState()
@@ -354,6 +403,8 @@ class AlarmActivity : ComponentActivity() {
             val currentIsIntakeReAlert by isIntakeReAlertState
 
             val dismissAction: () -> Unit = {
+                cancelPhotoModalAbandonWatchdog()
+                photoAudioState.invalidateSession()
                 val allTargetIds = (currentEntryIds + uiState.medicinesList.map { it.first.entryId }).filter { it.isNotEmpty() }.distinct()
                 allTargetIds.forEach { id ->
                     if (id.isNotEmpty()) {
@@ -376,6 +427,8 @@ class AlarmActivity : ComponentActivity() {
                 // Guard: Enforce single terminal action submission per alarm cohort so double-taps/Back cannot race (#BUG-ALARM-DOUBLE-SUBMIT)
                 if (submitLock.compareAndSet(false, true)) {
                     isActionSubmitting = true
+                    cancelPhotoModalAbandonWatchdog()
+                    photoAudioState.onCaptureApproved()
                     // Guard: Silence alarm audio immediately upon take confirmation and resolve IntakeSafeguard via ViewModel so rapid taps before loadCohort cannot bypass ADHD safeguard (#BUG-ALARM-SCREAMING-LOCKSCREEN)
                     stopAlarm()
                     val allTargetIds = uiState.medicinesList.map { it.first.entryId }.ifEmpty { currentEntryIds }.filter { it.isNotEmpty() }.distinct()
@@ -390,7 +443,7 @@ class AlarmActivity : ComponentActivity() {
             }
 
             val executeTakeAction: () -> Unit = {
-                if (LocationSnoozes.isTakeVerificationRequired(context)) {
+                if (PhotoConfirmation.isTakeGateRequired(context)) {
                     showLocationTakeGate = true
                 } else {
                     submitTakeAction()
@@ -399,10 +452,11 @@ class AlarmActivity : ComponentActivity() {
 
             val handleTakeAction: () -> Unit = {
                 if (!submitLock.get()) {
-                    if (isDetailsMasked) {
+                    val needsPhoto = PhotoConfirmation.isEnabled(context)
+                    if (isDetailsMasked || (needsPhoto && isKeyguardLocked)) {
                         // Guard: Silence alarm audio immediately when user initiates take on locked screen, then prompt for biometric/PIN unlock and execute intake on success (#BUG-ALARM-SCREAMING-LOCKSCREEN)
                         if (unlockPendingLock.compareAndSet(false, true)) {
-                            stopAlarm()
+                            if (!needsPhoto) stopAlarm()
                             requestDeviceUnlock(onSuccess = {
                                 unlockPendingLock.set(false)
                                 executeTakeAction()
@@ -423,6 +477,14 @@ class AlarmActivity : ComponentActivity() {
                     darkTheme = isDark,
                     strongBorders = user?.thickerCalendarDayHighlight == true
                 ) {
+                    val openSnooze: (Int) -> Unit = { default ->
+                        val open = {
+                            val ids = uiState.medicinesList.map { it.first.entryId }
+                                .ifEmpty { currentEntryIds }.filter { it.isNotEmpty() }.distinct()
+                            if (ids.isNotEmpty()) snoozeChooser.launch(SnoozeChooserActivity.intent(context, ids, default))
+                        }
+                        if (isKeyguardLockedState.value) requestDeviceUnlock(open) else open()
+                    }
                     AlarmScreenContent(
                         initialMedicineName = currentMedName,
                         initialScheduledTime = currentSchedTime,
@@ -437,31 +499,12 @@ class AlarmActivity : ComponentActivity() {
                         actionsEnabled = !isActionSubmitting,
                         onUnlockRequest = { callback -> requestDeviceUnlock(callback) },
                         onTakeAction = handleTakeAction,
-                        onSnoozeOptions = null,
-                        // Guard: Support dynamic snooze duration chosen directly on alarm screen (#103)
-                        onSnoozeAction = { minutes ->
-                            if (submitLock.compareAndSet(false, true)) {
-                                isActionSubmitting = true
-                                // Guard: Stop alarm audio immediately on snooze to prevent sound continuing during IO write
-                                stopAlarm()
-                                try {
-                                    // Guard: Use localizedContext so snooze confirmation toast renders in the active alarm recipient's language (#BUG-ALARM-SNOOZE-TOAST-LOCALE)
-                                    Toast.makeText(
-                                        context,
-                                        localizedContext.getString(R.string.alarm_snoozed_toast, minutes),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                } catch (_: Exception) {}
-                                // Guard: Scope snooze cohort strictly to active user's medicines list to prevent multi-profile contamination (#BUG-ALARM-ISOLATE)
-                                val allTargetIds = uiState.medicinesList.map { it.first.entryId }.ifEmpty { currentEntryIds }.filter { it.isNotEmpty() }.distinct()
-                                alarmViewModel.snoozeCohort(allTargetIds, minutes, currentMedName) {
-                                    dismissAction()
-                                }
-                            }
-                        },
+                        onSnoozeAction = openSnooze,
                         onSkipAction = { reason ->
                             if (submitLock.compareAndSet(false, true)) {
                                 isActionSubmitting = true
+                                cancelPhotoModalAbandonWatchdog()
+                                photoAudioState.invalidateSession()
                                 // Guard: Stop alarm audio immediately on skip to prevent sound continuing during IO write
                                 stopAlarm()
                                 // Guard: Scope skip cohort strictly to active user's medicines list to prevent multi-profile contamination (#BUG-ALARM-ISOLATE)
@@ -474,9 +517,15 @@ class AlarmActivity : ComponentActivity() {
                     )
 
                     if (showLocationTakeGate) {
-                        LocationTakeGateDialog(
+                        TakeConfirmationGate(
                             scheduledTimeText = currentSchedTime,
+                            entryIds = uiState.medicinesList.map { it.first.entryId }.ifEmpty { currentEntryIds },
+                            capturePhoto = currentIsIntakeReAlert || user?.intakeSafeguardEnabled != true,
+                            alarmModalDarkTheme = isDark,
+                            onPhotoModalOpening = { pauseAlarmAudioForPhotoModal() },
                             onApproved = { inRange ->
+                                cancelPhotoModalAbandonWatchdog()
+                                photoAudioState.onCaptureApproved()
                                 showLocationTakeGate = false
                                 inRange?.let {
                                     try {
@@ -492,6 +541,9 @@ class AlarmActivity : ComponentActivity() {
                             onDismiss = {
                                 showLocationTakeGate = false
                                 unlockResetCounterState.value++
+                                if (!submitLock.get()) {
+                                    resumeAlarmAudioIfPausedForPhotoModal()
+                                }
                             }
                         )
                     }
@@ -530,6 +582,8 @@ class AlarmActivity : ComponentActivity() {
                 KeyEvent.KEYCODE_VOLUME_DOWN,
                 KeyEvent.KEYCODE_VOLUME_UP -> {
                     // Silence alarm audio immediately when physical volume keys are pressed
+                    cancelPhotoModalAbandonWatchdog()
+                    photoAudioState.onManualSilence()
                     stopAlarm()
                     return true
                 }
@@ -540,6 +594,9 @@ class AlarmActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        cancelPhotoModalAbandonWatchdog()
+        photoAudioState.invalidateSession()
+        AlarmConfirmationCameraActivity.finishIfActive()
         stopAlarm()
         if (activeInstance?.get() == this) {
             activeInstance = null

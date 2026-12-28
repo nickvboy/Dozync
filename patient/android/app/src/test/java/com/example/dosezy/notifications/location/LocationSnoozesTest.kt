@@ -39,7 +39,7 @@ class LocationSnoozesTest {
         assertFalse(LocationSnoozes.enabled(context))
         assertNull(LocationSnoozes.configuredPlace(context))
         assertFalse(LocationSnoozes.isTakeVerificationRequired(context))
-        assertFalse(LocationSnoozes.offerAvailable(context))
+        assertFalse(LocationSnoozes.canMonitorArrival(context))
     }
 
     @Test
@@ -136,6 +136,94 @@ class LocationSnoozesTest {
         LocationSnoozes.cancelEntry(context, "pending-dose")
         assertTrue(LocationSnoozes.activeEntryIds(context).isEmpty())
         assertNull(shadowOf(manager).nextScheduledAlarm)
+    }
+
+    @Test
+    fun perAlertSnoozeReplacesOnlyOverlappingEntriesAndClaimsOnce() {
+        val deadline = System.currentTimeMillis() + 300_000L
+        val first = checkNotNull(LocationSnoozes.scheduleAlert(context, listOf("one", "two"), deadline, null))
+        val second = checkNotNull(LocationSnoozes.scheduleAlert(context, listOf("one"), deadline + 60_000L, null))
+        LocationSnoozes.restore(context)
+        assertEquals(listOf("two"), LocationSnoozes.claim(context, timeout(first))?.entryIds)
+        assertEquals(second, LocationSnoozes.claim(context, timeout(second)))
+        assertNull(LocationSnoozes.claim(context, timeout(second)))
+        LocationSnoozes.finish(context, second.id)
+        assertNull(LocationSnoozes.claim(context, timeout(second)))
+    }
+
+    @Test
+    fun arrivalAndFallbackShareOneClaimAndRequireSavedPlaceRevision() {
+        LocationSnoozes.saveConfiguredPlace(context, homePlace)
+        val place = checkNotNull(LocationSnoozes.configuredPlace(context))
+        val deadline = System.currentTimeMillis() + 300_000L
+        val snooze = checkNotNull(LocationSnoozes.scheduleAlert(context, listOf("arrival"), deadline, place))
+        val event = arrival(snooze).putExtra("place_revision", place.revision)
+        assertNull(LocationSnoozes.claim(context, event))
+        shadowOf(context).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        shadowOf(context.getSystemService(LocationManager::class.java)).setLocationEnabled(true)
+        assertNull(LocationSnoozes.claim(context, arrival(snooze).putExtra("place_revision", "old")))
+        assertEquals(snooze, LocationSnoozes.claim(context, event))
+        assertNull(LocationSnoozes.claim(context, timeout(snooze)))
+        LocationSnoozes.finish(context, snooze.id)
+        assertNull(LocationSnoozes.claim(context, event))
+    }
+
+    @Test
+    fun explicitTimeRejectsPastAndCurrentWithoutRollingToTomorrow() {
+        val zone = java.time.ZoneId.of("America/New_York")
+        val today = java.time.LocalDate.of(2026, 12, 27)
+        val now = today.atTime(19, 37, 20).atZone(zone).toInstant().toEpochMilli()
+
+        // Earlier time today must be rejected, never rolled into tomorrow.
+        assertNull(
+            com.example.dosezy.notifications.SnoozeChooserActivity.resolveExplicitDateTimeMillis(
+                date = today,
+                time = java.time.LocalTime.of(19, 30),
+                zone = zone,
+                nowMillis = now
+            )
+        )
+        // Current minute (19:37:00 <= 19:37:20) must be rejected.
+        assertNull(
+            com.example.dosezy.notifications.SnoozeChooserActivity.resolveExplicitDateTimeMillis(
+                date = today,
+                time = java.time.LocalTime.of(19, 37),
+                zone = zone,
+                nowMillis = now
+            )
+        )
+        // Exact next minute (19:38) is accepted.
+        val expected = today.atTime(19, 38).atZone(zone).toInstant().toEpochMilli()
+        assertEquals(
+            expected,
+            com.example.dosezy.notifications.SnoozeChooserActivity.resolveExplicitDateTimeMillis(
+                date = today,
+                time = java.time.LocalTime.of(19, 38),
+                zone = zone,
+                nowMillis = now
+            )
+        )
+        // Recheck after clock advances to 19:38:00 rejects the previously valid 19:38 choice.
+        val advancedNow = today.atTime(19, 38, 0).atZone(zone).toInstant().toEpochMilli()
+        assertNull(
+            com.example.dosezy.notifications.SnoozeChooserActivity.resolveExplicitDateTimeMillis(
+                date = today,
+                time = java.time.LocalTime.of(19, 38),
+                zone = zone,
+                nowMillis = advancedNow
+            )
+        )
+        // Explicit tomorrow date with an earlier clock time is accepted.
+        val tomorrow = today.plusDays(1)
+        assertEquals(
+            tomorrow.atTime(8, 15).atZone(zone).toInstant().toEpochMilli(),
+            com.example.dosezy.notifications.SnoozeChooserActivity.resolveExplicitDateTimeMillis(
+                date = tomorrow,
+                time = java.time.LocalTime.of(8, 15),
+                zone = zone,
+                nowMillis = now
+            )
+        )
     }
 
     private fun makeFix(

@@ -44,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -67,6 +68,8 @@ import com.example.dosezy.notifications.AlarmActivity
 import com.example.dosezy.notifications.AlarmScheduler
 import com.example.dosezy.notifications.IntakeSafeguardManager
 import com.example.dosezy.notifications.MedicineAlarmReceiver
+import com.example.dosezy.notifications.photo.PhotoConfirmation
+import com.example.dosezy.notifications.photo.TakeConfirmationGate
 import com.example.dosezy.ui.theme.DosezyTheme
 import com.example.dosezy.ui.theme.dosezyStrongBorder
 import com.example.dosezy.utils.LocaleHelper
@@ -90,6 +93,7 @@ class LocationSnoozeActivity : ComponentActivity() {
         private const val ENTRY_IDS = "entries"
         private const val SCHEDULED_TIME = "scheduled_time"
         private const val IS_INTAKE_REALERT = "is_intake_realert"
+        private const val CONFIRM_COUNTDOWN = "confirm_countdown"
 
         fun settings(context: Context) = Intent(context, LocationSnoozeActivity::class.java)
 
@@ -107,6 +111,12 @@ class LocationSnoozeActivity : ComponentActivity() {
             .putStringArrayListExtra(ENTRY_IDS, ArrayList(entryIds.filter { it.isNotBlank() }.distinct()))
             .putExtra(SCHEDULED_TIME, scheduledTime)
             .putExtra(IS_INTAKE_REALERT, isIntakeReAlert)
+
+        fun confirmCountdown(context: Context, entryId: String, entryIds: List<String>) =
+            verifyTake(context, entryId, entryIds, "").apply {
+                putExtra(CONFIRM_COUNTDOWN, true)
+                data = Uri.Builder().scheme("dozync").authority("confirm-countdown").appendPath(entryId).build()
+            }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -118,6 +128,7 @@ class LocationSnoozeActivity : ComponentActivity() {
         val entryIds = intent.getStringArrayListExtra(ENTRY_IDS)?.filter { it.isNotBlank() }?.distinct().orEmpty()
         val scheduledTime = intent.getStringExtra(SCHEDULED_TIME).orEmpty()
         val isIntakeReAlert = intent.getBooleanExtra(IS_INTAKE_REALERT, false)
+        val confirmCountdown = intent.getBooleanExtra(CONFIRM_COUNTDOWN, false)
 
         setContent {
             val prefs = remember { getSharedPreferences("app_prefs", Context.MODE_PRIVATE) }
@@ -147,7 +158,8 @@ class LocationSnoozeActivity : ComponentActivity() {
                             primaryEntryId = primaryEntryId,
                             entryIds = entryIds.ifEmpty { listOfNotNull(primaryEntryId.takeIf { it.isNotBlank() }) },
                             scheduledTime = scheduledTime,
-                            isIntakeReAlert = isIntakeReAlert
+                            isIntakeReAlert = isIntakeReAlert,
+                            confirmCountdown = confirmCountdown
                         )
                         showSettingsLink -> LocationSettingsLink()
                         else -> LocationSettings()
@@ -162,26 +174,47 @@ class LocationSnoozeActivity : ComponentActivity() {
         primaryEntryId: String,
         entryIds: List<String>,
         scheduledTime: String,
-        isIntakeReAlert: Boolean
+        isIntakeReAlert: Boolean,
+        confirmCountdown: Boolean
     ) {
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
         var submitting by remember { mutableStateOf(false) }
+        val photoEnabled = PhotoConfirmation.isEnabled(context)
+        val deferPhoto by produceState<Boolean?>(null, primaryEntryId) {
+            value = photoEnabled && !confirmCountdown && !isIntakeReAlert && withContext(Dispatchers.IO) {
+                val database = DosezyDatabase.getInstance(context)
+                val entry = database.scheduleDao().getScheduleEntryById(primaryEntryId)
+                entry != null && database.userDao().getUserByIdDirect(entry.userId)?.intakeSafeguardEnabled == true
+            }
+        }
 
-        if (!submitting) {
-            LocationTakeGateDialog(
+        if (!submitting && deferPhoto != null) {
+            TakeConfirmationGate(
                 scheduledTimeText = scheduledTime,
+                checkLocation = !confirmCountdown,
+                entryIds = entryIds,
+                capturePhoto = deferPhoto != true,
                 onApproved = { inRange ->
-                    if (submitting) return@LocationTakeGateDialog
+                    if (submitting) return@TakeConfirmationGate
                     submitting = true
                     scope.launch {
-                        recordTakenFromNotification(
-                            context = context.applicationContext,
-                            primaryEntryId = primaryEntryId,
-                            targetIds = entryIds,
-                            scheduledTime = scheduledTime,
-                            isIntakeReAlert = isIntakeReAlert
-                        )
+                        if (confirmCountdown) {
+                            IntakeSafeguardManager.confirmIntake(
+                                context.applicationContext,
+                                DosezyDatabase.getInstance(context),
+                                expectedEntryId = primaryEntryId,
+                                photoConfirmed = true
+                            )
+                        } else {
+                            recordTakenFromNotification(
+                                context = context.applicationContext,
+                                primaryEntryId = primaryEntryId,
+                                targetIds = entryIds,
+                                scheduledTime = scheduledTime,
+                                isIntakeReAlert = isIntakeReAlert
+                            )
+                        }
                         inRange?.let {
                             Toast.makeText(
                                 context,
@@ -682,7 +715,7 @@ private suspend fun recordTakenFromNotification(
     targetIds.forEach { notificationManager.cancel(it.hashCode()) }
 
     if (resolvedEntries.isNotEmpty() && finalAllIds.isEmpty()) {
-        AlarmActivity.stopActiveAlarm()
+        AlarmActivity.stopActiveAlarmIfMatches(targetIds)
         return@withContext
     }
 

@@ -89,6 +89,8 @@ class AlarmViewModel @Inject constructor(
     private var loadCohortJob: Job? = null
     private var playbackJob: Job? = null
 
+    fun hasPendingPlayback(): Boolean = playbackJob?.isActive == true
+
     fun cancelPendingPlayback() {
         playbackJob?.cancel()
         playbackJob = null

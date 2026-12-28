@@ -413,7 +413,6 @@ class MedicineAlarmReceiver : BroadcastReceiver() {
                 isIntakeReAlert = true,
                 userId = user?.userId,
                 userLanguage = user?.language,
-                showCustomSnoozeOptions = user?.customSnoozePopupEnabled ?: false,
                 allowLockscreenDetails = allowLockscreen,
                 isAlarmMode = isAlarmMode
             )
@@ -674,7 +673,6 @@ class MedicineAlarmReceiver : BroadcastReceiver() {
                             snoozeMinutes = user?.snoozeDuration ?: 10,
                             userId = primaryEntry.userId,
                             userLanguage = user?.language,
-                            showCustomSnoozeOptions = user?.customSnoozePopupEnabled ?: false,
                             allowLockscreenDetails = user?.lockscreenDetailsEnabled ?: true,
                             isAlarmMode = isAlarmMode,
                             knownPatientName = if (locationSnooze != null) user?.fullName.orEmpty() else null
@@ -782,7 +780,6 @@ class MedicineAlarmReceiver : BroadcastReceiver() {
         isIntakeReAlert: Boolean = false,
         userId: String? = null,
         userLanguage: com.example.dosezy.data.model.Language? = null,
-        showCustomSnoozeOptions: Boolean = false,
         allowLockscreenDetails: Boolean = true,
         isAlarmMode: Boolean = true,
         knownPatientName: String? = null
@@ -855,33 +852,8 @@ class MedicineAlarmReceiver : BroadcastReceiver() {
             putExtra(EXTRA_SCHEDULED_TIME, scheduledTime ?: "")
         }
 
-        val snoozeIntent = Intent(context, NotificationActionReceiver::class.java).apply {
-            action = "SNOOZE_ACTION"
-            putExtra(EXTRA_ENTRY_ID, entryId)
-            if (entryIds != null) {
-                putStringArrayListExtra(EXTRA_ENTRY_IDS, entryIds)
-            }
-            putExtra(EXTRA_MEDICINE_NAME, medicineName)
-            if (medicineNames != null) {
-                putStringArrayListExtra(EXTRA_MEDICINE_NAMES, medicineNames)
-            }
-            putExtra(EXTRA_SNOOZE_MINUTES, snoozeMinutes)
-        }
-
-        // Guard: Provide dynamic quick extended snooze option directly in notification shade (#103)
-        val alternateSnoozeMinutes = if (snoozeMinutes == 30) 10 else if (snoozeMinutes > 30) 15 else 30
-        val alternateSnoozeIntent = Intent(context, NotificationActionReceiver::class.java).apply {
-            action = "SNOOZE_ACTION"
-            putExtra(EXTRA_ENTRY_ID, entryId)
-            if (entryIds != null) {
-                putStringArrayListExtra(EXTRA_ENTRY_IDS, entryIds)
-            }
-            putExtra(EXTRA_MEDICINE_NAME, medicineName)
-            if (medicineNames != null) {
-                putStringArrayListExtra(EXTRA_MEDICINE_NAMES, medicineNames)
-            }
-            putExtra(EXTRA_SNOOZE_MINUTES, alternateSnoozeMinutes)
-        }
+        val snoozeIntent = SnoozeChooserActivity.intent(context, entryIds ?: listOf(entryId), snoozeMinutes)
+            .setData(android.net.Uri.Builder().scheme("dozync").authority("alert-snooze").appendPath(entryId).build())
 
         val dismissIntent = Intent(context, NotificationActionReceiver::class.java).apply {
             action = ACTION_DISMISS_ALARM
@@ -898,7 +870,7 @@ class MedicineAlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val takenPendingIntent = if (LocationSnoozes.isTakeVerificationRequired(context)) {
+        val takenPendingIntent = if (com.example.dosezy.notifications.photo.PhotoConfirmation.isTakeGateRequired(context)) {
             val verifyIntent = LocationSnoozeActivity.verifyTake(
                 context = context,
                 entryId = entryId,
@@ -927,18 +899,8 @@ class MedicineAlarmReceiver : BroadcastReceiver() {
             )
         }
 
-        val snoozePendingIntent = PendingIntent.getBroadcast(
-            context,
-            "${entryId}_action_snooze".hashCode(),
-            snoozeIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val alternateSnoozePendingIntent = PendingIntent.getBroadcast(
-            context,
-            "${entryId}_action_alt_snooze".hashCode(),
-            alternateSnoozeIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val snoozePendingIntent = PendingIntent.getActivity(
+            context, 0, snoozeIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
@@ -1117,7 +1079,7 @@ class MedicineAlarmReceiver : BroadcastReceiver() {
                 .setAutoCancel(true)
                 .addAction(
                     getNotificationIcon(Icons.Filled.Snooze),
-                    localizedContext.getString(R.string.notif_action_snooze_format, snoozeMinutes),
+                    localizedContext.getString(R.string.snooze_choose_title),
                     snoozePendingIntent
                 )
                 .build()
@@ -1135,18 +1097,9 @@ class MedicineAlarmReceiver : BroadcastReceiver() {
             )
             .addAction(
                 getNotificationIcon(Icons.Filled.Snooze),
-                localizedContext.getString(R.string.notif_action_snooze_format, snoozeMinutes),
+                localizedContext.getString(R.string.snooze_choose_title),
                 snoozePendingIntent
             )
-            .apply {
-                if (showCustomSnoozeOptions) {
-                    addAction(
-                        getNotificationIcon(Icons.Filled.Snooze),
-                        localizedContext.getString(R.string.notif_action_snooze_format, alternateSnoozeMinutes),
-                        alternateSnoozePendingIntent
-                    )
-                }
-            }
             .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
 
         if (!isUpdateOnly && isAlarmMode) {

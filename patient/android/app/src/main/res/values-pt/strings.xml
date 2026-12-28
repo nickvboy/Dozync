@@ -86,6 +86,14 @@
     <string name="pref_theme">Tema</string>
     <string name="pref_time_format">Formato de hora</string>
     <string name="pref_language">Idioma</string>
+    <string name="pref_require_take_photo">Exigir foto para marcar como tomado</string>
+    <string name="pref_require_take_photo_description">Guarde uma foto nova neste dispositivo a cada confirmação. A foto documenta a sua confirmação e não comprova que tomou a dose.</string>
+    <string name="take_photo_title">Foto de confirmação</string>
+    <string name="take_photo_description">Tire uma foto nova para continuar. A foto permanece privada neste dispositivo e documenta a sua confirmação.</string>
+    <string name="take_photo_capture">Tirar foto</string>
+    <string name="take_photo_permission">Permita o acesso à câmara para tirar uma foto de confirmação. Pode desativar o requisito em Definições → Geral.</string>
+    <string name="take_photo_allow_camera">Permitir acesso à câmara</string>
+    <string name="take_photo_failed">Não foi possível guardar a foto de confirmação. A dose continua pendente. Tente de novo ou desative o requisito em Definições → Geral.</string>
     <string name="pref_late_after">Considerar atrasado após</string>
     <string name="pref_missed_after">Considerar perdido após</string>
     <string name="mark_late">Marcar como atrasado</string>
@@ -286,8 +294,8 @@
     <string name="alarm_snooze">ADIAR (%1$d MIN)</string>
     <string name="alarm_mark_late">MARCAR ATRASADO</string>
 
-    <string name="pref_snooze_duration">Duração de adiar</string>
-    <string name="pref_select_snooze_duration">Selecionar duração de adiar</string>
+    <string name="pref_snooze_duration">Duração padrão do adiamento</string>
+    <string name="pref_select_snooze_duration">Selecionar duração padrão do adiamento</string>
     <string name="minutes_format">%1$d minutos</string>
     <string name="profile">Perfil</string>
 

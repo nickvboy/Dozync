@@ -86,6 +86,14 @@
     <string name="pref_theme">থিম</string>
     <string name="pref_time_format">সময় বিন্যাস</string>
     <string name="pref_language">ভাষা</string>
+    <string name="pref_require_take_photo">গ্রহণ করা হয়েছে চিহ্নিত করতে ছবি আবশ্যক</string>
+    <string name="pref_require_take_photo_description">প্রতিবার নিশ্চিত করার সময় এই ডিভাইসে নতুন ছবি সংরক্ষণ করুন। ছবিটি আপনার নিশ্চিতকরণ নথিভুক্ত করে, ওষুধ গ্রহণের প্রমাণ নয়।</string>
+    <string name="take_photo_title">নিশ্চিতকরণের ছবি</string>
+    <string name="take_photo_description">এগিয়ে যেতে নতুন ছবি তুলুন। ছবিটি এই ডিভাইসেই ব্যক্তিগতভাবে থাকবে এবং আপনার নিশ্চিতকরণ নথিভুক্ত করবে।</string>
+    <string name="take_photo_capture">ছবি তুলুন</string>
+    <string name="take_photo_permission">নিশ্চিতকরণের ছবি তুলতে ক্যামেরার অনুমতি দিন। সেটিংস → সাধারণ থেকে এই শর্ত বন্ধ করতে পারবেন।</string>
+    <string name="take_photo_allow_camera">ক্যামেরার অনুমতি দিন</string>
+    <string name="take_photo_failed">নিশ্চিতকরণের ছবি সংরক্ষণ করা যায়নি। ডোজটি এখনও বাকি। আবার চেষ্টা করুন বা সেটিংস → সাধারণ থেকে ছবির শর্ত বন্ধ করুন।</string>
     <string name="pref_late_after">দেরি হিসেবে ধরুন এর পর</string>
     <string name="pref_missed_after">মিসড হিসেবে ধরুন এর পর</string>
     <string name="mark_late">দেরি হিসেবে চিহ্নিত করুন</string>
@@ -287,8 +295,8 @@
     <string name="alarm_snooze">স্নুজ (%1$d মিনিট)</string>
     <string name="alarm_mark_late">দেরি হিসেবে চিহ্নিত করুন</string>
 
-    <string name="pref_snooze_duration">স্নুজ সময়কাল</string>
-    <string name="pref_select_snooze_duration">স্নুজ সময়কাল নির্বাচন করুন</string>
+    <string name="pref_snooze_duration">ডিফল্ট স্নুজ সময়</string>
+    <string name="pref_select_snooze_duration">ডিফল্ট স্নুজ সময় নির্বাচন করুন</string>
     <string name="minutes_format">%1$d মিনিট</string>
     <string name="profile">প্রোফাইল</string>
 

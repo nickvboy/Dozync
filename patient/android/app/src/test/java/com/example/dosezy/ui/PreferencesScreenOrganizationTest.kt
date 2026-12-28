@@ -28,7 +28,7 @@ class PreferencesScreenOrganizationTest {
         val general = PreferenceSection.GENERAL
         assertEquals(R.string.pref_section_general, general.titleRes)
         assertEquals(R.string.pref_section_general_desc, general.descRes)
-        assertEquals(2, general.settingsCount)
+        assertEquals(3, general.settingsCount)
         assertNotNull(general.icon)
 
         // Appearance
@@ -52,9 +52,8 @@ class PreferencesScreenOrganizationTest {
         assertEquals(9, doseTracking.settingsCount)
         assertNotNull(doseTracking.icon)
 
-        // Total settings count across all sections equals 26
         val totalSettings = sections.sumOf { it.settingsCount }
-        assertEquals(26, totalSettings)
+        assertEquals(27, totalSettings)
     }
 
     @Test

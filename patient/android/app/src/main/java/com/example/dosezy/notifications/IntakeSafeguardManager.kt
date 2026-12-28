@@ -217,8 +217,18 @@ object IntakeSafeguardManager {
         return updated
     }
 
-    suspend fun confirmIntake(context: Context, database: DosezyDatabase): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+    suspend fun confirmIntake(
+        context: Context,
+        database: DosezyDatabase,
+        expectedEntryId: String? = null,
+        photoConfirmed: Boolean = false
+    ): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
         val current = _activeCountdown.value ?: restoreState(context) ?: return@withContext false
+        if (expectedEntryId != null && current.entryId != expectedEntryId) return@withContext false
+        if (!photoConfirmed && com.example.dosezy.notifications.photo.PhotoConfirmation.isEnabled(context)) {
+            showIntakeNotification(context, current)
+            return@withContext false
+        }
 
         // Guard: Cancel the exact safeguard re-alert alarm and clear notification on confirmed intake inside NonCancellable so tab navigation cannot abort Room persistence
         val scheduler = AlarmScheduler(context)
@@ -651,12 +661,18 @@ object IntakeSafeguardManager {
             putExtra(MedicineAlarmReceiver.EXTRA_ENTRY_ID, state.entryId)
             putStringArrayListExtra(MedicineAlarmReceiver.EXTRA_ENTRY_IDS, ArrayList(state.entryIds))
         }
-        val confirmPendingIntent = PendingIntent.getBroadcast(
-            context,
-            "${state.entryId}_safeguard_confirm".hashCode(),
-            confirmIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+        val confirmRequestCode = "${state.entryId}_safeguard_confirm".hashCode()
+        val confirmFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val confirmPendingIntent = if (com.example.dosezy.notifications.photo.PhotoConfirmation.isEnabled(context)) {
+            PendingIntent.getActivity(
+                context,
+                confirmRequestCode,
+                com.example.dosezy.notifications.location.LocationSnoozeActivity.confirmCountdown(context, state.entryId, state.entryIds),
+                confirmFlags
+            )
+        } else {
+            PendingIntent.getBroadcast(context, confirmRequestCode, confirmIntent, confirmFlags)
+        }
 
         val extendIntent = Intent(context, NotificationActionReceiver::class.java).apply {
             action = ACTION_INTAKE_EXTEND

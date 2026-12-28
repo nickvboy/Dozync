@@ -1986,10 +1986,12 @@ class AlarmAndNotificationRegressionTest {
         val taken1 = org.robolectric.Shadows.shadowOf(notif1.actions[0].actionIntent).savedIntent
         val snooze1 = org.robolectric.Shadows.shadowOf(notif1.actions[1].actionIntent).savedIntent
         val taken2 = org.robolectric.Shadows.shadowOf(notif2.actions[0].actionIntent).savedIntent
+        val snooze2 = org.robolectric.Shadows.shadowOf(notif2.actions[1].actionIntent).savedIntent
         assertEquals("TAKEN_ACTION", taken1.action)
         assertEquals(id1, taken1.getStringExtra(MedicineAlarmReceiver.EXTRA_ENTRY_ID))
-        assertEquals("SNOOZE_ACTION", snooze1.action)
-        assertEquals(id1, snooze1.getStringExtra(MedicineAlarmReceiver.EXTRA_ENTRY_ID))
+        assertEquals(SnoozeChooserActivity::class.java.name, snooze1.component?.className)
+        assertEquals(id1, snooze1.data?.lastPathSegment)
+        assertEquals(id2, snooze2.data?.lastPathSegment)
         assertEquals("TAKEN_ACTION", taken2.action)
         assertEquals(id2, taken2.getStringExtra(MedicineAlarmReceiver.EXTRA_ENTRY_ID))
     }

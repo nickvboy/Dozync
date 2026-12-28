@@ -279,9 +279,6 @@ fun PreferencesScreen(navController: NavController) {
                                     .putBoolean("lockscreen_details_enabled", isChecked)
                                     .apply()
                             },
-                            onCustomSnoozePopupChange = { isChecked ->
-                                userViewModel.updateCurrentUser { it.copy(customSnoozePopupEnabled = isChecked) }
-                            },
                             onAlarmSoundClick = { showAlarmSoundDialog = true },
                             onAlarmDurationClick = { showAlarmDurationDialog = true },
                             onSnoozeClick = { showSnoozeDialog = true },
@@ -465,9 +462,6 @@ fun PreferencesScreen(navController: NavController) {
                                             .edit()
                                             .putBoolean("lockscreen_details_enabled", isChecked)
                                             .apply()
-                                    },
-                                    onCustomSnoozePopupChange = { isChecked ->
-                                        userViewModel.updateCurrentUser { it.copy(customSnoozePopupEnabled = isChecked) }
                                     },
                                     onAlarmSoundClick = { showAlarmSoundDialog = true },
                                     onAlarmDurationClick = { showAlarmDurationDialog = true },
@@ -776,6 +770,9 @@ private fun hasAnyPreferenceMatches(
         TimeFormat.HOUR_24 -> stringResource(R.string.time_format_24)
     }
     if (stringResource(R.string.pref_time_format).contains(q, ignoreCase = true) || timeFormatLabel.contains(q, ignoreCase = true)) return true
+    if (stringResource(R.string.pref_require_take_photo).contains(q, ignoreCase = true) ||
+        stringResource(R.string.pref_require_take_photo_description).contains(q, ignoreCase = true)
+    ) return true
 
     // Appearance
     val themeTitle = stringResource(R.string.pref_theme)
@@ -813,7 +810,6 @@ private fun hasAnyPreferenceMatches(
     if (stringResource(R.string.pref_alarm_duration_title).contains(q, ignoreCase = true) || durationText.contains(q, ignoreCase = true)) return true
     val snoozeVal = stringResource(R.string.minutes_format, currentUser?.snoozeDuration ?: 10)
     if (stringResource(R.string.pref_snooze_duration).contains(q, ignoreCase = true) || snoozeVal.contains(q, ignoreCase = true)) return true
-    if (stringResource(R.string.pref_custom_snooze_title).contains(q, ignoreCase = true) || stringResource(R.string.pref_custom_snooze_desc).contains(q, ignoreCase = true)) return true
     if (stringResource(R.string.pref_nagging_title).contains(q, ignoreCase = true) || stringResource(R.string.pref_nagging_desc).contains(q, ignoreCase = true) || stringResource(R.string.pref_nagging_interval).contains(q, ignoreCase = true) || stringResource(R.string.pref_nagging_max_repeats).contains(q, ignoreCase = true)) return true
 
     // Dose Tracking

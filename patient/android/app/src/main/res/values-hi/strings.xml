@@ -94,6 +94,14 @@
     <string name="pref_theme">थीम</string>
     <string name="pref_time_format">समय प्रारूप</string>
     <string name="pref_language">भाषा</string>
+    <string name="pref_require_take_photo">ली गई खुराक दर्ज करने के लिए फ़ोटो आवश्यक</string>
+    <string name="pref_require_take_photo_description">हर पुष्टि के साथ इस डिवाइस पर एक नई फ़ोटो सेव करें। फ़ोटो आपकी पुष्टि दर्ज करती है, खुराक लेने का प्रमाण नहीं है।</string>
+    <string name="take_photo_title">पुष्टि की फ़ोटो</string>
+    <string name="take_photo_description">जारी रखने के लिए नई फ़ोटो लें। फ़ोटो इस डिवाइस पर निजी रहती है और आपकी पुष्टि दर्ज करती है।</string>
+    <string name="take_photo_capture">फ़ोटो लें</string>
+    <string name="take_photo_permission">पुष्टि की फ़ोटो लेने के लिए कैमरे की अनुमति दें। सेटिंग्स → सामान्य में यह शर्त बंद कर सकते हैं।</string>
+    <string name="take_photo_allow_camera">कैमरे की अनुमति दें</string>
+    <string name="take_photo_failed">पुष्टि की फ़ोटो सेव नहीं हो सकी। खुराक अभी लंबित है। फिर से कोशिश करें या सेटिंग्स → सामान्य में फ़ोटो की शर्त बंद करें।</string>
     <string name="pref_late_after">देरी के बाद समझें</string>
     <string name="pref_missed_after">छूट जाने के बाद समझें</string>
     <string name="mark_late">देरी के रूप में चिह्नित करें</string>
@@ -303,8 +311,8 @@
     <string name="alarm_snooze">स्नूज़ (%1$d मिनट)</string>
     <string name="alarm_mark_late">देर से चिह्नित करें</string>
 
-    <string name="pref_snooze_duration">स्नूज़ अवधि</string>
-    <string name="pref_select_snooze_duration">स्नूज़ अवधि चुनें</string>
+    <string name="pref_snooze_duration">डिफ़ॉल्ट स्नूज़ अवधि</string>
+    <string name="pref_select_snooze_duration">डिफ़ॉल्ट स्नूज़ अवधि चुनें</string>
     <string name="minutes_format">%1$d मिनट</string>
     <string name="profile">प्रोफ़ाइल</string>
 
