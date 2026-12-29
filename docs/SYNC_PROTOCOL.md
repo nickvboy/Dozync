@@ -15,8 +15,8 @@
    - Each account maintains a monotonic `syncRevision` integer incremented atomically in PostgreSQL transactions on every accepted change (from either Android or the Web Portal).
    - `POST /api/v1/sync` (or `POST /api/v1/sync/push` + `GET /api/v1/sync/pull?cursor=<n>`) returns only changes with `syncRevision > cursor`, including soft-deleted tombstones (`deletedAt != null`).
 6. **Safe First Sync**:
-   - When an existing offline Android device first opts into an account (`cursor = 0`), Android enqueues existing local profiles, medicines, and schedule entries with `isFirstSync = true`.
-   - The server merges incoming entities by stable ID without wiping pre-existing server records, and Android merges pulled server records by stable ID without wiping local offline history.
+   - When an existing offline Android device first opts into an account (`cursor = 0`), Android enqueues medicines, schedule, and dose history for the selected device profile. It creates a portal profile only when the user chooses that option.
+   - The server merges incoming entities by stable ID without wiping pre-existing server records, and Android applies changes for linked profiles by stable ID. Pulling an updated medicine preserves its existing dose history.
    - Historical entries synced during first sync or delta pull **never** fire alarms, nagging alerts, or carrier SMS (`suppressNotificationReplay = true`).
 7. **Deterministic Conflict Resolution**:
    - **Profiles & Medicines**: Last-Write-Wins (LWW) comparing `clientUpdatedAt` (UTC ISO-8601). If timestamps are equal, the existing server revision wins (deterministic tie-breaker). When an incoming write loses or overwrites a concurrent edit from a different device/origin since the client's `baseRevision`, a record is written to `sync_conflicts` for transparent audit in the Web Portal (`/sync`).
@@ -50,6 +50,23 @@
     - When opt-in sync is enabled, `DozyncAutoSyncScheduler` registers an Android `ConnectivityManager.NetworkCallback` (for immediate foreground offline→online reconciliation + debounced 1.5s push on live edits) AND schedules a non-exported `DozyncReconnectSyncJobService` via `JobScheduler` (`NETWORK_TYPE_ANY`, exponential backoff, persisted across reboots) so offline edits reconcile automatically on reconnect even after process death. When sync is disabled (`OFFLINE_ONLY`), zero callbacks are registered and zero jobs are scheduled.
 
 ---
+
+## Android account and profile linking
+
+Open **Menu ? Dozync account** and sign in with the portal email and password. Sign-in lists the account's patient profiles. The confirmation step starts clinical sync for the selected link.
+
+- Select a device profile and **New portal profile** to publish a new patient profile with its existing medicines, schedule, and dose history.
+- Select a portal profile and **No device profile** to bring that patient to the phone.
+- Select both to link the two profiles. The portal provides the initial name, age, and gender. Medicine and dose records use stable IDs, so independently created medicines may need review for duplicates.
+- Sign out to pause network sync and keep the linked profiles, reminders, and pending edits on the phone. Sign in again with the same account to resume the links or add another. Use a separate Android user or installation for a different account.
+
+The Android client encrypts the device token using an Android Keystore key and associates it with the portal origin and account ID. It attempts server-side token revocation on sign-out. If the portal is unreachable, the device clears its local token and the portal's device controls can revoke the server token later. Android preserves its local reminder settings and excludes photos, precise coordinates, and structured contacts from uploads. Upgrading from the experimental sync setup requires signing in and confirming links again.
+
+For local emulator QA, run Next.js on loopback port 3317 with a freshly migrated local PostgreSQL database. Use a fresh Android emulator installation. The debug build accepts `http://10.0.2.2:3317`; release builds require HTTPS. With the app and instrumentation APKs installed on the emulator, run:
+
+```powershell
+adb shell am instrument -w -e localPortalTest true -e class com.example.dosezy.data.sync.PortalIntegrationTest com.nickvboy.dozync.test/androidx.test.runner.AndroidJUnitRunner
+```
 
 ## Endpoints Summary (`/api/v1/*`)
 

@@ -42,6 +42,7 @@ class DosezyApplication : Application(), ImageLoaderFactory
             com.example.dosezy.notifications.location.LocationSnoozes.restore(this@DosezyApplication)
             // Opt-in automatic sync reconnect monitor (strict no-op when OFFLINE_ONLY)
             runCatching {
+                com.example.dosezy.data.sync.DozyncSyncPreferences.removeLegacyCredential(this@DosezyApplication)
                 com.example.dosezy.data.sync.DozyncAutoSyncScheduler.initializeIfOptedIn(this@DosezyApplication)
             }
         }

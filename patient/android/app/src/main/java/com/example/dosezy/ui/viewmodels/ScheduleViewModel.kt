@@ -324,7 +324,7 @@ class ScheduleViewModel @Inject constructor(
     fun updateDoseNotes(entryId: String, notes: String?) {
         viewModelScope.launch {
             try {
-                scheduleRepository.updateDoseNotes(entryId, notes)
+                scheduleRepository.updateDoseNotes(entryId, notes, context)
                 currentCalendarUserId = null
                 _currentUserId.value?.let { userId ->
                     loadScheduleForDate(userId, _selectedDate.value)

@@ -191,6 +191,12 @@ export async function loginMobileDevice(input: {
       },
     });
 
+  const profiles = await db
+    .select({ id: schema.patientProfiles.profileId, name: schema.patientProfiles.fullName, age: schema.patientProfiles.age })
+    .from(schema.patientProfiles)
+    .where(and(eq(schema.patientProfiles.accountId, account.id), isNull(schema.patientProfiles.deletedAt)))
+    .orderBy(schema.patientProfiles.fullName, schema.patientProfiles.profileId);
+
   logSyncMetadata("mobile_device_authenticated", { platform });
 
   return {
@@ -201,6 +207,7 @@ export async function loginMobileDevice(input: {
     },
     deviceId,
     deviceToken: rawToken,
+    profiles,
     syncRevision: account.syncRevision,
   };
 }

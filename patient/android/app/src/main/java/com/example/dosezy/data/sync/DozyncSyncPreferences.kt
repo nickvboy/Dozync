@@ -1,7 +1,10 @@
 package com.example.dosezy.data.sync
 
 import android.content.Context
+import androidx.annotation.VisibleForTesting
+import com.example.dosezy.BuildConfig
 import java.util.UUID
+import org.json.JSONObject
 
 /**
  * Stores opt-in sync configuration and cursor state locally on device.
@@ -12,20 +15,25 @@ object DozyncSyncPreferences {
     private const val KEY_ENABLED = "enabled"
     private const val KEY_SERVER_URL = "server_base_url"
     private const val KEY_DEVICE_ID = "device_id"
-    private const val KEY_DEVICE_TOKEN = "device_token"
+    private const val KEY_DEVICE_TOKEN = "protected_device_token"
+    private const val KEY_ACCOUNT = "portal_account_id"
+    private const val KEY_EMAIL = "portal_email"
+    private const val KEY_LINKS = "portal_profile_links"
+
+    // Unit tests substitute an in-memory vault. Production always uses Android Keystore.
+    @VisibleForTesting
+    internal var testToken: String? = null
+        private set
     private const val KEY_LAST_CURSOR = "last_cursor"
     private const val KEY_SYNC_STATE = "sync_state"
     private const val KEY_LAST_SYNCED_AT = "last_synced_at"
     private const val KEY_LAST_ERROR = "last_error"
     private const val KEY_FIRST_SYNC_COMPLETED = "first_sync_completed"
-    private const val KEY_CONSENT_CLINICAL_NOTES = "consent_clinical_notes"
-    private const val KEY_CONSENT_VERIFICATION_BADGES = "consent_verification_badges"
-    private const val KEY_CONSENT_CONTACT_DETAILS = "consent_contact_details"
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun isEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_ENABLED, false)
+    fun isEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_ENABLED, false) && (accountId(context) != null || testToken != null)
 
     fun getServerBaseUrl(context: Context): String =
         prefs(context).getString(KEY_SERVER_URL, "") ?: ""
@@ -39,8 +47,24 @@ object DozyncSyncPreferences {
         return created
     }
 
+    fun accountId(context: Context): String? = prefs(context).getString(KEY_ACCOUNT, null)
+
+    fun email(context: Context): String? = prefs(context).getString(KEY_EMAIL, null)
+
+    fun links(context: Context): Map<String, String> {
+        val json = JSONObject(prefs(context).getString(KEY_LINKS, "{}") ?: "{}")
+        return json.keys().asSequence().associateWith { json.getString(it) }
+    }
+
+    fun remoteProfileId(context: Context, localId: String): String? =
+        links(context)[localId] ?: localId.takeIf { testToken != null }
+
+    private fun scope(context: Context): String = "${accountId(context)}|${getServerBaseUrl(context)}"
+
     fun getDeviceToken(context: Context): String? =
-        prefs(context).getString(KEY_DEVICE_TOKEN, null)?.takeIf { it.isNotBlank() }
+        testToken ?: prefs(context).getString(KEY_DEVICE_TOKEN, null)?.let {
+            runCatching { DozyncTokenVault.open(it, scope(context)) }.getOrNull()
+        }
 
     fun getLastCursor(context: Context): Int = prefs(context).getInt(KEY_LAST_CURSOR, 0)
 
@@ -59,40 +83,48 @@ object DozyncSyncPreferences {
     fun getLastError(context: Context): String? =
         prefs(context).getString(KEY_LAST_ERROR, null)
 
-    fun getConsentConfig(context: Context): SyncConsentConfig {
-        val p = prefs(context)
-        return SyncConsentConfig(
-            syncMedicationAndSchedule = true,
-            syncClinicalProfileNotes = p.getBoolean(KEY_CONSENT_CLINICAL_NOTES, false),
-            syncVerificationBadges = p.getBoolean(KEY_CONSENT_VERIFICATION_BADGES, false),
-            syncContactDetails = p.getBoolean(KEY_CONSENT_CONTACT_DETAILS, false)
-        )
+    fun getConsentConfig(): SyncConsentConfig = SyncConsentConfig()
+
+    @VisibleForTesting
+    internal fun configureAccount(context: Context, serverBaseUrl: String, deviceToken: String, deviceId: String? = null) {
+        check(BuildConfig.DEBUG)
+        testToken = deviceToken
+        prefs(context).edit().putBoolean(KEY_ENABLED, true)
+            .putString(KEY_SERVER_URL, serverBaseUrl)
+            .putString(KEY_DEVICE_ID, deviceId ?: getOrCreateDeviceId(context)).apply()
     }
 
-    fun saveConsentConfig(context: Context, config: SyncConsentConfig) {
-        prefs(context).edit()
-            .putBoolean(KEY_CONSENT_CLINICAL_NOTES, config.syncClinicalProfileNotes)
-            .putBoolean(KEY_CONSENT_VERIFICATION_BADGES, config.syncVerificationBadges)
-            .putBoolean(KEY_CONSENT_CONTACT_DETAILS, config.syncContactDetails)
-            .apply()
+    internal fun bindProfile(context: Context, session: PortalSession, links: Map<String, String>) {
+        check(prefs(context).edit()
+            .putString(KEY_ACCOUNT, session.accountId)
+            .putString(KEY_EMAIL, session.email)
+            .putString(KEY_SERVER_URL, session.baseUrl)
+            .putString(KEY_LINKS, JSONObject(links).toString())
+            .commit()) { "Unable to save the profile link." }
     }
 
-    fun configureAccount(
-        context: Context,
-        serverBaseUrl: String,
-        deviceToken: String,
-        deviceId: String? = null
-    ) {
-        val normalizedUrl = serverBaseUrl.trim().trimEnd('/')
-        val resolvedDeviceId = deviceId?.takeIf { it.isNotBlank() } ?: getOrCreateDeviceId(context)
-        prefs(context).edit()
+    internal fun saveSession(context: Context, session: PortalSession, links: Map<String, String>) {
+        val encrypted = DozyncTokenVault.seal(session.token, "${session.accountId}|${session.baseUrl}")
+        check(prefs(context).edit()
+            .remove("device_token")
             .putBoolean(KEY_ENABLED, true)
-            .putString(KEY_SERVER_URL, normalizedUrl)
-            .putString(KEY_DEVICE_ID, resolvedDeviceId)
-            .putString(KEY_DEVICE_TOKEN, deviceToken.trim())
+            .putString(KEY_ACCOUNT, session.accountId)
+            .putString(KEY_EMAIL, session.email)
+            .putString(KEY_SERVER_URL, session.baseUrl)
+            .putString(KEY_DEVICE_ID, session.deviceId)
+            .putString(KEY_DEVICE_TOKEN, encrypted)
+            .putString(KEY_LINKS, JSONObject(links).toString())
+            .putInt(KEY_LAST_CURSOR, 0)
             .putString(KEY_SYNC_STATE, SyncState.IDLE.name)
             .remove(KEY_LAST_ERROR)
-            .apply()
+            .commit()) { "Unable to save the portal connection." }
+    }
+
+    internal fun removeLegacyCredential(context: Context) {
+        val p = prefs(context)
+        if (p.contains("device_token")) {
+            p.edit().remove("device_token").putBoolean(KEY_ENABLED, false).commit()
+        }
     }
 
     fun updateSyncOutcome(
@@ -115,13 +147,13 @@ object DozyncSyncPreferences {
      * Disables sync and clears credentials while preserving 100% of local Room data.
      */
     fun disconnect(context: Context) {
+        testToken = null
         prefs(context).edit()
             .putBoolean(KEY_ENABLED, false)
             .remove(KEY_DEVICE_TOKEN)
-            .putInt(KEY_LAST_CURSOR, 0)
-            .putBoolean(KEY_FIRST_SYNC_COMPLETED, false)
+            .remove("device_token")
             .putString(KEY_SYNC_STATE, SyncState.OFFLINE_ONLY.name)
             .remove(KEY_LAST_ERROR)
-            .apply()
+            .commit()
     }
 }

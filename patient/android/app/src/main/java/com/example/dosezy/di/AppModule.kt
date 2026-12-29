@@ -26,8 +26,8 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideUserRepository(database: DosezyDatabase): UserRepository {
-        return UserRepository(database)
+    fun provideUserRepository(database: DosezyDatabase, @ApplicationContext context: Context): UserRepository {
+        return UserRepository(database, context)
     }
 
     @Provides

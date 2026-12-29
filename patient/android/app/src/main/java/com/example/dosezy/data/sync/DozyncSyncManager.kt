@@ -4,20 +4,17 @@ import android.content.Context
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.room.withTransaction
+import kotlinx.coroutines.CancellationException
 import com.example.dosezy.data.DosezyDatabase
-import com.example.dosezy.data.model.AlarmSound
 import com.example.dosezy.data.model.DosageUnit
 import com.example.dosezy.data.model.Frequency
 import com.example.dosezy.data.model.FrequencyPattern
 import com.example.dosezy.data.model.Gender
-import com.example.dosezy.data.model.Language
 import com.example.dosezy.data.model.MedicationStatus
 import com.example.dosezy.data.model.Medicine
 import com.example.dosezy.data.model.PillShape
 import com.example.dosezy.data.model.ReminderType
 import com.example.dosezy.data.model.ScheduleEntry
-import com.example.dosezy.data.model.Theme
-import com.example.dosezy.data.model.TimeFormat
 import com.example.dosezy.data.model.User
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -61,7 +58,7 @@ object DozyncSyncManager {
             lastSyncedAtIso = DozyncSyncPreferences.getLastSyncedAt(context),
             pendingOutboxCount = outbox.pendingCount(),
             lastError = DozyncSyncPreferences.getLastError(context),
-            consent = DozyncSyncPreferences.getConsentConfig(context)
+            consent = DozyncSyncPreferences.getConsentConfig()
         )
     }
 
@@ -71,15 +68,15 @@ object DozyncSyncManager {
         outbox: DozyncSyncOutboxStore = DozyncSyncOutboxStore.getInstance(context),
         clientUpdatedAtIso: String = Instant.now().toString()
     ) {
-        if (!DozyncSyncPreferences.isEnabled(context)) return
-        val consent = DozyncSyncPreferences.getConsentConfig(context)
+        val remoteId = DozyncSyncPreferences.remoteProfileId(context, user.userId) ?: return
+        val consent = DozyncSyncPreferences.getConsentConfig()
         outbox.enqueue(
             SyncOutboxItem(
-                idempotencyKey = "prof_${user.userId}_${UUID.randomUUID()}",
+                idempotencyKey = UUID.randomUUID().toString(),
                 entityType = SyncEntityType.PROFILE,
-                entityId = user.userId,
+                entityId = remoteId,
                 operation = SyncOperationType.UPSERT,
-                payloadJson = serializeProfile(user, consent).toString(),
+                payloadJson = serializeProfile(user, consent).put("profileId", remoteId).toString(),
                 clientUpdatedAtIso = clientUpdatedAtIso,
                 baseRevision = DozyncSyncPreferences.getLastCursor(context)
             )
@@ -93,12 +90,12 @@ object DozyncSyncManager {
         outbox: DozyncSyncOutboxStore = DozyncSyncOutboxStore.getInstance(context),
         clientUpdatedAtIso: String = Instant.now().toString()
     ) {
-        if (!DozyncSyncPreferences.isEnabled(context)) return
+        val remoteId = DozyncSyncPreferences.remoteProfileId(context, userId) ?: return
         outbox.enqueue(
             SyncOutboxItem(
-                idempotencyKey = "prof_del_${userId}_${UUID.randomUUID()}",
+                idempotencyKey = UUID.randomUUID().toString(),
                 entityType = SyncEntityType.PROFILE,
-                entityId = userId,
+                entityId = remoteId,
                 operation = SyncOperationType.DELETE,
                 payloadJson = null,
                 clientUpdatedAtIso = clientUpdatedAtIso,
@@ -115,14 +112,14 @@ object DozyncSyncManager {
         outbox: DozyncSyncOutboxStore = DozyncSyncOutboxStore.getInstance(context),
         clientUpdatedAtIso: String = Instant.now().toString()
     ) {
-        if (!DozyncSyncPreferences.isEnabled(context)) return
+        val remoteId = DozyncSyncPreferences.remoteProfileId(context, medicine.userId) ?: return
         outbox.enqueue(
             SyncOutboxItem(
-                idempotencyKey = "med_${medicine.medicineId}_${UUID.randomUUID()}",
+                idempotencyKey = UUID.randomUUID().toString(),
                 entityType = SyncEntityType.MEDICINE,
                 entityId = medicine.medicineId,
                 operation = SyncOperationType.UPSERT,
-                payloadJson = serializeMedicine(medicine).toString(),
+                payloadJson = serializeMedicine(medicine).put("profileId", remoteId).toString(),
                 clientUpdatedAtIso = clientUpdatedAtIso,
                 baseRevision = DozyncSyncPreferences.getLastCursor(context)
             )
@@ -133,13 +130,14 @@ object DozyncSyncManager {
     fun enqueueMedicineDelete(
         context: Context,
         medicineId: String,
+        profileId: String,
         outbox: DozyncSyncOutboxStore = DozyncSyncOutboxStore.getInstance(context),
         clientUpdatedAtIso: String = Instant.now().toString()
     ) {
-        if (!DozyncSyncPreferences.isEnabled(context)) return
+        if (DozyncSyncPreferences.remoteProfileId(context, profileId) == null) return
         outbox.enqueue(
             SyncOutboxItem(
-                idempotencyKey = "med_del_${medicineId}_${UUID.randomUUID()}",
+                idempotencyKey = UUID.randomUUID().toString(),
                 entityType = SyncEntityType.MEDICINE,
                 entityId = medicineId,
                 operation = SyncOperationType.DELETE,
@@ -160,8 +158,8 @@ object DozyncSyncManager {
         outbox: DozyncSyncOutboxStore = DozyncSyncOutboxStore.getInstance(context),
         clientUpdatedAtIso: String = Instant.now().toString()
     ) {
-        if (!DozyncSyncPreferences.isEnabled(context)) return
-        val consent = DozyncSyncPreferences.getConsentConfig(context)
+        val remoteId = DozyncSyncPreferences.remoteProfileId(context, entry.userId) ?: return
+        val consent = DozyncSyncPreferences.getConsentConfig()
         val effectiveVerification = if (consent.syncVerificationBadges) {
             verificationSource
         } else {
@@ -169,11 +167,11 @@ object DozyncSyncManager {
         }
         outbox.enqueue(
             SyncOutboxItem(
-                idempotencyKey = "sch_${entry.entryId}_${UUID.randomUUID()}",
+                idempotencyKey = UUID.randomUUID().toString(),
                 entityType = SyncEntityType.SCHEDULE_ENTRY,
                 entityId = entry.entryId,
                 operation = SyncOperationType.UPSERT,
-                payloadJson = serializeScheduleEntry(entry, effectiveVerification, isUndo).toString(),
+                payloadJson = serializeScheduleEntry(entry, effectiveVerification, isUndo).put("profileId", remoteId).toString(),
                 clientUpdatedAtIso = clientUpdatedAtIso,
                 baseRevision = DozyncSyncPreferences.getLastCursor(context)
             )
@@ -181,19 +179,33 @@ object DozyncSyncManager {
         runCatching { DozyncAutoSyncScheduler.notifyLocalMutationEnqueued(context) }
     }
 
+    fun enqueueScheduleEntryDelete(context: Context, entry: ScheduleEntry) {
+        if (DozyncSyncPreferences.remoteProfileId(context, entry.userId) == null) return
+        DozyncSyncOutboxStore.getInstance(context).enqueue(SyncOutboxItem(
+            idempotencyKey = UUID.randomUUID().toString(),
+            entityType = SyncEntityType.SCHEDULE_ENTRY,
+            entityId = entry.entryId,
+            operation = SyncOperationType.DELETE,
+            payloadJson = null,
+            clientUpdatedAtIso = Instant.now().toString(),
+            baseRevision = DozyncSyncPreferences.getLastCursor(context)
+        ))
+        DozyncAutoSyncScheduler.notifyLocalMutationEnqueued(context)
+    }
+
     /**
      * Safe First Sync: queues existing local offline profiles, medicines, and dose entries
      * with deterministic stable IDs without wiping any local data.
      */
     @RequiresApi(Build.VERSION_CODES.O)
-    suspend fun enqueueSafeFirstSync(
+    internal suspend fun enqueueSafeFirstSync(
         context: Context,
         database: DosezyDatabase,
         outbox: DozyncSyncOutboxStore = DozyncSyncOutboxStore.getInstance(context)
     ) = withContext(Dispatchers.IO) {
         if (!DozyncSyncPreferences.isEnabled(context)) return@withContext
         val nowIso = Instant.now().toString()
-        val consent = DozyncSyncPreferences.getConsentConfig(context)
+        val consent = DozyncSyncPreferences.getConsentConfig()
         val users = database.userDao().getAllUsersDirect()
 
         for (user in users) {
@@ -243,48 +255,100 @@ object DozyncSyncManager {
         }
     }
 
-    /**
-     * Authenticates an opt-in Android device against POST /api/v1/auth/login and stores the
-     * per-device bearer token in excluded local SharedPreferences.
-     */
-    suspend fun signInAndEnable(
+    suspend fun signIn(
         context: Context,
         serverBaseUrl: String,
         email: String,
         password: String,
-        deviceName: String,
         transport: SyncTransport = HttpSyncTransport()
-    ): Result<String> = withContext(Dispatchers.IO) {
-        val baseUrl = serverBaseUrl.trim().trimEnd('/')
-        if (baseUrl.isBlank()) {
-            return@withContext Result.failure(IllegalArgumentException("Server URL is required"))
+    ): PortalSession = withContext(Dispatchers.IO) {
+        DozyncSyncPreferences.removeLegacyCredential(context)
+        val baseUrl = portalOrigin(serverBaseUrl)
+        val boundAccount = DozyncSyncPreferences.accountId(context)
+        check(boundAccount == null || (baseUrl == DozyncSyncPreferences.getServerBaseUrl(context) &&
+            email.trim().equals(DozyncSyncPreferences.email(context), ignoreCase = true))) {
+            "This installation has profiles linked to another account. Use a separate Android user or installation."
         }
-        val deviceId = DozyncSyncPreferences.getOrCreateDeviceId(context)
-        val body = JSONObject()
-            .put("email", email.trim().lowercase(Locale.US))
+        val response = transport.postJson("$baseUrl/api/v1/auth/login", null, JSONObject()
+            .put("email", email.trim())
             .put("password", password)
-            .put("deviceId", deviceId)
-            .put("deviceName", deviceName.ifBlank { "Android Device" })
-            .put("platform", "ANDROID")
-            .toString()
-
-        return@withContext runCatching {
-            val response = transport.postJson("$baseUrl/api/v1/auth/login", null, body)
-            if (response.statusCode !in 200..299) {
-                val msg = runCatching { JSONObject(response.body).optString("message") }
-                    .getOrNull()
-                    ?.takeIf { it.isNotBlank() }
-                    ?: "Authentication failed (HTTP ${response.statusCode})"
-                throw IllegalStateException(msg)
+            .put("deviceId", DozyncSyncPreferences.getOrCreateDeviceId(context))
+            .put("deviceName", "Dozync Android")
+            .put("platform", "ANDROID").toString())
+        check(response.statusCode in 200..299) {
+            when (response.statusCode) {
+                400, 401 -> "Check your portal email and password."
+                429 -> "Too many attempts. Try again in a minute."
+                else -> "Portal sign-in is unavailable."
             }
-            val parsed = JSONObject(response.body)
-            val token = parsed.getString("deviceToken")
-            val resolvedDeviceId = parsed.optString("deviceId", deviceId)
-            DozyncSyncPreferences.configureAccount(context, baseUrl, token, resolvedDeviceId)
-            runCatching { DozyncAutoSyncScheduler.startMonitoring(context) }
-            resolvedDeviceId
+        }
+        val payload = JSONObject(response.body)
+        val account = payload.getJSONObject("account")
+        val profiles = payload.getJSONArray("profiles")
+        val session = PortalSession(baseUrl, account.getString("id"), account.getString("email"),
+            List(profiles.length()) { index ->
+                val profile = profiles.getJSONObject(index)
+                PortalProfile(profile.getString("id"), profile.getString("name"), profile.getInt("age"))
+            }, payload.getString("deviceId"), payload.getString("deviceToken"))
+        if (boundAccount != null && boundAccount != session.accountId) {
+            revokeSession(session.baseUrl, session.token, transport)
+            error("This installation is linked to a different portal account.")
+        }
+        session
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    suspend fun enableSync(
+        context: Context,
+        database: DosezyDatabase,
+        session: PortalSession,
+        localId: String?,
+        remoteId: String?
+    ) = syncMutex.withLock {
+        withContext(Dispatchers.IO) {
+            val bound = DozyncSyncPreferences.accountId(context)
+            check(bound == null || (bound == session.accountId &&
+                DozyncSyncPreferences.getServerBaseUrl(context) == session.baseUrl))
+            val links = DozyncSyncPreferences.links(context).toMutableMap()
+            if (localId != null || remoteId != null) {
+                val user = localId?.let { database.userDao().getUserByIdDirect(it) }
+                check(localId == null || (user != null && localId !in links))
+                val target = remoteId ?: "prof_${UUID.randomUUID()}"
+                check(remoteId == null || session.profiles.any { it.id == remoteId })
+                val local = localId ?: UUID.randomUUID().toString()
+                check(target !in links.values && local !in links)
+                links[local] = target
+                // Persist ownership before any data enters the durable outbox.
+                DozyncSyncPreferences.bindProfile(context, session, links)
+                if (user != null) {
+                    if (remoteId == null) enqueueProfileUpsert(context, user)
+                    database.medicineDao().getMedicinesByUserDirect(local).forEach { enqueueMedicineUpsert(context, it) }
+                    database.scheduleDao().getAllScheduleEntries(local).forEach { enqueueScheduleEntryUpsert(context, it) }
+                }
+            }
+            check(links.isNotEmpty()) { "Choose a profile to sync." }
+            DozyncSyncPreferences.saveSession(context, session, links)
+            DozyncAutoSyncScheduler.startMonitoring(context)
+            DozyncAutoSyncScheduler.scheduleSyncOnReconnect(context, minimumLatencyMs = 5_000)
         }
     }
+
+    suspend fun signOut(context: Context, transport: SyncTransport = HttpSyncTransport()): Boolean =
+        syncMutex.withLock { withContext(Dispatchers.IO) {
+            val token = DozyncSyncPreferences.getDeviceToken(context)
+            val url = DozyncSyncPreferences.getServerBaseUrl(context)
+            DozyncSyncPreferences.disconnect(context)
+            DozyncAutoSyncScheduler.stopMonitoring(context)
+            token == null || revokeSession(url, token, transport)
+        } }
+
+    suspend fun cancelSignIn(session: PortalSession, transport: SyncTransport = HttpSyncTransport()) =
+        withContext(Dispatchers.IO) { revokeSession(session.baseUrl, session.token, transport) }
+
+    private fun revokeSession(url: String, token: String, transport: SyncTransport): Boolean =
+        runCatching {
+            transport.postJson("$url/api/v1/auth/logout", token, "{}").statusCode.let { it in 200..299 || it == 401 }
+        }.getOrDefault(false)
 
     /**
      * Runs one atomic push+pull reconciliation cycle against POST /api/v1/sync.
@@ -351,6 +415,7 @@ object DozyncSyncManager {
             val response = try {
                 transport.postJson("$baseUrl/api/v1/sync", token, requestJson)
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 val summary = "Network unavailable (${e.javaClass.simpleName})"
                 outbox.recordRetryFailure(dueItems.map { it.idempotencyKey }, summary, nowMs)
                 DozyncSyncPreferences.updateSyncOutcome(
@@ -387,14 +452,16 @@ object DozyncSyncManager {
             val json = JSONObject(response.body)
             val acks = json.optJSONArray("acknowledgements") ?: JSONArray()
             val ackedKeys = mutableListOf<String>()
+            val rejectedKeys = mutableListOf<String>()
             for (i in 0 until acks.length()) {
                 val ack = acks.getJSONObject(i)
                 val status = ack.optString("status")
                 if (status != "REJECTED") {
                     ackedKeys.add(ack.getString("idempotencyKey"))
+                } else {
+                    rejectedKeys.add(ack.getString("idempotencyKey"))
                 }
             }
-            outbox.markAcknowledged(ackedKeys)
 
             val stats = json.optJSONObject("stats") ?: JSONObject()
             val deltas = json.optJSONObject("deltas") ?: JSONObject()
@@ -404,16 +471,27 @@ object DozyncSyncManager {
 
             val affectedUsersForFutureAlarms = mutableSetOf<String>()
             val nowLocal = LocalDateTime.now()
+            val cancelledEntries = mutableListOf<ScheduleEntry>()
+            val protectedEntities = outbox.pendingEntities(ackedKeys.toSet())
 
             database.withTransaction {
+                val localIds = DozyncSyncPreferences.links(context).entries.associate { it.value to it.key }
+                fun localId(remoteId: String): String? = localIds[remoteId]
+                    ?: remoteId.takeIf { DozyncSyncPreferences.testToken != null }
                 // 1. Apply remote profiles
                 for (i in 0 until profilesArr.length()) {
                     val p = profilesArr.getJSONObject(i)
-                    val userId = p.getString("profileId")
+                    val userId = localId(p.getString("profileId")) ?: continue
+                    if (SyncEntityType.PROFILE to p.getString("profileId") in protectedEntities) continue
+                    p.put("profileId", userId)
                     val deletedAt = p.optString("deletedAt", "")
                     if (deletedAt.isNotBlank() && deletedAt != "null") {
                         val existing = database.userDao().getUserByIdDirect(userId)
-                        if (existing != null) database.userDao().deleteUser(existing)
+                        if (existing != null) {
+                            cancelledEntries.addAll(database.scheduleDao().getAllScheduleEntries(userId)
+                                .filter { it.scheduledDateTime.isAfter(nowLocal) })
+                            database.userDao().deleteUser(existing)
+                        }
                     } else {
                         val existing = database.userDao().getUserByIdDirect(userId)
                         val merged = deserializeProfile(p, existing)
@@ -429,19 +507,24 @@ object DozyncSyncManager {
                 for (i in 0 until medsArr.length()) {
                     val m = medsArr.getJSONObject(i)
                     val medId = m.getString("medicineId")
-                    val userId = m.getString("profileId")
+                    val userId = localId(m.getString("profileId")) ?: continue
+                    if (SyncEntityType.MEDICINE to medId in protectedEntities ||
+                        database.userDao().getUserByIdDirect(userId) == null) continue
+                    m.put("profileId", userId)
+                    val currentMedicine = database.medicineDao().getMedicineByIdDirect(medId)
+                    check(currentMedicine == null || currentMedicine.userId == userId) { "Medicine ID belongs to another local profile." }
                     val deletedAt = m.optString("deletedAt", "")
                     if (deletedAt.isNotBlank() && deletedAt != "null") {
-                        val existing = database.medicineDao().getMedicineByIdDirect(medId)
-                        if (existing != null) {
-                            database.medicineDao().deleteMedicine(existing)
+                        if (currentMedicine != null) {
+                            // Room cascades hard deletes to dose history. Archive the tombstone locally.
+                            database.medicineDao().updateMedicine(currentMedicine.copy(isArchived = true))
                             affectedUsersForFutureAlarms.add(userId)
                         }
                     } else {
-                        val existing = database.medicineDao().getMedicineByIdDirect(medId)
-                        val merged = deserializeMedicine(m, existing)
-                        database.medicineDao().insertMedicine(merged)
-                        affectedUsersForFutureAlarms.add(userId)
+                        val merged = deserializeMedicine(m, currentMedicine)
+                        if (currentMedicine == null) database.medicineDao().insertMedicine(merged)
+                        else database.medicineDao().updateMedicine(merged)
+                        if (merged != currentMedicine) affectedUsersForFutureAlarms.add(userId)
                     }
                 }
 
@@ -449,38 +532,59 @@ object DozyncSyncManager {
                 for (i in 0 until schedulesArr.length()) {
                     val s = schedulesArr.getJSONObject(i)
                     val entryId = s.getString("entryId")
-                    val userId = s.getString("profileId")
+                    val userId = localId(s.getString("profileId")) ?: continue
+                    if (SyncEntityType.SCHEDULE_ENTRY to entryId in protectedEntities) continue
+                    val medicine = database.medicineDao().getMedicineByIdDirect(s.getString("medicineId"))
+                    if (medicine?.userId != userId) continue
+                    s.put("profileId", userId)
+                    val currentEntry = database.scheduleDao().getScheduleEntryById(entryId)
+                    check(currentEntry == null || currentEntry.userId == userId) { "Dose ID belongs to another local profile." }
                     val deletedAt = s.optString("deletedAt", "")
                     if (deletedAt.isNotBlank() && deletedAt != "null") {
                         val existing = database.scheduleDao().getScheduleEntryById(entryId)
                         if (existing != null) {
                             database.scheduleDao().deleteScheduleEntry(entryId)
                             if (existing.scheduledDateTime.isAfter(nowLocal)) {
+                                cancelledEntries.add(existing)
                                 affectedUsersForFutureAlarms.add(userId)
                             }
                         }
                     } else {
                         val entry = deserializeScheduleEntry(s)
                         database.scheduleDao().insertScheduleEntry(entry)
-                        if (entry.status == MedicationStatus.PENDING && entry.scheduledDateTime.isAfter(nowLocal)) {
+                        if (entry != currentEntry && entry.scheduledDateTime.isAfter(nowLocal) &&
+                            (entry.status == MedicationStatus.PENDING || currentEntry?.status == MedicationStatus.PENDING)) {
                             affectedUsersForFutureAlarms.add(userId)
                         }
                     }
                 }
             }
 
-            val nextCursor = json.optInt("nextCursor", sinceCursor)
+            val alarmScheduler = com.example.dosezy.notifications.AlarmScheduler(context)
+            cancelledEntries.forEach { entry ->
+                alarmScheduler.cancelAlarm(entry, rearmSiblings = false)
+                alarmScheduler.cancelSlotAlarm(entry.userId, entry.scheduledDateTime)
+            }
+            outbox.markAcknowledged(ackedKeys)
+            val rejection = if (rejectedKeys.isEmpty()) null else "Some local changes were rejected by the portal."
+            if (rejection != null) outbox.recordRetryFailure(rejectedKeys, rejection, nowMs)
+            val pending = outbox.pendingCount() > 0
+            val nextCursor = if (protectedEntities.isEmpty() && !pending) json.optInt("nextCursor", sinceCursor) else sinceCursor
             val serverTs = json.optString("serverTimestamp", Instant.now().toString())
             val conflictCount = stats.optInt("conflictCount", 0)
-            val finalState = if (conflictCount > 0) SyncState.SYNCED_WITH_CONFLICTS else SyncState.SYNCED
+            val finalState = when {
+                pending -> SyncState.RETRY_SCHEDULED
+                conflictCount > 0 -> SyncState.SYNCED_WITH_CONFLICTS
+                else -> SyncState.SYNCED
+            }
 
             DozyncSyncPreferences.updateSyncOutcome(
                 context = context,
                 state = finalState,
                 nextCursor = nextCursor,
                 syncedAtIso = serverTs,
-                errorSummary = null,
-                markFirstSyncCompleted = true
+                errorSummary = rejection,
+                markFirstSyncCompleted = !pending
             )
 
             if (affectedUsersForFutureAlarms.isNotEmpty()) {
@@ -496,7 +600,8 @@ object DozyncSyncManager {
                 pulledMedicines = medsArr.length(),
                 pulledSchedules = schedulesArr.length(),
                 nextCursor = nextCursor,
-                shouldRefreshFutureAlarms = affectedUsersForFutureAlarms.isNotEmpty()
+                shouldRefreshFutureAlarms = affectedUsersForFutureAlarms.isNotEmpty(),
+                errorSummary = rejection
             )
         }
     }
@@ -507,8 +612,6 @@ object DozyncSyncManager {
             .put("fullName", user.fullName)
             .put("age", user.age)
             .put("gender", user.gender.name)
-            // Privacy-by-default: omit phone number, allergies, medicalConditions unless explicitly consented
-            .put("contactNumber", if (consent.syncContactDetails) user.contactNumber else JSONObject.NULL)
             .put("isCurrentUser", user.isCurrentUser)
             .put("theme", user.theme.name)
             .put("timeFormat", user.timeFormat.name)
@@ -617,46 +720,10 @@ object DozyncSyncManager {
     }
 
     private fun deserializeProfile(obj: JSONObject, existing: User?): User {
-        return User(
-            userId = obj.getString("profileId"),
-            profilePicPath = existing?.profilePicPath,
-            fullName = obj.optString("fullName", existing?.fullName ?: "Profile"),
-            age = obj.optInt("age", existing?.age ?: 30),
-            gender = runCatching { Gender.valueOf(obj.optString("gender", "DO_NOT_SPECIFY")) }.getOrDefault(Gender.DO_NOT_SPECIFY),
-            // Preserve local contact number if server omitted it due to privacy consent
-            contactNumber = obj.optNullableString("contactNumber") ?: existing?.contactNumber ?: "",
-            isCurrentUser = obj.optBoolean("isCurrentUser", existing?.isCurrentUser ?: false),
-            theme = runCatching { Theme.valueOf(obj.optString("theme", "SYSTEM")) }.getOrDefault(Theme.SYSTEM),
-            timeFormat = runCatching { TimeFormat.valueOf(obj.optString("timeFormat", "SYSTEM")) }.getOrDefault(TimeFormat.SYSTEM),
-            language = runCatching { Language.valueOf(obj.optString("language", "SYSTEM")) }.getOrDefault(Language.SYSTEM),
-            considerLateAfter = obj.optInt("considerLateAfter", existing?.considerLateAfter ?: 180),
-            considerMissedAfter = obj.optInt("considerMissedAfter", existing?.considerMissedAfter ?: 360),
-            snoozeDuration = obj.optInt("snoozeDuration", existing?.snoozeDuration ?: 10),
-            allergies = obj.optNullableString("allergies") ?: existing?.allergies,
-            medicalConditions = obj.optNullableString("medicalConditions") ?: existing?.medicalConditions,
-            naggingRemindersEnabled = obj.optBoolean("naggingRemindersEnabled", existing?.naggingRemindersEnabled ?: false),
-            naggingIntervalMinutes = obj.optInt("naggingIntervalMinutes", existing?.naggingIntervalMinutes ?: 5),
-            naggingMaxRepeats = obj.optInt("naggingMaxRepeats", existing?.naggingMaxRepeats ?: 3),
-            alarmSound = runCatching { AlarmSound.valueOf(obj.optString("alarmSound", "SYSTEM_DEFAULT")) }.getOrDefault(existing?.alarmSound ?: AlarmSound.SYSTEM_DEFAULT),
-            customAlarmSoundPath = existing?.customAlarmSoundPath,
-            customAlarmSoundTitle = existing?.customAlarmSoundTitle,
-            alarmDurationSeconds = obj.optInt("alarmDurationSeconds", existing?.alarmDurationSeconds ?: 0),
-            allowDoseSkipping = obj.optBoolean("allowDoseSkipping", existing?.allowDoseSkipping ?: false),
-            allowCustomDoseTime = obj.optBoolean("allowCustomDoseTime", existing?.allowCustomDoseTime ?: false),
-            hideAddMedicineNavButton = obj.optBoolean("hideAddMedicineNavButton", existing?.hideAddMedicineNavButton ?: false),
-            allowDoseUndo = obj.optBoolean("allowDoseUndo", existing?.allowDoseUndo ?: false),
-            allowDoseNotes = obj.optBoolean("allowDoseNotes", existing?.allowDoseNotes ?: false),
-            promptDoseNotes = obj.optBoolean("promptDoseNotes", existing?.promptDoseNotes ?: false),
-            slideActionsEnabled = obj.optBoolean("slideActionsEnabled", existing?.slideActionsEnabled ?: true),
-            timelineModeEnabled = obj.optBoolean("timelineModeEnabled", existing?.timelineModeEnabled ?: false),
-            thickerCalendarDayHighlight = obj.optBoolean("thickerCalendarDayHighlight", existing?.thickerCalendarDayHighlight ?: false),
-            intakeSafeguardEnabled = obj.optBoolean("intakeSafeguardEnabled", existing?.intakeSafeguardEnabled ?: false),
-            intakeCountdownSeconds = obj.optInt("intakeCountdownSeconds", existing?.intakeCountdownSeconds ?: 120),
-            lockscreenDetailsEnabled = obj.optBoolean("lockscreenDetailsEnabled", existing?.lockscreenDetailsEnabled ?: true),
-            customSnoozePopupEnabled = obj.optBoolean("customSnoozePopupEnabled", existing?.customSnoozePopupEnabled ?: false),
-            reminderType = runCatching { ReminderType.valueOf(obj.optString("reminderType", "ALARM")) }.getOrDefault(ReminderType.ALARM),
-            slotRollupEnabled = obj.optBoolean("slotRollupEnabled", existing?.slotRollupEnabled ?: false)
-        )
+        val gender = Gender.entries.firstOrNull { it.name == obj.optString("gender") } ?: Gender.DO_NOT_SPECIFY
+        val user = existing ?: User(userId = obj.getString("profileId"), fullName = "", age = 0,
+            gender = gender, contactNumber = "")
+        return user.copy(fullName = obj.getString("fullName"), age = obj.getInt("age"), gender = gender)
     }
 
     @RequiresApi(Build.VERSION_CODES.O)

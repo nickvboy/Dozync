@@ -1,13 +1,15 @@
 package com.example.dosezy.data.repository
 
+import android.content.Context
 import androidx.room.withTransaction
+import com.example.dosezy.data.sync.DozyncSyncManager
 import com.example.dosezy.data.DosezyDatabase
 import com.example.dosezy.data.model.User
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
-class UserRepository(private val database: DosezyDatabase) {
+class UserRepository(private val database: DosezyDatabase, private val context: Context? = null) {
     fun getAllUsers(): Flow<List<User>> = database.userDao().getAllUsers()
 
     // Guard: Use getAllUsersDirect() rather than Flow.first() to prevent InvalidationTracker observer allocations and cancellations on one-shot reads
@@ -38,6 +40,7 @@ class UserRepository(private val database: DosezyDatabase) {
         withContext(Dispatchers.IO) {
             try {
                 database.userDao().insertUser(user)
+                context?.let { runCatching { DozyncSyncManager.enqueueProfileUpsert(it, user) } }
             } catch (e: Exception) {
                 android.util.Log.e("UserRepository", "Error inserting user", e)
                 throw e
@@ -48,6 +51,7 @@ class UserRepository(private val database: DosezyDatabase) {
         withContext(Dispatchers.IO) {
             try {
                 database.userDao().updateUser(user)
+                context?.let { runCatching { DozyncSyncManager.enqueueProfileUpsert(it, user) } }
             } catch (e: Exception) {
                 android.util.Log.e("UserRepository", "Error updating user", e)
                 throw e
@@ -58,6 +62,7 @@ class UserRepository(private val database: DosezyDatabase) {
         withContext(Dispatchers.IO) {
             try {
                 database.userDao().deleteUser(user)
+                context?.let { runCatching { DozyncSyncManager.enqueueProfileDelete(it, user.userId) } }
             } catch (e: Exception) {
                 android.util.Log.e("UserRepository", "Error deleting user", e)
                 throw e
@@ -74,6 +79,7 @@ class UserRepository(private val database: DosezyDatabase) {
                         database.userDao().setCurrentUserAtomic(promoteUserId)
                     }
                 }
+                context?.let { runCatching { DozyncSyncManager.enqueueProfileDelete(it, user.userId) } }
             } catch (e: Exception) {
                 android.util.Log.e("UserRepository", "Error atomically deleting user", e)
                 throw e

@@ -421,7 +421,7 @@
     <string name="take_all_medicines">Take All (%d)</string>
 
     <string name="menu_data_sharing_section">Data &amp; Sharing</string>
-    <string name="menu_cloud_setup">Cloud Setup</string>
+    <string name="menu_cloud_setup">Dozync account</string>
     <string name="open_source">OSS</string>
     <string name="range_7_days">7 Days</string>
     <string name="range_30_days">30 Days</string>

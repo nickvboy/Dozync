@@ -11,6 +11,8 @@ import com.example.dosezy.data.model.MedicationStatus
 import com.example.dosezy.data.model.Medicine
 import com.example.dosezy.data.model.ScheduleEffectiveDate
 import com.example.dosezy.data.model.ScheduleEntry
+import com.example.dosezy.data.sync.DozyncSyncManager
+import com.example.dosezy.data.sync.DozyncSyncPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
@@ -24,6 +26,18 @@ class MedicineRepository @Inject constructor(
     private val scheduleRepository: ScheduleRepository,
     @ApplicationContext internal val context: Context
 ) {
+
+    private suspend fun linkedSchedule(medicine: Medicine): List<ScheduleEntry> =
+        if (DozyncSyncPreferences.remoteProfileId(context, medicine.userId) == null) emptyList()
+        else database.scheduleDao().getScheduleEntriesByMedicine(medicine.medicineId)
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private suspend fun queueScheduleChanges(medicine: Medicine, before: List<ScheduleEntry>) {
+        val after = linkedSchedule(medicine).associateBy { it.entryId }
+        val previous = before.associateBy { it.entryId }
+        before.filter { it.entryId !in after }.forEach { DozyncSyncManager.enqueueScheduleEntryDelete(context, it) }
+        after.values.filter { previous[it.entryId] != it }.forEach { DozyncSyncManager.enqueueScheduleEntryUpsert(context, it) }
+    }
 
     companion object {
         private const val TAG = "MedicineRepository"
@@ -73,7 +87,8 @@ class MedicineRepository @Inject constructor(
 
         // Opt-in sync outbox enqueue (no-op when offline-only; never blocks local operation)
         runCatching {
-            com.example.dosezy.data.sync.DozyncSyncManager.enqueueMedicineUpsert(this.context, medicine)
+            DozyncSyncManager.enqueueMedicineUpsert(this.context, medicine)
+            queueScheduleChanges(medicine, emptyList())
         }
 
         // Debug
@@ -89,6 +104,7 @@ class MedicineRepository @Inject constructor(
         medicine: Medicine,
         effectiveDate: ScheduleEffectiveDate = ScheduleEffectiveDate.TODAY
     ) {
+        val before = linkedSchedule(medicine)
         val oldMedicine = database.medicineDao().getMedicineByIdDirect(medicine.medicineId)
 
         // Guard: Dismiss active refill warning notification from shade when stock is replenished above refill threshold
@@ -181,7 +197,8 @@ class MedicineRepository @Inject constructor(
 
         // Opt-in sync outbox enqueue (no-op when offline-only; never blocks local operation)
         runCatching {
-            com.example.dosezy.data.sync.DozyncSyncManager.enqueueMedicineUpsert(this.context, medicine)
+            DozyncSyncManager.enqueueMedicineUpsert(this.context, medicine)
+            queueScheduleChanges(medicine, before)
         }
     }
 
@@ -304,7 +321,7 @@ class MedicineRepository @Inject constructor(
         } catch (_: Exception) {}
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             runCatching {
-                com.example.dosezy.data.sync.DozyncSyncManager.enqueueMedicineUpsert(this.context, persisted)
+                DozyncSyncManager.enqueueMedicineUpsert(this.context, persisted)
             }
         }
         return persisted.currentStock
@@ -313,6 +330,7 @@ class MedicineRepository @Inject constructor(
 
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun archiveMedicine(medicine: Medicine) {
+        val before = linkedSchedule(medicine)
         // Capture due today slot times before cancelling/deleting so surviving cohort notifications can be restored
         val today = LocalDate.now()
         val now = LocalDateTime.now()
@@ -331,6 +349,12 @@ class MedicineRepository @Inject constructor(
             database.scheduleDao().deleteFuturePendingScheduleEntries(medicine.medicineId, nowMillis)
             database.medicineDao().setArchivedStatus(medicine.medicineId, true)
         }
+        runCatching {
+            database.medicineDao().getMedicineByIdDirect(medicine.medicineId)?.let {
+                DozyncSyncManager.enqueueMedicineUpsert(context, it)
+            }
+            queueScheduleChanges(medicine, before)
+        }
         // 4. Reschedule remaining active alarms and restore surviving due cohort shade notifications
         scheduleRepository.rescheduleAllAlarms(medicine.userId, this.context)
         scheduleRepository.resyncDueCohortNotificationsForSlots(medicine.userId, affectedDueSlots, this.context)
@@ -342,6 +366,7 @@ class MedicineRepository @Inject constructor(
 
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun unarchiveMedicine(medicine: Medicine) {
+        val before = linkedSchedule(medicine)
         val today = LocalDate.now()
         // Guard: If unarchiving a finite course with an expired endDate, reset dates starting from today (inclusive duration - 1) to match form end-date semantics
         val isExpiredFiniteCourse = medicine.endDate != null && medicine.endDate.isBefore(today)
@@ -369,6 +394,10 @@ class MedicineRepository @Inject constructor(
                 database.medicineDao().setArchivedStatus(medicine.medicineId, false)
             }
             database.scheduleDao().insertScheduleEntries(newEntries)
+        }
+        runCatching {
+            DozyncSyncManager.enqueueMedicineUpsert(context, activeMedicine)
+            queueScheduleChanges(activeMedicine, before)
         }
         // 3. Reschedule all alarms for user so grouped slots are safely reconstructed
         scheduleRepository.rescheduleAllAlarms(medicine.userId, this.context)
@@ -426,7 +455,7 @@ class MedicineRepository @Inject constructor(
 
         // Opt-in sync outbox tombstone enqueue (no-op when offline-only; never blocks local operation)
         runCatching {
-            com.example.dosezy.data.sync.DozyncSyncManager.enqueueMedicineDelete(this.context, medicine.medicineId)
+            DozyncSyncManager.enqueueMedicineDelete(this.context, medicine.medicineId, medicine.userId)
         }
     }
 

@@ -30,7 +30,7 @@ class DozyncSyncOutboxStore private constructor(
         fun getInstance(context: Context): DozyncSyncOutboxStore {
             val dir = File(context.applicationContext.noBackupFilesDir, "dozync-sync")
             if (!dir.exists()) dir.mkdirs()
-            val path = File(dir, "sync_outbox.db").absolutePath
+            val path = File(dir, "portal_outbox.db").absolutePath
             val current = instance
             if (current != null && instancePath == path) return current
             return synchronized(this) {
@@ -116,7 +116,7 @@ class DozyncSyncOutboxStore private constructor(
             arrayOf(nowMs.toString()),
             null,
             null,
-            "created_at_ms ASC",
+            "rowid ASC",
             limit.toString()
         ).use { cursor ->
             while (cursor.moveToNext()) {
@@ -142,6 +142,17 @@ class DozyncSyncOutboxStore private constructor(
         }
         return items
     }
+
+    @Synchronized
+    fun pendingEntities(excluding: Set<String>): Set<Pair<SyncEntityType, String>> =
+        readableDatabase.query(TABLE, arrayOf("idempotency_key", "entity_type", "entity_id"),
+            null, null, null, null, null).use { rows ->
+            buildSet {
+                while (rows.moveToNext()) {
+                    if (rows.getString(0) !in excluding) add(SyncEntityType.valueOf(rows.getString(1)) to rows.getString(2))
+                }
+            }
+        }
 
     @Synchronized
     fun markAcknowledged(idempotencyKeys: Collection<String>) {

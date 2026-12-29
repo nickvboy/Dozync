@@ -207,16 +207,12 @@ fun MenuScreen(navController: NavController) {
                 )
             }
 
-            // 1. Cloud Setup
+            // Portal account
             item {
                 MenuItem(
                     icon = Icons.Default.Cloud,
                     title = androidx.compose.ui.res.stringResource(R.string.menu_cloud_setup),
                     color = MaterialTheme.colorScheme.onSurface,
-                    badges = listOf(
-                        stringResource(R.string.optional),
-                        stringResource(R.string.coming_soon)
-                    ),
                     onClick = { navController.navigate("cloud_setup") }
                 )
             }

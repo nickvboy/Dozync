@@ -8,6 +8,7 @@ import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.room.withTransaction
+import com.example.dosezy.data.sync.DozyncSyncManager
 import com.example.dosezy.data.DosezyDatabase
 import com.example.dosezy.data.model.MedicationStatus
 import com.example.dosezy.data.model.ScheduleEntry
@@ -539,7 +540,10 @@ class ScheduleRepository(private val database: DosezyDatabase) {
             runCatching {
                 val updated = database.scheduleDao().getScheduleEntryById(entryId)
                 if (updated != null) {
-                    com.example.dosezy.data.sync.DozyncSyncManager.enqueueScheduleEntryUpsert(context, updated)
+                    DozyncSyncManager.enqueueScheduleEntryUpsert(context, updated)
+                    database.medicineDao().getMedicineByIdDirect(updated.medicineId)?.let {
+                        if (it.autoDeductOnTake && it.currentStock != null) DozyncSyncManager.enqueueMedicineUpsert(context, it)
+                    }
                 }
             }
         }
@@ -578,7 +582,7 @@ class ScheduleRepository(private val database: DosezyDatabase) {
             runCatching {
                 val updated = database.scheduleDao().getScheduleEntryById(entryId)
                 if (updated != null) {
-                    com.example.dosezy.data.sync.DozyncSyncManager.enqueueScheduleEntryUpsert(context, updated)
+                    DozyncSyncManager.enqueueScheduleEntryUpsert(context, updated)
                 }
             }
         }
@@ -595,6 +599,10 @@ class ScheduleRepository(private val database: DosezyDatabase) {
         val rowsUpdated = database.scheduleDao().markScheduleEntryMissedIfPending(entryId)
         if (rowsUpdated == 0) {
             return
+        }
+
+        if (context != null && entry != null) runCatching {
+            DozyncSyncManager.enqueueScheduleEntryUpsert(context, entry.copy(status = MedicationStatus.MISSED))
         }
 
         // An automatic missed-status transition must not disarm the user's snooze.
@@ -905,6 +913,14 @@ class ScheduleRepository(private val database: DosezyDatabase) {
         }
 
         val prevSnapshot = previousEntry
+        if (context != null && prevSnapshot != null) runCatching {
+            val updated = database.scheduleDao().getScheduleEntryById(entryId)
+            if (updated != null) DozyncSyncManager.enqueueScheduleEntryUpsert(context, updated, isUndo = true)
+            else DozyncSyncManager.enqueueScheduleEntryDelete(context, prevSnapshot)
+            if (wasTaken) database.medicineDao().getMedicineByIdDirect(prevSnapshot.medicineId)?.let {
+                if (it.currentStock != null && it.autoDeductOnTake) DozyncSyncManager.enqueueMedicineUpsert(context, it)
+            }
+        }
         // 4. Update app widgets and alarms
         if (context != null && prevSnapshot != null) {
             // Guard: When undoing a PRN dose, cancel any pending next dose eligible alarm and dismiss shade notification (#142)
@@ -961,7 +977,7 @@ class ScheduleRepository(private val database: DosezyDatabase) {
         }
     }
 
-    suspend fun updateDoseNotes(entryId: String, notes: String?) {
+    suspend fun updateDoseNotes(entryId: String, notes: String?, context: Context? = null) {
         // Guard: Preserve existing partial stock and retrospective audit tags when editing clinical notes to keep undo stock reversal and audit history intact (#123, #BUG-RETRO-TAG-LOCALE)
         val existingEntry = database.scheduleDao().getScheduleEntryById(entryId)
         val partialRegex = Regex("\\[Partial Stock: Took [0-9.]* of [0-9.]*\\]")
@@ -976,6 +992,9 @@ class ScheduleRepository(private val database: DosezyDatabase) {
             .joinToString(" | ")
             .ifBlank { null }
         database.scheduleDao().updateDoseNotes(entryId, finalNotes)
+        if (context != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) runCatching {
+            database.scheduleDao().getScheduleEntryById(entryId)?.let { DozyncSyncManager.enqueueScheduleEntryUpsert(context, it) }
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -1023,6 +1042,10 @@ class ScheduleRepository(private val database: DosezyDatabase) {
             Pair(fresh, computedStock)
         }
 
+        if (context != null) runCatching {
+            database.scheduleDao().getScheduleEntryById(entryId)?.let { DozyncSyncManager.enqueueScheduleEntryUpsert(context, it) }
+            if (newStock != null) DozyncSyncManager.enqueueMedicineUpsert(context, freshMedicine.copy(currentStock = newStock))
+        }
         if (newStock != null) {
             val threshold = freshMedicine.refillThreshold
             // Guard: Check freshMedicine.currentStock >= threshold and currentStock > newStock to catch boundary crossings when initial stock equals threshold

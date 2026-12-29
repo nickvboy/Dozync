@@ -136,6 +136,14 @@ class MainActivity : ComponentActivity() {
         targetIntent.removeExtra("fragment")
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
+            com.example.dosezy.data.sync.DozyncSyncPreferences.isEnabled(this)) {
+            com.example.dosezy.data.sync.DozyncAutoSyncScheduler.triggerImmediateReconcile(this, "app_resumed")
+        }
+    }
+
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
