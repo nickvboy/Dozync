@@ -19,6 +19,7 @@ import com.example.dosezy.data.dao.UserDao
 import com.example.dosezy.data.model.Medicine
 import com.example.dosezy.data.model.ScheduleEntry
 import com.example.dosezy.data.model.User
+import com.example.dosezy.data.sync.DozyncMutationJournal
 
 @Database(
     entities = [User::class, Medicine::class, ScheduleEntry::class],
@@ -230,6 +231,7 @@ abstract class DosezyDatabase : RoomDatabase() {
                         override fun onOpen(db: SupportSQLiteDatabase) {
                             super.onOpen(db)
                             db.execSQL("PRAGMA foreign_keys = ON;")
+                            DozyncMutationJournal.install(db)
                         }
                     })
                     // Guard: Only permit destructive migration on app version downgrades; prevent silent patient data wipe on forward upgrades (#ISO13485, #PatientSafety)

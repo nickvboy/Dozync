@@ -89,7 +89,7 @@ class DozyncSyncOutboxStore private constructor(
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
 
     @Synchronized
-    fun enqueue(item: SyncOutboxItem) {
+    fun enqueue(item: SyncOutboxItem, preserveExisting: Boolean = false) {
         val values = ContentValues().apply {
             put("idempotency_key", item.idempotencyKey)
             put("entity_type", item.entityType.name)
@@ -103,7 +103,8 @@ class DozyncSyncOutboxStore private constructor(
             if (item.lastError != null) put("last_error", item.lastError) else putNull("last_error")
             put("created_at_ms", item.createdAtMs)
         }
-        writableDatabase.insertWithOnConflict(TABLE, null, values, SQLiteDatabase.CONFLICT_REPLACE)
+        writableDatabase.insertWithOnConflict(TABLE, null, values,
+            if (preserveExisting) SQLiteDatabase.CONFLICT_IGNORE else SQLiteDatabase.CONFLICT_REPLACE)
     }
 
     @Synchronized
@@ -112,14 +113,17 @@ class DozyncSyncOutboxStore private constructor(
         readableDatabase.query(
             TABLE,
             null,
-            "next_retry_at_ms <= ?",
-            arrayOf(nowMs.toString()),
+            null,
+            null,
             null,
             null,
             "rowid ASC",
             limit.toString()
         ).use { cursor ->
             while (cursor.moveToNext()) {
+                val retryAt = cursor.getLong(cursor.getColumnIndexOrThrow("next_retry_at_ms"))
+                // A dependent medicine or dose must not pass a deferred parent mutation.
+                if (retryAt > nowMs) break
                 val baseRevIdx = cursor.getColumnIndexOrThrow("base_revision")
                 val payloadIdx = cursor.getColumnIndexOrThrow("payload_json")
                 val errIdx = cursor.getColumnIndexOrThrow("last_error")
@@ -133,7 +137,7 @@ class DozyncSyncOutboxStore private constructor(
                         clientUpdatedAtIso = cursor.getString(cursor.getColumnIndexOrThrow("client_updated_at")),
                         baseRevision = if (cursor.isNull(baseRevIdx)) null else cursor.getInt(baseRevIdx),
                         retryCount = cursor.getInt(cursor.getColumnIndexOrThrow("retry_count")),
-                        nextRetryAtMs = cursor.getLong(cursor.getColumnIndexOrThrow("next_retry_at_ms")),
+                        nextRetryAtMs = retryAt,
                         lastError = if (cursor.isNull(errIdx)) null else cursor.getString(errIdx),
                         createdAtMs = cursor.getLong(cursor.getColumnIndexOrThrow("created_at_ms"))
                     )

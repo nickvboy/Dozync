@@ -53,6 +53,20 @@ object DozyncAutoSyncScheduler {
     @VisibleForTesting
     internal var bypassRealReconcileForTest: ((Context, String) -> Unit)? = null
 
+    private const val RECOVERY_JOB_ID = 0x445A53
+
+    fun scheduleJournalRecovery(context: Context) {
+        val scheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as? JobScheduler ?: return
+        if (scheduler.getPendingJob(RECOVERY_JOB_ID) != null) return
+        val service = ComponentName(context, DozyncReconnectSyncJobService::class.java)
+        val recovery = JobInfo.Builder(RECOVERY_JOB_ID, service)
+            .setPersisted(true)
+            .setPeriodic(15 * 60 * 1000L)
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+            .build()
+        scheduler.schedule(recovery)
+    }
+
     fun initializeIfOptedIn(context: Context) {
         val appContext = context.applicationContext
         if (!DozyncSyncPreferences.isEnabled(appContext)) {
@@ -60,8 +74,9 @@ object DozyncAutoSyncScheduler {
             return
         }
         startMonitoring(appContext)
+        scheduleJournalRecovery(appContext)
         val outboxCount = runCatching { DozyncSyncOutboxStore.getInstance(appContext).pendingCount() }.getOrDefault(0)
-        if (outboxCount > 0 || !DozyncSyncPreferences.isFirstSyncCompleted(appContext)) {
+        if (outboxCount > 0 || DozyncSyncPreferences.testToken == null || !DozyncSyncPreferences.isFirstSyncCompleted(appContext)) {
             scheduleSyncOnReconnect(appContext)
         }
     }
@@ -159,6 +174,7 @@ object DozyncAutoSyncScheduler {
         pendingDebounceJob?.cancel()
         pendingDebounceJob = null
         cancelScheduledSync(appContext)
+        (appContext.getSystemService(Context.JOB_SCHEDULER_SERVICE) as? JobScheduler)?.cancel(RECOVERY_JOB_ID)
 
         val cb = activeCallback
         activeCallback = null
@@ -247,7 +263,7 @@ object DozyncAutoSyncScheduler {
             }
         }
 
-        if (result.state == SyncState.RETRY_SCHEDULED || result.state == SyncState.ERROR) {
+        if (reason != "job_scheduler_reconnect" && (result.state == SyncState.RETRY_SCHEDULED || result.state == SyncState.ERROR)) {
             scheduleSyncOnReconnect(appContext, minimumLatencyMs = INITIAL_BACKOFF_MS)
         } else if (result.state == SyncState.AUTH_REQUIRED) {
             cancelScheduledSync(appContext)

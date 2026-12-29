@@ -187,7 +187,9 @@ fun NewUserScreen(
         ) {
             when (currentFrame) {
                 1 -> WelcomePage(
-                    onImportBackup = { showImportSourceDialog = true }
+                    onImportBackup = { showImportSourceDialog = true },
+                    onSignIn = if (isCreatingNewProfile) null else ({ navController.navigate("cloud_setup") }),
+                    onCreateAccount = if (isCreatingNewProfile) null else ({ navController.navigate("cloud_setup?create=true") })
                 )
                 2 -> FeaturesPage()
                 3 -> ProfileSetupPage(
@@ -361,8 +363,11 @@ fun NewUserScreen(
 // -------------------------------------------------------------------------------------------------
 
 @Composable
-fun WelcomePage(onImportBackup: () -> Unit = {}) =
-    com.example.dosezy.ui.screens.newuser.WelcomePage(onImportBackup)
+fun WelcomePage(
+    onImportBackup: () -> Unit = {},
+    onSignIn: (() -> Unit)? = null,
+    onCreateAccount: (() -> Unit)? = null
+) = com.example.dosezy.ui.screens.newuser.WelcomePage(onImportBackup, onSignIn, onCreateAccount)
 
 @Composable
 fun FeaturesPage() =

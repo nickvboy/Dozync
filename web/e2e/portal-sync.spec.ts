@@ -16,8 +16,13 @@ test.describe("Dozync Web Portal & Live Sync E2E (Synthetic Fixtures)", () => {
     await page.getByLabel("Confirm Password").fill(password);
     await page.getByRole("button", { name: "Create account" }).click();
 
-    await page.waitForURL("**/dashboard", { timeout: 15_000 });
-    await expect(page.getByRole("heading", { name: "Today's Schedule" })).toBeVisible();
+    await page.waitForURL("**/profiles", { timeout: 15_000 });
+    await expect(page.getByText("Create a patient profile to manage medicines", { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: "Create patient profile" }).click();
+    await page.getByLabel("Full Name").fill("Taylor Synthetic");
+    await page.getByLabel("Age", { exact: true }).fill("41");
+    await page.getByRole("button", { name: "Create Profile", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Taylor Synthetic" })).toBeVisible();
 
     // 2. Add a synthetic medication via Web Portal form
     await page.goto("/medicines/new");

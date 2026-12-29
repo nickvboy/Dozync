@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { registerSchema } from "@/lib/domain/schemas";
 import { checkRateLimit } from "@/server/auth/mobile-auth";
 import { DomainError, registerAccount } from "@/server/services/account-service";
@@ -14,7 +15,10 @@ export async function POST(request: Request) {
 
   try {
     const body = (await request.json()) as unknown;
-    const parsed = registerSchema.safeParse(body);
+    const parsed = registerSchema.extend({
+      deviceId: z.string().trim().min(1).max(128).optional(),
+      createInitialProfile: z.boolean().optional(),
+    }).safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         {
@@ -30,9 +34,10 @@ export async function POST(request: Request) {
       email: parsed.data.email,
       password: parsed.data.password,
       displayName: parsed.data.displayName,
+      deviceId: parsed.data.deviceId,
       deviceName: parsed.data.deviceName,
       platform: parsed.data.platform,
-      createInitialProfile: parsed.data.platform !== "ANDROID",
+      createInitialProfile: parsed.data.platform !== "ANDROID" && parsed.data.createInitialProfile !== false,
     });
 
     return NextResponse.json(result, {

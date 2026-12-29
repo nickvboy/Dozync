@@ -69,7 +69,7 @@ fun NewUserBottomBar(
                             )
                         ) {
                             Text(
-                                text = stringResource(R.string.setup_get_started),
+                                text = stringResource(R.string.portal_continue_local),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold
                             )

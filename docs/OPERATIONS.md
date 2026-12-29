@@ -146,3 +146,26 @@ It fences source writes, takes and validates a fresh backup, switches the
 runtime, and checks authenticated HTTPS after restart. Keep rollback files
 protected. Once native writes resume, reconcile them before any rollback
 to Docker. Use native PostgreSQL tools for ongoing backups.
+
+
+## Account onboarding release and rollback
+
+The backend artifact is the `web/` Next.js build. The mobile contract requires the authenticated
+`POST /api/v1/auth/login` response to contain the account's active `profiles` metadata array.
+The new registration flow also accepts Android's stable `deviceId` and honors
+`createInitialProfile: false` for web registration. These are application changes. This release
+has no new PostgreSQL migrations or data backfills.
+
+1. Build the exact candidate with the locked dependencies and the production build command.
+   Verify the candidate first with a disposable PostgreSQL instance and synthetic accounts.
+2. Keep the currently deployed artifact, service command, environment, and proxy settings
+   available for rollback. Stage the candidate separately. Keep the native PostgreSQL service,
+   runtime role, loopback port, and HTTPS proxy unchanged.
+3. After approval, switch the `dozync-prod` service to the staged artifact and restart the
+   application service. Keep the existing database and proxy connection settings.
+4. Check public HTTPS health. With a fresh synthetic account, verify that Android registration,
+   profile discovery, profile consent, and a sync round trip work. Release the Android update
+   after the server contract is verified.
+5. On a regression, restore the previous application artifact and service configuration, restart
+   the application service, and verify HTTPS health. Keep PostgreSQL data in place. Account and
+   patient records created by the candidate use the existing schema.

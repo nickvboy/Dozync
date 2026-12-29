@@ -44,7 +44,7 @@ export function ProfilesView() {
 
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [fullName, setFullName] = React.useState("");
-  const [age, setAge] = React.useState("35");
+  const [age, setAge] = React.useState("");
   const [gender, setGender] = React.useState<Gender>("DO_NOT_SPECIFY");
   const [allergies, setAllergies] = React.useState("");
   const [medicalConditions, setMedicalConditions] = React.useState("");
@@ -56,6 +56,7 @@ export function ProfilesView() {
       toast.success("Family profile created");
       setDialogOpen(false);
       setFullName("");
+      setAge("");
       setAllergies("");
       setMedicalConditions("");
     },
@@ -97,9 +98,18 @@ export function ProfilesView() {
         </div>
         <Button onClick={() => setDialogOpen(true)}>
           <Plus className="h-4 w-4" />
-          New Profile
+          {profiles.length === 0 ? "Create patient profile" : "New Profile"}
         </Button>
       </div>
+
+      {profilesQuery.isSuccess && profiles.length === 0 && (
+        <Card>
+          <CardContent className="pt-5 text-sm text-muted-foreground">
+            Create a patient profile to manage medicines and dose history. If you create a profile
+            on Android, it will appear here after you confirm sync there.
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         {profiles.map((p) => (
@@ -184,7 +194,7 @@ export function ProfilesView() {
               <Label htmlFor="prof-name">Full Name</Label>
               <Input
                 id="prof-name"
-                placeholder="e.g., Jordan Rivera (Synthetic)"
+                placeholder="Patient name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
               />
@@ -250,7 +260,8 @@ export function ProfilesView() {
               Cancel
             </Button>
             <Button
-              disabled={createMutation.isPending}
+              disabled={createMutation.isPending || !age.trim() || !Number.isInteger(Number(age)) ||
+                Number(age) < 0 || Number(age) > 130}
               onClick={() => {
                 if (!fullName.trim()) {
                   toast.error("Enter a profile name");
@@ -258,9 +269,9 @@ export function ProfilesView() {
                 }
                 createMutation.mutate({
                   fullName: fullName.trim(),
-                  age: Number(age) || 30,
+                  age: Number(age),
                   gender,
-                  isCurrentUser: false,
+                  isCurrentUser: profiles.length === 0,
                   allergies: allergies.trim() || null,
                   medicalConditions: medicalConditions.trim() || null,
                 });

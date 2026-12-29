@@ -1,5 +1,6 @@
 package com.example.dosezy.data.sync
 
+import androidx.room.withTransaction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.dosezy.data.DosezyDatabase
@@ -27,6 +28,63 @@ import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class PortalIntegrationTest {
+    @Test
+    fun createsAnAccountThenAProfileAndRecoversDirectDatabaseEdits() = runBlocking {
+        val args = InstrumentationRegistry.getArguments()
+        assumeTrue(args.getString("localPortalTest") == "true")
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = DosezyDatabase.getInstance(context)
+        assertNull("Use a fresh emulator installation", DozyncSyncPreferences.accountId(context))
+        val origin = "http://10.0.2.2:3317"
+        val email = "fresh-${UUID.randomUUID()}@example.test"
+        val password = "SyntheticPass123!"
+        val session = DozyncSyncManager.createAccount(context, origin, "Synthetic account", email, password)
+        assertEquals(DozyncSyncPreferences.getOrCreateDeviceId(context), session.deviceId)
+        assertFalse(DozyncSyncPreferences.isEnabled(context))
+        assertTrue(database.userDao().getAllUsersDirect().isEmpty())
+        val patient = User(fullName = "Synthetic patient", age = 46,
+            gender = Gender.DO_NOT_SPECIFY, contactNumber = "")
+        DozyncAutoSyncScheduler.bypassRealReconcileForTest = { _, _ -> }
+        try {
+            DozyncSyncManager.enableSync(context, database, session, localId = null, remoteId = null, newProfile = patient)
+            assertEquals(SyncState.SYNCED, DozyncSyncManager.reconcileNow(context, database).state)
+
+            val rollback = runCatching {
+                database.withTransaction {
+                    database.userDao().updateUser(patient.copy(fullName = "Rolled back"))
+                    error("Cancel the local transaction")
+                }
+            }
+            assertTrue(rollback.isFailure)
+            val links = DozyncSyncPreferences.links(context)
+            assertTrue(DozyncMutationJournal.pending(database.openHelper.writableDatabase, links).isEmpty())
+
+            // Direct DAO writes exercise the commit-to-journal path without any repository enqueue hook.
+            val edited = database.userDao().getUserByIdDirect(patient.userId)!!.copy(fullName = "Synthetic recovered change")
+            database.userDao().updateUser(edited)
+            assertEquals(0, DozyncSyncOutboxStore.getInstance(context).pendingCount())
+            assertEquals(1, DozyncMutationJournal.pending(database.openHelper.writableDatabase, links).size)
+            database.close()
+            DosezyDatabase.setInstance(null)
+            val reopened = DosezyDatabase.getInstance(context)
+            assertEquals(SyncState.SYNCED, DozyncSyncManager.reconcileNow(context, reopened).state)
+            assertTrue(DozyncMutationJournal.pending(reopened.openHelper.writableDatabase, links).isEmpty())
+
+            val response = HttpSyncTransport().postJson("$origin/api/v1/sync", session.token,
+                JSONObject().put("deviceId", session.deviceId).put("sinceCursor", 0).toString())
+            assertEquals(200, response.statusCode)
+            val profiles = JSONObject(response.body).getJSONObject("deltas").getJSONArray("profiles")
+            assertEquals(1, profiles.length())
+            assertEquals(edited.fullName, profiles.getJSONObject(0).getString("fullName"))
+            assertTrue(DozyncSyncManager.signOut(context))
+            val signedInAgain = DozyncSyncManager.signIn(context, origin, email, password)
+            assertEquals(edited.fullName, signedInAgain.profiles.single().name)
+            assertTrue(DozyncSyncManager.cancelSignIn(signedInAgain))
+        } finally {
+            DozyncAutoSyncScheduler.bypassRealReconcileForTest = null
+        }
+    }
+
     @Test
     fun linkedProfileKeepsOfflineChangesAndRejectsAccountSwitch() = runBlocking {
         val args = InstrumentationRegistry.getArguments()

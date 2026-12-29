@@ -416,8 +416,15 @@ private fun OnboardingNavHost(
                     isCreatingNewProfile = false
                 )
             }
-            composable("cloud_setup") {
-                CloudSetupScreen(navController)
+            composable(
+                "cloud_setup?create={create}",
+                arguments = listOf(androidx.navigation.navArgument("create") {
+                    type = androidx.navigation.NavType.BoolType
+                    defaultValue = false
+                })
+            ) { entry ->
+                CloudSetupScreen(navController, createInitially = entry.arguments?.getBoolean("create") == true,
+                    onOnboardingComplete = onOnboardingComplete)
             }
         }
     }
@@ -559,8 +566,14 @@ private fun MainNavAppHost(
             composable("backup_restore") {
                 BackupRestoreScreen(navController)
             }
-            composable("cloud_setup") {
-                CloudSetupScreen(navController)
+            composable(
+                "cloud_setup?create={create}",
+                arguments = listOf(androidx.navigation.navArgument("create") {
+                    type = androidx.navigation.NavType.BoolType
+                    defaultValue = false
+                })
+            ) { entry ->
+                CloudSetupScreen(navController, createInitially = entry.arguments?.getBoolean("create") == true)
             }
             composable("caregiver_sharing") {
                 CaregiverSharingScreen(navController)

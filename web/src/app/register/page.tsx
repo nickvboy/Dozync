@@ -47,6 +47,7 @@ export default function RegisterPage() {
         email: values.email.toLowerCase(),
         password: values.password,
         platform: "WEB",
+        createInitialProfile: false,
       }),
     });
 
@@ -69,7 +70,7 @@ export default function RegisterPage() {
     }
 
     toast.success("Welcome to Dozync");
-    router.push("/dashboard");
+    router.push("/profiles");
     router.refresh();
   };
 
@@ -86,8 +87,8 @@ export default function RegisterPage() {
         <CardHeader>
           <CardTitle className="text-xl">Create Dozync account</CardTitle>
           <CardDescription>
-            Opt-in sync account for Dozync Web & Android. Sensitive photos, precise locations, and
-            contacts remain local by default.
+            Use the same account on the web and Android. After signing up, create a patient profile.
+            Android sync starts when you confirm it on your device.
           </CardDescription>
         </CardHeader>
         <CardContent>

@@ -1235,4 +1235,7 @@ Do you want to continue?</string>
     <string name="sms_toast_denied">SMS not sent: SMS permission denied. Dose was recorded.</string>
     <string name="sms_toast_unsupported">SMS not sent: SMS not supported on this device. Dose was recorded.</string>
     <string name="sms_toast_failed">SMS failed to send. Dose was recorded.</string>
+    <string name="portal_sign_in">Sign in</string>
+    <string name="portal_create_account">Create account</string>
+    <string name="portal_continue_local">Continue without an account</string>
 </resources>

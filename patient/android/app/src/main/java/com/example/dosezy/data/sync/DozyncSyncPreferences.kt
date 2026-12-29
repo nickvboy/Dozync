@@ -94,15 +94,6 @@ object DozyncSyncPreferences {
             .putString(KEY_DEVICE_ID, deviceId ?: getOrCreateDeviceId(context)).apply()
     }
 
-    internal fun bindProfile(context: Context, session: PortalSession, links: Map<String, String>) {
-        check(prefs(context).edit()
-            .putString(KEY_ACCOUNT, session.accountId)
-            .putString(KEY_EMAIL, session.email)
-            .putString(KEY_SERVER_URL, session.baseUrl)
-            .putString(KEY_LINKS, JSONObject(links).toString())
-            .commit()) { "Unable to save the profile link." }
-    }
-
     internal fun saveSession(context: Context, session: PortalSession, links: Map<String, String>) {
         val encrypted = DozyncTokenVault.seal(session.token, "${session.accountId}|${session.baseUrl}")
         check(prefs(context).edit()

@@ -53,19 +53,30 @@
 
 ## Android account and profile linking
 
-Open **Menu ? Dozync account** and sign in with the portal email and password. Sign-in lists the account's patient profiles. The confirmation step starts clinical sync for the selected link.
+From the Android welcome screen or **Menu ? Dozync account**, sign in or create an account at
+`https://meds.orbitsam.com`. **Continue without an account** sets up a local profile. On the
+web, create an account and then create or select a patient profile. Android lists the account's
+patient profiles after sign-in. **Agree and start sync** establishes the selected profile link.
 
-- Select a device profile and **New portal profile** to publish a new patient profile with its existing medicines, schedule, and dose history.
-- Select a portal profile and **No device profile** to bring that patient to the phone.
-- Select both to link the two profiles. The portal provides the initial name, age, and gender. Medicine and dose records use stable IDs, so independently created medicines may need review for duplicates.
+- Select **Create a patient profile**, enter the patient name and age, and confirm to start fresh.
+- Select a portal profile and keep device profiles separate to bring that patient to the phone.
+- Optionally select a device profile and a portal profile to link the two. The portal provides the initial name, age, and gender. Medicine and dose records use stable IDs, so independently created medicines may need review for duplicates.
 - Sign out to pause network sync and keep the linked profiles, reminders, and pending edits on the phone. Sign in again with the same account to resume the links or add another. Use a separate Android user or installation for a different account.
 
 The Android client encrypts the device token using an Android Keystore key and associates it with the portal origin and account ID. It attempts server-side token revocation on sign-out. If the portal is unreachable, the device clears its local token and the portal's device controls can revoke the server token later. Android preserves its local reminder settings and excludes photos, precise coordinates, and structured contacts from uploads. Upgrading from the experimental sync setup requires signing in and confirming links again.
 
-For local emulator QA, run Next.js on loopback port 3317 with a freshly migrated local PostgreSQL database. Use a fresh Android emulator installation. The debug build accepts `http://10.0.2.2:3317`; release builds require HTTPS. With the app and instrumentation APKs installed on the emulator, run:
+SQLite triggers journal changes to linked profiles in the same transaction as the Android
+patient data. Reconciliation stages journal entries to the retry queue with an idempotency key
+before removing the journal entry. Pulls suppress local change capture inside the pull transaction.
+An online recovery job checks for committed changes even if Android stopped before scheduling a
+retry. The Android upgrade opens the existing Room database and installs additive journal tables
+and triggers. Local-only profiles remain outside the journal scope.
+
+For local emulator QA, run Next.js on loopback port 3317 with a freshly migrated local PostgreSQL database. Use a fresh Android emulator installation. The debug build accepts `http://10.0.2.2:3317`; release builds require HTTPS. With the app and instrumentation APKs installed, set the debug portal origin to the local endpoint. Run each test method with a fresh Android user or emulator installation:
 
 ```powershell
-adb shell am instrument -w -e localPortalTest true -e class com.example.dosezy.data.sync.PortalIntegrationTest com.nickvboy.dozync.test/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w -e localPortalTest true -e class com.example.dosezy.data.sync.PortalIntegrationTest#createsAnAccountThenAProfileAndRecoversDirectDatabaseEdits com.nickvboy.dozync.test/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w -e localPortalTest true -e class com.example.dosezy.data.sync.PortalIntegrationTest#linkedProfileKeepsOfflineChangesAndRejectsAccountSwitch com.nickvboy.dozync.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 ## Endpoints Summary (`/api/v1/*`)

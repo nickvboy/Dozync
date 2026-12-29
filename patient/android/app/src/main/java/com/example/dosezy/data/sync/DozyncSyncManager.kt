@@ -69,6 +69,10 @@ object DozyncSyncManager {
         clientUpdatedAtIso: String = Instant.now().toString()
     ) {
         val remoteId = DozyncSyncPreferences.remoteProfileId(context, user.userId) ?: return
+        if (DozyncSyncPreferences.testToken == null) {
+            DozyncAutoSyncScheduler.notifyLocalMutationEnqueued(context)
+            return
+        }
         val consent = DozyncSyncPreferences.getConsentConfig()
         outbox.enqueue(
             SyncOutboxItem(
@@ -91,6 +95,10 @@ object DozyncSyncManager {
         clientUpdatedAtIso: String = Instant.now().toString()
     ) {
         val remoteId = DozyncSyncPreferences.remoteProfileId(context, userId) ?: return
+        if (DozyncSyncPreferences.testToken == null) {
+            DozyncAutoSyncScheduler.notifyLocalMutationEnqueued(context)
+            return
+        }
         outbox.enqueue(
             SyncOutboxItem(
                 idempotencyKey = UUID.randomUUID().toString(),
@@ -113,6 +121,10 @@ object DozyncSyncManager {
         clientUpdatedAtIso: String = Instant.now().toString()
     ) {
         val remoteId = DozyncSyncPreferences.remoteProfileId(context, medicine.userId) ?: return
+        if (DozyncSyncPreferences.testToken == null) {
+            DozyncAutoSyncScheduler.notifyLocalMutationEnqueued(context)
+            return
+        }
         outbox.enqueue(
             SyncOutboxItem(
                 idempotencyKey = UUID.randomUUID().toString(),
@@ -135,6 +147,10 @@ object DozyncSyncManager {
         clientUpdatedAtIso: String = Instant.now().toString()
     ) {
         if (DozyncSyncPreferences.remoteProfileId(context, profileId) == null) return
+        if (DozyncSyncPreferences.testToken == null) {
+            DozyncAutoSyncScheduler.notifyLocalMutationEnqueued(context)
+            return
+        }
         outbox.enqueue(
             SyncOutboxItem(
                 idempotencyKey = UUID.randomUUID().toString(),
@@ -159,6 +175,10 @@ object DozyncSyncManager {
         clientUpdatedAtIso: String = Instant.now().toString()
     ) {
         val remoteId = DozyncSyncPreferences.remoteProfileId(context, entry.userId) ?: return
+        if (DozyncSyncPreferences.testToken == null) {
+            DozyncAutoSyncScheduler.notifyLocalMutationEnqueued(context)
+            return
+        }
         val consent = DozyncSyncPreferences.getConsentConfig()
         val effectiveVerification = if (consent.syncVerificationBadges) {
             verificationSource
@@ -181,15 +201,6 @@ object DozyncSyncManager {
 
     fun enqueueScheduleEntryDelete(context: Context, entry: ScheduleEntry) {
         if (DozyncSyncPreferences.remoteProfileId(context, entry.userId) == null) return
-        DozyncSyncOutboxStore.getInstance(context).enqueue(SyncOutboxItem(
-            idempotencyKey = UUID.randomUUID().toString(),
-            entityType = SyncEntityType.SCHEDULE_ENTRY,
-            entityId = entry.entryId,
-            operation = SyncOperationType.DELETE,
-            payloadJson = null,
-            clientUpdatedAtIso = Instant.now().toString(),
-            baseRevision = DozyncSyncPreferences.getLastCursor(context)
-        ))
         DozyncAutoSyncScheduler.notifyLocalMutationEnqueued(context)
     }
 
@@ -284,7 +295,10 @@ object DozyncSyncManager {
         }
         val payload = JSONObject(response.body)
         val account = payload.getJSONObject("account")
-        val profiles = payload.getJSONArray("profiles")
+        val profiles = payload.optJSONArray("profiles") ?: run {
+            revokeSession(baseUrl, payload.getString("deviceToken"), transport)
+            error("This portal version cannot list patient profiles. Sync is unavailable.")
+        }
         val session = PortalSession(baseUrl, account.getString("id"), account.getString("email"),
             List(profiles.length()) { index ->
                 val profile = profiles.getJSONObject(index)
@@ -297,38 +311,76 @@ object DozyncSyncManager {
         session
     }
 
+    suspend fun createAccount(
+        context: Context,
+        serverBaseUrl: String,
+        displayName: String,
+        email: String,
+        password: String,
+        transport: SyncTransport = HttpSyncTransport()
+    ): PortalSession = withContext(Dispatchers.IO) {
+        check(DozyncSyncPreferences.accountId(context) == null) {
+            "This installation already has a linked account."
+        }
+        val baseUrl = portalOrigin(serverBaseUrl)
+        val result = transport.postJson("$baseUrl/api/v1/auth/register", null, JSONObject()
+            .put("displayName", displayName.trim())
+            .put("email", email.trim())
+            .put("password", password)
+            .put("deviceId", DozyncSyncPreferences.getOrCreateDeviceId(context))
+            .put("deviceName", "Dozync Android")
+            .put("platform", "ANDROID").toString())
+        check(result.statusCode == 201) {
+            when (result.statusCode) {
+                400 -> "Check your name, email, and password."
+                409 -> "This email already has a Dozync account. Choose Sign in."
+                429 -> "Too many attempts. Try again in a minute."
+                else -> "Account creation is unavailable."
+            }
+        }
+        val data = JSONObject(result.body)
+        val account = data.getJSONObject("account")
+        PortalSession(baseUrl, account.getString("id"), account.getString("email"), emptyList(),
+            data.getString("deviceId"), data.getString("deviceToken"))
+    }
+
     @RequiresApi(Build.VERSION_CODES.O)
     suspend fun enableSync(
         context: Context,
         database: DosezyDatabase,
         session: PortalSession,
         localId: String?,
-        remoteId: String?
+        remoteId: String?,
+        newProfile: User? = null
     ) = syncMutex.withLock {
         withContext(Dispatchers.IO) {
             val bound = DozyncSyncPreferences.accountId(context)
             check(bound == null || (bound == session.accountId &&
                 DozyncSyncPreferences.getServerBaseUrl(context) == session.baseUrl))
             val links = DozyncSyncPreferences.links(context).toMutableMap()
-            if (localId != null || remoteId != null) {
-                val user = localId?.let { database.userDao().getUserByIdDirect(it) }
+            check(newProfile == null || (localId == null && remoteId == null))
+            if (localId != null || remoteId != null || newProfile != null) {
+                val user = newProfile ?: localId?.let { database.userDao().getUserByIdDirect(it) }
                 check(localId == null || (user != null && localId !in links))
                 val target = remoteId ?: "prof_${UUID.randomUUID()}"
                 check(remoteId == null || session.profiles.any { it.id == remoteId })
-                val local = localId ?: UUID.randomUUID().toString()
+                val local = localId ?: newProfile?.userId ?: UUID.randomUUID().toString()
                 check(target !in links.values && local !in links)
-                links[local] = target
-                // Persist ownership before any data enters the durable outbox.
-                DozyncSyncPreferences.bindProfile(context, session, links)
-                if (user != null) {
-                    if (remoteId == null) enqueueProfileUpsert(context, user)
-                    database.medicineDao().getMedicinesByUserDirect(local).forEach { enqueueMedicineUpsert(context, it) }
-                    database.scheduleDao().getAllScheduleEntries(local).forEach { enqueueScheduleEntryUpsert(context, it) }
+                database.withTransaction {
+                    val sqlite = database.openHelper.writableDatabase
+                    if (newProfile != null) {
+                        val isFirst = database.userDao().getAllUsersDirect().isEmpty()
+                        database.userDao().insertUser(newProfile.copy(isCurrentUser = isFirst))
+                    }
+                    DozyncMutationJournal.link(sqlite, local, target, replace = true)
+                    if (user != null) DozyncMutationJournal.seed(sqlite, local, includeProfile = remoteId == null)
                 }
+                links[local] = target
             }
             check(links.isNotEmpty()) { "Choose a profile to sync." }
             DozyncSyncPreferences.saveSession(context, session, links)
             DozyncAutoSyncScheduler.startMonitoring(context)
+            DozyncAutoSyncScheduler.scheduleJournalRecovery(context)
             DozyncAutoSyncScheduler.scheduleSyncOnReconnect(context, minimumLatencyMs = 5_000)
         }
     }
@@ -350,6 +402,32 @@ object DozyncSyncManager {
             transport.postJson("$url/api/v1/auth/logout", token, "{}").statusCode.let { it in 200..299 || it == 401 }
         }.getOrDefault(false)
 
+    private suspend fun stageJournal(context: Context, database: DosezyDatabase, outbox: DozyncSyncOutboxStore) {
+        if (DozyncSyncPreferences.testToken != null) return
+        val sqlite = database.openHelper.writableDatabase
+        val links = DozyncSyncPreferences.links(context)
+        links.forEach { (local, remote) -> DozyncMutationJournal.link(sqlite, local, remote) }
+        val localProfiles = links.entries.associate { it.value to it.key }
+        for (change in DozyncMutationJournal.pending(sqlite, links)) {
+            val id = change.id
+            val payload = if (change.operation == SyncOperationType.DELETE) null else when (change.type) {
+                SyncEntityType.PROFILE -> localProfiles[change.remoteProfile]?.let {
+                    database.userDao().getUserByIdDirect(it)
+                }?.let { serializeProfile(it, DozyncSyncPreferences.getConsentConfig()) }
+                SyncEntityType.MEDICINE -> database.medicineDao().getMedicineByIdDirect(id)?.let { serializeMedicine(it) }
+                SyncEntityType.SCHEDULE_ENTRY -> database.scheduleDao().getScheduleEntryById(id)?.let {
+                    serializeScheduleEntry(it, SyncVerificationSource.LOCAL_DEVICE_UNVERIFIED, change.isUndo)
+                }
+            }
+            check(change.operation == SyncOperationType.DELETE || payload != null) { "A local sync record is unavailable." }
+            val entityId = if (change.type == SyncEntityType.PROFILE) change.remoteProfile else id
+            outbox.enqueue(SyncOutboxItem(change.key, change.type, entityId, change.operation,
+                payload?.put("profileId", change.remoteProfile)?.toString(), change.updatedAt,
+                DozyncSyncPreferences.getLastCursor(context)), preserveExisting = true)
+            DozyncMutationJournal.removeStaged(sqlite, change.key)
+        }
+    }
+
     /**
      * Runs one atomic push+pull reconciliation cycle against POST /api/v1/sync.
      * Invokes [onFutureScheduleChanged] ONLY when future PENDING alarms need refreshing;
@@ -370,15 +448,18 @@ object DozyncSyncManager {
             }
             val baseUrl = DozyncSyncPreferences.getServerBaseUrl(context)
             val token = DozyncSyncPreferences.getDeviceToken(context)
-            if (baseUrl.isBlank() || token.isNullOrBlank()) {
+            val approvedOrigin = DozyncSyncPreferences.testToken != null ||
+                runCatching { portalOrigin(baseUrl) == baseUrl }.getOrDefault(false)
+            if (!approvedOrigin || token.isNullOrBlank()) {
                 DozyncSyncPreferences.updateSyncOutcome(
                     context,
                     SyncState.AUTH_REQUIRED,
-                    errorSummary = "Device token missing; please sign in again."
+                    errorSummary = if (approvedOrigin) "Device token missing; please sign in again."
+                        else "The saved portal is unavailable in this build."
                 )
                 return@withContext SyncCycleResult(
                     state = SyncState.AUTH_REQUIRED,
-                    errorSummary = "Device token missing"
+                    errorSummary = if (approvedOrigin) "Device token missing" else "The saved portal is unavailable in this build."
                 )
             }
 
@@ -387,6 +468,7 @@ object DozyncSyncManager {
             val isFirstSync = !DozyncSyncPreferences.isFirstSyncCompleted(context)
             val sinceCursor = DozyncSyncPreferences.getLastCursor(context)
             val deviceId = DozyncSyncPreferences.getOrCreateDeviceId(context)
+            database.withTransaction { stageJournal(context, database, outbox) }
             val dueItems = outbox.getDueItems(nowMs = nowMs, limit = 250)
 
             val mutationsArray = JSONArray()
@@ -472,9 +554,12 @@ object DozyncSyncManager {
             val affectedUsersForFutureAlarms = mutableSetOf<String>()
             val nowLocal = LocalDateTime.now()
             val cancelledEntries = mutableListOf<ScheduleEntry>()
-            val protectedEntities = outbox.pendingEntities(ackedKeys.toSet())
-
-            database.withTransaction {
+            val protectedEntities = database.withTransaction {
+                stageJournal(context, database, outbox)
+                val pendingEntities = outbox.pendingEntities(ackedKeys.toSet())
+                val sqlite = database.openHelper.writableDatabase
+                val capture = DozyncSyncPreferences.testToken == null
+                if (capture) DozyncMutationJournal.pause(sqlite)
                 val localIds = DozyncSyncPreferences.links(context).entries.associate { it.value to it.key }
                 fun localId(remoteId: String): String? = localIds[remoteId]
                     ?: remoteId.takeIf { DozyncSyncPreferences.testToken != null }
@@ -482,7 +567,7 @@ object DozyncSyncManager {
                 for (i in 0 until profilesArr.length()) {
                     val p = profilesArr.getJSONObject(i)
                     val userId = localId(p.getString("profileId")) ?: continue
-                    if (SyncEntityType.PROFILE to p.getString("profileId") in protectedEntities) continue
+                    if (SyncEntityType.PROFILE to p.getString("profileId") in pendingEntities) continue
                     p.put("profileId", userId)
                     val deletedAt = p.optString("deletedAt", "")
                     if (deletedAt.isNotBlank() && deletedAt != "null") {
@@ -508,7 +593,7 @@ object DozyncSyncManager {
                     val m = medsArr.getJSONObject(i)
                     val medId = m.getString("medicineId")
                     val userId = localId(m.getString("profileId")) ?: continue
-                    if (SyncEntityType.MEDICINE to medId in protectedEntities ||
+                    if (SyncEntityType.MEDICINE to medId in pendingEntities ||
                         database.userDao().getUserByIdDirect(userId) == null) continue
                     m.put("profileId", userId)
                     val currentMedicine = database.medicineDao().getMedicineByIdDirect(medId)
@@ -533,7 +618,7 @@ object DozyncSyncManager {
                     val s = schedulesArr.getJSONObject(i)
                     val entryId = s.getString("entryId")
                     val userId = localId(s.getString("profileId")) ?: continue
-                    if (SyncEntityType.SCHEDULE_ENTRY to entryId in protectedEntities) continue
+                    if (SyncEntityType.SCHEDULE_ENTRY to entryId in pendingEntities) continue
                     val medicine = database.medicineDao().getMedicineByIdDirect(s.getString("medicineId"))
                     if (medicine?.userId != userId) continue
                     s.put("profileId", userId)
@@ -558,6 +643,8 @@ object DozyncSyncManager {
                         }
                     }
                 }
+                if (capture) DozyncMutationJournal.resume(sqlite)
+                pendingEntities
             }
 
             val alarmScheduler = com.example.dosezy.notifications.AlarmScheduler(context)

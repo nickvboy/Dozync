@@ -2,7 +2,15 @@ package com.example.dosezy.ui.subscreens
 
 import android.os.Build
 import com.example.dosezy.BuildConfig
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.input.KeyboardType
+import com.example.dosezy.data.model.Gender
+import com.example.dosezy.data.model.User
+import com.example.dosezy.data.sync.DOZYNC_PORTAL_ORIGIN
 import androidx.compose.material3.FilterChip
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,7 +63,11 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CloudSetupScreen(navController: NavController) {
+fun CloudSetupScreen(
+    navController: NavController,
+    createInitially: Boolean = false,
+    onOnboardingComplete: (() -> Unit)? = null
+) {
     val currentUser by sharedUserViewModel().currentUser.collectAsState()
     val context = LocalContext.current
     val database = remember(context) { DosezyDatabase.getInstance(context) }
@@ -63,9 +75,15 @@ fun CloudSetupScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf(DozyncSyncManager.getStatusSnapshot(context)) }
     var serverUrl by remember { mutableStateOf(status.serverBaseUrl.ifBlank {
-        if (BuildConfig.DEBUG) "http://10.0.2.2:3317" else ""
+        DOZYNC_PORTAL_ORIGIN
     }) }
-    var email by remember { mutableStateOf(DozyncSyncPreferences.email(context).orEmpty()) }
+    var email by rememberSaveable { mutableStateOf(DozyncSyncPreferences.email(context).orEmpty()) }
+    var createAccount by rememberSaveable { mutableStateOf(createInitially) }
+    var displayName by rememberSaveable { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+    var freshProfile by remember { mutableStateOf(false) }
+    var patientName by rememberSaveable { mutableStateOf("") }
+    var patientAge by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var session by remember { mutableStateOf<PortalSession?>(null) }
     var localId by remember { mutableStateOf<String?>(null) }
@@ -75,6 +93,18 @@ fun CloudSetupScreen(navController: NavController) {
     var confirmSignOut by remember { mutableStateOf(false) }
     val links = DozyncSyncPreferences.links(context)
     val signedIn = status.enabled && status.state != SyncState.AUTH_REQUIRED
+
+    suspend fun syncAndContinue(): String? {
+        val cycle = DozyncSyncManager.reconcileNow(context, database) { affected ->
+            val repository = ScheduleRepository(database)
+            affected.forEach { repository.rescheduleAllAlarms(it, context) }
+        }
+        if (onOnboardingComplete != null &&
+            database.userDao().getAllUsersDirect().any { it.userId in DozyncSyncPreferences.links(context) }) {
+            onOnboardingComplete()
+        }
+        return cycle.errorSummary
+    }
 
     fun runAction(action: suspend () -> String?) {
         busy = true
@@ -99,14 +129,6 @@ fun CloudSetupScreen(navController: NavController) {
         }
     }
 
-    suspend fun sync(): String? {
-        val cycle = DozyncSyncManager.reconcileNow(context, database) { affected ->
-            val repository = ScheduleRepository(database)
-            affected.forEach { repository.rescheduleAllAlarms(it, context) }
-        }
-        return cycle.errorSummary
-    }
-
     LaunchedEffect(context) {
         while (true) {
             status = DozyncSyncManager.getStatusSnapshot(context)
@@ -117,47 +139,71 @@ fun CloudSetupScreen(navController: NavController) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize()) {
             TopBar(navController, currentUser, stringResource(R.string.menu_cloud_setup),
-                showBackButton = true, actions = {})
+                showBackButton = true, showNotificationStatus = false, actions = {})
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+                modifier = Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Surface(shape = RoundedCornerShape(12.dp), border = dosezyStrongBorder(),
                     modifier = Modifier.fillMaxWidth(), shadowElevation = 4.dp) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Sync is optional. You can use medicines, dose history, and reminders offline.")
+                        if (session == null && !signedIn) {
+                            Text("Use the same account on Android and the web. You can also continue on this device without an account.")
+                        }
                         message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
 
                         val pending = session
                         when {
                             Build.VERSION.SDK_INT < Build.VERSION_CODES.O -> Text("Portal sync requires Android 8 or later.")
                             pending != null -> {
-                                Text("Choose profiles for ${pending.email}", style = MaterialTheme.typography.titleSmall)
-                                Text("Choose a device profile to share its medicines, schedule, and dose history. Choose a portal profile to download it or link it to the selected device profile. Review both names before linking. Photos, location, and contacts stay on this device.")
-                                Text("Device profile")
-                                FilterChip(localId == null, { localId = null }, label = { Text("No device profile") }, enabled = !busy)
-                                users.filter { it.userId !in links }.forEach { user ->
-                                    FilterChip(localId == user.userId, { localId = user.userId },
-                                        label = { Text("${user.fullName} ? age ${user.age} ? ${user.userId.takeLast(6)}") }, enabled = !busy)
-                                }
-                                Text("Portal profile")
-                                FilterChip(remoteId == null, { remoteId = null }, label = { Text("New portal profile") }, enabled = !busy)
+                                Text("Choose a patient profile", style = MaterialTheme.typography.titleLarge)
+                                Text(pending.email, style = MaterialTheme.typography.bodySmall)
                                 pending.profiles.filter { it.id !in links.values }.forEach { profile ->
-                                    FilterChip(remoteId == profile.id, { remoteId = profile.id },
-                                        label = { Text("${profile.name} ? age ${profile.age} ? ${profile.id.takeLast(6)}") }, enabled = !busy)
+                                    FilterChip(!freshProfile && remoteId == profile.id, {
+                                        freshProfile = false
+                                        remoteId = profile.id
+                                    }, label = { Text("${profile.name} (age ${profile.age})") }, enabled = !busy)
+                                }
+                                FilterChip(freshProfile, {
+                                    freshProfile = true
+                                    remoteId = null
+                                }, label = { Text("Create a patient profile") }, enabled = !busy)
+                                val unlinked = users.filter { it.userId !in links }
+                                if (unlinked.isNotEmpty() && (freshProfile || remoteId != null)) {
+                                    Text("Device profile", style = MaterialTheme.typography.titleSmall)
+                                    FilterChip(localId == null, { localId = null },
+                                        label = { Text("Keep device profiles separate") }, enabled = !busy)
+                                    unlinked.forEach { user ->
+                                        FilterChip(localId == user.userId, { localId = user.userId },
+                                            label = { Text("Link ${user.fullName} (age ${user.age})") }, enabled = !busy)
+                                    }
+                                }
+                                if (freshProfile && localId == null) {
+                                    OutlinedTextField(patientName, { patientName = it }, label = { Text("Patient name") },
+                                        enabled = !busy, singleLine = true, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(patientAge, { patientAge = it }, label = { Text("Age") },
+                                        enabled = !busy, singleLine = true,
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        modifier = Modifier.fillMaxWidth())
                                 }
                                 if (localId != null && remoteId != null) {
-                                    Text("First sync uses the portal profile name, age, and gender and combines the medicine lists. Review both lists for duplicate medicines.")
+                                    Text("The portal name, age, and gender are used first. Medicines and dose history from both profiles are combined.")
                                 }
-                                Button(enabled = !busy && (localId != null || remoteId != null || links.isNotEmpty()),
-                                    modifier = Modifier.fillMaxWidth(),
-                                    onClick = { runAction {
-                                        DozyncSyncManager.enableSync(context, database, pending, localId, remoteId)
+                                val age = patientAge.toIntOrNull()
+                                val validFresh = freshProfile && (localId != null ||
+                                    (patientName.trim().length in 1..120 && age != null && age in 0..130))
+                                val resume = localId == null && remoteId == null && !freshProfile && links.isNotEmpty()
+                                Text("Sync shares this profile, medicines, schedules, and dose history. Alarms, photos, location checks, and SMS stay on this device.")
+                                Button(enabled = !busy && (remoteId != null || validFresh || resume),
+                                    modifier = Modifier.fillMaxWidth(), onClick = { runAction {
+                                        val newProfile = if (freshProfile && localId == null) {
+                                            User(fullName = patientName.trim(), age = requireNotNull(age),
+                                                gender = Gender.DO_NOT_SPECIFY, contactNumber = "")
+                                        } else null
+                                        DozyncSyncManager.enableSync(context, database, pending, localId, remoteId, newProfile)
                                         session = null
-                                        sync()
-                                    } }) {
-                                    Text(if (localId == null && remoteId == null && links.isNotEmpty()) "Resume linked profiles" else "Confirm and sync")
-                                }
+                                        syncAndContinue()
+                                    } }) { Text(if (resume) "Resume sync" else "Agree and start sync") }
                                 OutlinedButton(enabled = !busy, onClick = { runAction {
                                     session = null
                                     DozyncSyncManager.cancelSignIn(pending)
@@ -177,7 +223,7 @@ fun CloudSetupScreen(navController: NavController) {
                                 status.lastError?.takeIf { it != message }?.let { Text(it) }
                                 if (status.pendingOutboxCount > 0) Text("${status.pendingOutboxCount} changes waiting to sync")
                                 users.filter { it.userId in links }.forEach { Text("Linked profile ? ${it.fullName}") }
-                                Button(enabled = !busy, onClick = { runAction { sync() } }) { Text("Sync now") }
+                                Button(enabled = !busy, onClick = { runAction { syncAndContinue() } }) { Text("Sync now") }
                                 OutlinedButton(enabled = !busy, onClick = { confirmSignOut = true }) { Text("Sign out") }
                             }
                             else -> {
@@ -185,22 +231,62 @@ fun CloudSetupScreen(navController: NavController) {
                                     Text("Linked profiles and queued changes remain on this device. Sign in to the same account to resume. Use a separate Android user or installation for a different account.")
                                 }
                                 if (status.state == SyncState.AUTH_REQUIRED) Text("Sign in again to resume sync.")
-                                OutlinedTextField(serverUrl, { serverUrl = it }, label = { Text("Portal URL") },
-                                    enabled = !busy && links.isEmpty(), singleLine = true, modifier = Modifier.fillMaxWidth())
-                                OutlinedTextField(email, { email = it }, label = { Text("Portal email") },
-                                    enabled = !busy && links.isEmpty(), singleLine = true, modifier = Modifier.fillMaxWidth())
-                                OutlinedTextField(password, { password = it }, label = { Text("Password") },
-                                    enabled = !busy, singleLine = true, visualTransformation = PasswordVisualTransformation(),
+                                val creating = createAccount && links.isEmpty()
+                                Text(if (creating) "Create your Dozync account" else "Sign in to Dozync",
+                                    style = MaterialTheme.typography.titleLarge)
+                                if (BuildConfig.DEBUG) {
+                                    OutlinedTextField(serverUrl, { serverUrl = it }, label = { Text("Test portal origin") },
+                                        enabled = !busy && links.isEmpty(), singleLine = true, modifier = Modifier.fillMaxWidth())
+                                }
+                                if (creating) {
+                                    OutlinedTextField(displayName, { displayName = it }, label = { Text("Your name") },
+                                        enabled = !busy, singleLine = true, modifier = Modifier.fillMaxWidth())
+                                }
+                                OutlinedTextField(email, { email = it }, label = { Text("Email") },
+                                    enabled = !busy && links.isEmpty(), singleLine = true,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                                     modifier = Modifier.fillMaxWidth())
-                                Button(enabled = !busy && email.isNotBlank() && password.isNotBlank(),
-                                    modifier = Modifier.fillMaxWidth(), onClick = { runAction {
-                                        val enteredPassword = password
+                                OutlinedTextField(password, { password = it },
+                                    label = { Text(if (creating) "Password (10+ characters)" else "Password") },
+                                    enabled = !busy, singleLine = true, visualTransformation = PasswordVisualTransformation(),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                                    modifier = Modifier.fillMaxWidth())
+                                if (creating) {
+                                    OutlinedTextField(confirmPassword, { confirmPassword = it }, label = { Text("Confirm password") },
+                                        enabled = !busy, singleLine = true, visualTransformation = PasswordVisualTransformation(),
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                                        modifier = Modifier.fillMaxWidth())
+                                }
+                                if (creating && confirmPassword.isNotEmpty() && password != confirmPassword) {
+                                    Text("Passwords do not match.", color = MaterialTheme.colorScheme.error)
+                                }
+                                val valid = email.isNotBlank() && password.isNotBlank() &&
+                                    (!creating || (displayName.trim().length in 1..120 &&
+                                        password.length in 10..128 && password == confirmPassword))
+                                Button(enabled = !busy && valid, modifier = Modifier.fillMaxWidth(), onClick = { runAction {
+                                    localId = null
+                                    remoteId = null
+                                    freshProfile = creating
+                                    session = if (creating) {
+                                        DozyncSyncManager.createAccount(context, serverUrl, displayName, email, password)
+                                    } else DozyncSyncManager.signIn(context, serverUrl, email, password)
+                                    password = ""
+                                    confirmPassword = ""
+                                    null
+                                } }) { Text(if (creating) "Create account" else "Sign in") }
+                                if (links.isEmpty()) {
+                                    TextButton(enabled = !busy, onClick = {
+                                        createAccount = !creating
                                         password = ""
-                                        localId = null
-                                        remoteId = null
-                                        session = DozyncSyncManager.signIn(context, serverUrl, email, enteredPassword)
-                                        null
-                                    } }) { Text("Sign in") }
+                                        confirmPassword = ""
+                                        message = null
+                                    }) { Text(if (creating) "Already have an account? Sign in" else "Create an account") }
+                                }
+                                if (onOnboardingComplete != null) {
+                                    TextButton(enabled = !busy, onClick = { navController.navigate("newuser/2") }) {
+                                        Text(stringResource(R.string.portal_continue_local))
+                                    }
+                                }
                             }
                         }
                         if (busy) Text("Working?")

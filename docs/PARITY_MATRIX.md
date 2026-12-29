@@ -72,3 +72,13 @@ This matrix maps every real Android screen, data entity, setting, and Dozync-spe
 | Missed / Refill Low / Error | `#EF4444` (bg `#FEE2E2`, fg `#B91C1C`) | `#CF6679` (bg `#3F1313`, fg `#FCA5A5`) | `--status-missed` / `--destructive` |
 | Skipped | `#64748B` | `#94A3B8` | `--status-skipped` |
 | Strong Borders (`LocalStrongBorders`) | `1.5px solid outline @ 60%` | `1.5px solid outline @ 60%` | `[data-strong-borders="true"]` |
+
+
+## Account onboarding
+
+Profiles, medicines, schedules, and dose history are shared for explicitly linked patient
+profiles. Android reminders, snoozes, location verification, photos, and caregiver SMS remain
+device-only. Web actions are self-reported. This Android client sends no photo or location
+verification badges, photographs, precise coordinates, or structured contact details. Android
+local-only use needs no portal account. Android sync is available on API 26 and later. A different
+portal account uses a separate Android user or installation.

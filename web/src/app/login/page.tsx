@@ -61,7 +61,7 @@ export default function LoginPage() {
         <CardHeader>
           <CardTitle className="text-xl">Sign in to Dozync</CardTitle>
           <CardDescription>
-            Access your synchronized medication schedules, history, and analytics.
+            Use the same account you use in the Android app. The Android app also works without an account.
           </CardDescription>
         </CardHeader>
         <CardContent>
