@@ -1,8 +1,7 @@
 package com.example.dosezy.ui.subscreens
 
-import androidx.compose.foundation.background
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,43 +11,62 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material3.Icon
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.dosezy.R
+import com.example.dosezy.data.DosezyDatabase
+import com.example.dosezy.data.repository.ScheduleRepository
+import com.example.dosezy.data.sync.DozyncAutoSyncScheduler
+import com.example.dosezy.data.sync.DozyncSyncManager
+import com.example.dosezy.data.sync.DozyncSyncOutboxStore
+import com.example.dosezy.data.sync.DozyncSyncPreferences
+import com.example.dosezy.data.sync.SyncConsentConfig
 import com.example.dosezy.ui.components.TopBar
 import com.example.dosezy.ui.theme.dosezyStrongBorder
 import com.example.dosezy.utils.sharedUserViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun CloudSetupScreen(navController: NavController) {
     val userViewModel = sharedUserViewModel()
     val currentUser by userViewModel.currentUser.collectAsState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
-    val textPrimary = MaterialTheme.colorScheme.onSurface
-    val textSecondary = MaterialTheme.colorScheme.onSurfaceVariant
+    var snapshot by remember { mutableStateOf(DozyncSyncManager.getStatusSnapshot(context)) }
+    var serverUrl by remember { mutableStateOf(snapshot.serverBaseUrl.ifBlank { "http://10.0.2.2:3000" }) }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var statusMessage by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    fun refreshSnapshot() {
+        snapshot = DozyncSyncManager.getStatusSnapshot(context)
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -68,182 +86,236 @@ fun CloudSetupScreen(navController: NavController) {
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Card 1: Dosezy Cloud
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 0.dp,
                     shadowElevation = 4.dp,
                     border = dosezyStrongBorder()
                 ) {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(Color(0xFF8B5CF6).copy(alpha = 0.15f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Cloud,
-                                        contentDescription = null,
-                                        tint = Color(0xFF8B5CF6),
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(14.dp))
-                                Column {
-                                    Text(
-                                        text = stringResource(R.string.backup_cloud_title),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = textPrimary
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.backup_cloud_sub),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = textSecondary
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.width(8.dp))
-
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(
-                                    text = "$10/m",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = textSecondary.copy(alpha = 0.7f),
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                    border = dosezyStrongBorder(color = MaterialTheme.colorScheme.primary, width = 1.dp)
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.coming_soon),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                        fontSize = 11.sp,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         Text(
-                            text = stringResource(R.string.backup_cloud_desc),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = textSecondary,
-                            lineHeight = 20.sp
+                            text = "Opt-In Dozync Sync",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
                         )
+                        Text(
+                            text = "Status: ${snapshot.state.name} · Auto-sync on reconnect: ${if (snapshot.enabled) "Active" else "Off"} · Cursor: rev #${snapshot.lastCursor} · Pending outbox: ${snapshot.pendingOutboxCount}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "Local Room storage, reminders, snoozes, photo confirmation, location checks, and carrier SMS always remain local-first. Confirmation photos, precise GPS places, and SMS contacts are never uploaded.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        statusMessage?.let { msg ->
+                            Text(
+                                text = msg,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
 
-                // Card 2: Self-Hosted Caregiver
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 0.dp,
-                    shadowElevation = 4.dp,
-                    border = dosezyStrongBorder()
-                ) {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                if (!snapshot.enabled) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        shadowElevation = 4.dp,
+                        border = dosezyStrongBorder()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(Color(0xFF06B6D4).copy(alpha = 0.15f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Dns,
-                                        contentDescription = null,
-                                        tint = Color(0xFF06B6D4),
-                                        modifier = Modifier.size(24.dp)
-                                    )
+                            Text(
+                                text = "Connect Dozync Server",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            OutlinedTextField(
+                                value = serverUrl,
+                                onValueChange = { serverUrl = it },
+                                label = { Text("Server URL") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            OutlinedTextField(
+                                value = email,
+                                onValueChange = { email = it },
+                                label = { Text("Account Email") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            OutlinedTextField(
+                                value = password,
+                                onValueChange = { password = it },
+                                label = { Text("Password") },
+                                singleLine = true,
+                                visualTransformation = PasswordVisualTransformation(),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Button(
+                                enabled = !busy && email.isNotBlank() && password.isNotBlank(),
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = {
+                                    busy = true
+                                    statusMessage = null
+                                    scope.launch {
+                                        val authRes = DozyncSyncManager.signInAndEnable(
+                                            context = context,
+                                            serverBaseUrl = serverUrl,
+                                            email = email,
+                                            password = password,
+                                            deviceName = Build.MODEL ?: "Android Device"
+                                        )
+                                        if (authRes.isSuccess && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                            val db = DosezyDatabase.getInstance(context)
+                                            DozyncAutoSyncScheduler.startMonitoring(context)
+                                            DozyncSyncManager.enqueueSafeFirstSync(context, db)
+                                            val cycle = DozyncSyncManager.reconcileNow(context, db) { affectedUsers ->
+                                                val repo = ScheduleRepository(db)
+                                                affectedUsers.forEach { uid -> repo.rescheduleAllAlarms(uid, context) }
+                                            }
+                                            statusMessage = "Connected and synced (rev #${cycle.nextCursor}). Auto-sync on reconnect is active."
+                                        } else {
+                                            statusMessage = authRes.exceptionOrNull()?.message ?: "Sign-in failed."
+                                        }
+                                        refreshSnapshot()
+                                        busy = false
+                                    }
                                 }
-                                Spacer(modifier = Modifier.width(14.dp))
-                                Column {
-                                    Text(
-                                        text = stringResource(R.string.backup_self_hosted_title),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = textPrimary
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.backup_self_hosted_sub),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = textSecondary
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.width(8.dp))
-
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                border = dosezyStrongBorder(color = MaterialTheme.colorScheme.primary, width = 1.dp)
                             ) {
-                                Text(
-                                    text = stringResource(R.string.coming_soon),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    fontSize = 11.sp,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
+                                Text(if (busy) "Connecting..." else "Enable Opt-In Sync & Run Safe First Sync")
                             }
                         }
+                    }
+                } else {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        shadowElevation = 4.dp,
+                        border = dosezyStrongBorder()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(
+                                text = "Privacy Scopes (Local by Default)",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            ConsentToggleRow(
+                                label = "Sync allergies & medical conditions",
+                                checked = snapshot.consent.syncClinicalProfileNotes,
+                                onCheckedChange = { v ->
+                                    DozyncSyncPreferences.saveConsentConfig(
+                                        context,
+                                        snapshot.consent.copy(syncClinicalProfileNotes = v)
+                                    )
+                                    refreshSnapshot()
+                                }
+                            )
+                            ConsentToggleRow(
+                                label = "Sync local verification badge (metadata only)",
+                                checked = snapshot.consent.syncVerificationBadges,
+                                onCheckedChange = { v ->
+                                    DozyncSyncPreferences.saveConsentConfig(
+                                        context,
+                                        snapshot.consent.copy(syncVerificationBadges = v)
+                                    )
+                                    refreshSnapshot()
+                                }
+                            )
+                            ConsentToggleRow(
+                                label = "Sync profile contact phone number",
+                                checked = snapshot.consent.syncContactDetails,
+                                onCheckedChange = { v ->
+                                    DozyncSyncPreferences.saveConsentConfig(
+                                        context,
+                                        snapshot.consent.copy(syncContactDetails = v)
+                                    )
+                                    refreshSnapshot()
+                                }
+                            )
 
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = stringResource(R.string.backup_self_hosted_desc),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = textSecondary,
-                            lineHeight = 20.sp
-                        )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Button(
+                                    enabled = !busy,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = {
+                                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return@Button
+                                        busy = true
+                                        scope.launch {
+                                            val db = DosezyDatabase.getInstance(context)
+                                            val res = DozyncSyncManager.reconcileNow(context, db) { affectedUsers ->
+                                                val repo = ScheduleRepository(db)
+                                                affectedUsers.forEach { uid -> repo.rescheduleAllAlarms(uid, context) }
+                                            }
+                                            statusMessage = res.errorSummary
+                                                ?: "Synced: pushed ${res.pushedCount}, pulled ${res.pulledMedicines} meds / ${res.pulledSchedules} logs."
+                                            refreshSnapshot()
+                                            busy = false
+                                        }
+                                    }
+                                ) {
+                                    Text(if (busy) "Syncing..." else "Sync Now")
+                                }
+
+                                OutlinedButton(
+                                    enabled = !busy,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = {
+                                        DozyncAutoSyncScheduler.stopMonitoring(context)
+                                        DozyncSyncPreferences.disconnect(context)
+                                        DozyncSyncOutboxStore.getInstance(context).clearAll()
+                                        statusMessage = "Disconnected. Auto-sync stopped; all local medications and history remain on device."
+                                        refreshSnapshot()
+                                    }
+                                ) {
+                                    Text("Disconnect")
+                                }
+                            }
+                        }
                     }
                 }
 
                 Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(24.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun ConsentToggleRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f)
+        )
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

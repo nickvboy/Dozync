@@ -7,6 +7,7 @@
     <cloud-backup>
         <exclude domain="sharedpref" path="location_snoozes.xml"/>
         <exclude domain="sharedpref" path="sms_notifications.xml"/>
+        <exclude domain="sharedpref" path="dozync_sync_prefs.xml"/>
         <!-- Guard: Prevent patient medical database from leaking to Google Drive cloud backups (#HIPAA, #GDPR) -->
         <exclude domain="database" path="dosezy_database"/>
         <exclude domain="database" path="dosezy_database-shm"/>
@@ -20,5 +21,6 @@
         <include domain="sharedpref" path="."/>
         <exclude domain="sharedpref" path="location_snoozes.xml"/>
         <exclude domain="sharedpref" path="sms_notifications.xml"/>
+        <exclude domain="sharedpref" path="dozync_sync_prefs.xml"/>
     </device-transfer>
 </data-extraction-rules>

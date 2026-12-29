@@ -533,6 +533,16 @@ class ScheduleRepository(private val database: DosezyDatabase) {
             // Guard: Record successfully logged dose to satisfy minimum engagement thresholds for review prompts
             com.example.dosezy.utils.ReviewPreferences.incrementCompletedDoses(context)
         }
+
+        // 7. Opt-in sync outbox enqueue (no-op when offline-only; never gates local intake)
+        if (context != null) {
+            runCatching {
+                val updated = database.scheduleDao().getScheduleEntryById(entryId)
+                if (updated != null) {
+                    com.example.dosezy.data.sync.DozyncSyncManager.enqueueScheduleEntryUpsert(context, updated)
+                }
+            }
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -565,6 +575,12 @@ class ScheduleRepository(private val database: DosezyDatabase) {
         // Guard: Forward SKIPPED status so syncSlotNotificationAndAlarms does not re-post dismissed notifications or reset nagging (#BUG-STALE-SLOT-SYNC)
         if (context != null) {
             syncSlotNotificationAndAlarms(entryId, entry?.copy(status = MedicationStatus.SKIPPED), context)
+            runCatching {
+                val updated = database.scheduleDao().getScheduleEntryById(entryId)
+                if (updated != null) {
+                    com.example.dosezy.data.sync.DozyncSyncManager.enqueueScheduleEntryUpsert(context, updated)
+                }
+            }
         }
     }
 

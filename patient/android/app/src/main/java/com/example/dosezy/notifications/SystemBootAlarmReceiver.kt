@@ -53,6 +53,9 @@ class SystemBootAlarmReceiver : BroadcastReceiver() {
             try {
                 LocationSnoozes.restore(context)
                 MedicineAlarmReceiver.rescheduleAllAlarmsGlobal(context)
+                runCatching {
+                    com.example.dosezy.data.sync.DozyncAutoSyncScheduler.initializeIfOptedIn(context)
+                }
             } finally {
                 try { wakeLock?.let { if (it.isHeld) it.release() } } catch (_: Exception) {}
                 pendingResult?.finish()

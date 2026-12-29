@@ -71,6 +71,11 @@ class MedicineRepository @Inject constructor(
             com.example.dosezy.widget.DosezyAppWidgetProvider.updateAppWidgets(this.context)
         } catch (_: Exception) {}
 
+        // Opt-in sync outbox enqueue (no-op when offline-only; never blocks local operation)
+        runCatching {
+            com.example.dosezy.data.sync.DozyncSyncManager.enqueueMedicineUpsert(this.context, medicine)
+        }
+
         // Debug
         val allEntries = database.scheduleDao().getAllScheduleEntries(medicine.userId)
         Log.d(TAG, "Total schedule entries in DB: ${allEntries.size}")
@@ -173,6 +178,11 @@ class MedicineRepository @Inject constructor(
         try {
             com.example.dosezy.widget.DosezyAppWidgetProvider.updateAppWidgets(this.context)
         } catch (_: Exception) {}
+
+        // Opt-in sync outbox enqueue (no-op when offline-only; never blocks local operation)
+        runCatching {
+            com.example.dosezy.data.sync.DozyncSyncManager.enqueueMedicineUpsert(this.context, medicine)
+        }
     }
 
     /**
@@ -292,6 +302,11 @@ class MedicineRepository @Inject constructor(
         try {
             com.example.dosezy.widget.DosezyAppWidgetProvider.updateAppWidgets(this.context)
         } catch (_: Exception) {}
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            runCatching {
+                com.example.dosezy.data.sync.DozyncSyncManager.enqueueMedicineUpsert(this.context, persisted)
+            }
+        }
         return persisted.currentStock
     }
 
@@ -408,6 +423,11 @@ class MedicineRepository @Inject constructor(
         try {
             com.example.dosezy.widget.DosezyAppWidgetProvider.updateAppWidgets(this.context)
         } catch (_: Exception) {}
+
+        // Opt-in sync outbox tombstone enqueue (no-op when offline-only; never blocks local operation)
+        runCatching {
+            com.example.dosezy.data.sync.DozyncSyncManager.enqueueMedicineDelete(this.context, medicine.medicineId)
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
