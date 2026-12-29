@@ -121,3 +121,28 @@ pg_restore --no-owner --no-privileges --dbname="dozync_restored" dozync-backup-Y
 3. Use a dedicated least-privilege PostgreSQL role for the runtime app and a separate migration role if desired.
 4. Monitor `GET /api/v1/health` (returns HTTP `200` with DB probe and `X-Dozync-Sync-Protocol: 1`, or `503` if Postgres is unreachable).
 5. Note on Privacy: Server logs emit only non-sensitive sync counts and status codes (`logSyncMetadata`) — medication names, dosages, notes, allergies, contacts, passwords, and tokens are never logged.
+
+## 6. Native PostgreSQL on Windows (Production)
+
+The separate dozync-postgres18 and dozync-prod Windows services start
+automatically under dedicated virtual accounts. PostgreSQL listens on
+127.0.0.1:5540 with SCRAM; the app waits for an authenticated query, then
+serves on 127.0.0.1:3050 behind the existing HTTPS proxy. The public,
+database-backed health check recovered before Windows sign-in after
+the December 29, 2026 reboot.
+
+The [Windows migration scripts](../deploy/windows/) record the one-time
+Docker-to-native cutover. Do not rerun them on the healthy native deployment.
+Review service names, ports, paths, public URL, and expected schema before
+adapting to another host. Use an administrator-approved PowerShell session,
+a protected staging path outside the checkout, and a stopped, loopback-only
+PostgreSQL 18 cluster initialized with SCRAM and role dozync_native_admin.
+The staging directory holds the cluster in data and the administrator
+password in db-admin. Pass the candidate dump as ArchivePath to provisioning.
+Keep all staging data, passwords, status files, config and dumps out of Git.
+
+The cutover script expects the original Docker-backed service configuration.
+It fences source writes, takes and validates a fresh backup, switches the
+runtime, and checks authenticated HTTPS after restart. Keep rollback files
+protected. Once native writes resume, reconcile them before any rollback
+to Docker. Use native PostgreSQL tools for ongoing backups.
