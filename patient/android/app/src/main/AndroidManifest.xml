@@ -10,9 +10,11 @@
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <!-- Core Runtime & Alarm Permissions -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
@@ -112,6 +114,12 @@
         <!-- Internal Alarm Receiver (non-exported so third-party apps cannot spoof alarms or PRN alerts) -->
         <receiver
             android:name=".notifications.MedicineAlarmReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <!-- Internal non-exported SMS sent-status receiver for accurate queued/sent/failed tracking -->
+        <receiver
+            android:name=".notifications.sms.SmsSentStatusReceiver"
             android:enabled="true"
             android:exported="false" />
 

@@ -40,11 +40,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.example.dosezy.R
 import com.example.dosezy.data.model.Theme
 import com.example.dosezy.notifications.components.AlarmScreenContent
+import com.example.dosezy.notifications.components.AlarmSnoozeSelection
 import com.example.dosezy.ui.theme.DosezyTheme
 import com.example.dosezy.ui.viewmodels.AlarmViewModel
 import com.example.dosezy.utils.LocaleHelper
@@ -422,6 +424,7 @@ class AlarmActivity : ComponentActivity() {
             val unlockPendingLock = remember(currentEntryIds, unlockResetCounter) { java.util.concurrent.atomic.AtomicBoolean(false) }
             var isActionSubmitting by remember(currentEntryIds, unlockResetCounter) { mutableStateOf(false) }
             var showLocationTakeGate by remember(currentEntryIds, unlockResetCounter) { mutableStateOf(false) }
+            var approvalDraft by remember(currentEntryIds) { mutableStateOf<Intent?>(null) }
 
             val submitTakeAction: () -> Unit = {
                 // Guard: Enforce single terminal action submission per alarm cohort so double-taps/Back cannot race (#BUG-ALARM-DOUBLE-SUBMIT)
@@ -437,6 +440,10 @@ class AlarmActivity : ComponentActivity() {
                         fallbackMedName = currentMedName,
                         scheduledTime = currentSchedTime,
                         isIntakeReAlert = currentIsIntakeReAlert,
+                        triggerApprovalSms = true,
+                        onDraftReady = if (user?.slideActionsEnabled != false) {
+                            { draft -> approvalDraft = draft }
+                        } else null,
                         onComplete = dismissAction
                     )
                 }
@@ -477,13 +484,65 @@ class AlarmActivity : ComponentActivity() {
                     darkTheme = isDark,
                     strongBorders = user?.thickerCalendarDayHighlight == true
                 ) {
-                    val openSnooze: (Int) -> Unit = { default ->
-                        val open = {
-                            val ids = uiState.medicinesList.map { it.first.entryId }
-                                .ifEmpty { currentEntryIds }.filter { it.isNotEmpty() }.distinct()
-                            if (ids.isNotEmpty()) snoozeChooser.launch(SnoozeChooserActivity.intent(context, ids, default))
+                    val openSnooze: (AlarmSnoozeSelection) -> Unit = { selection ->
+                        val ids = uiState.medicinesList.map { it.first.entryId }
+                            .ifEmpty { currentEntryIds }.filter { it.isNotEmpty() }.distinct()
+                        if (ids.isNotEmpty()) {
+                            val defaultMinutes = (user?.snoozeDuration ?: currentSnoozeMinutes).takeIf { it > 0 } ?: 10
+                            when (selection) {
+                                is AlarmSnoozeSelection.Duration -> {
+                                    if (submitLock.compareAndSet(false, true)) {
+                                        isActionSubmitting = true
+                                        cancelPhotoModalAbandonWatchdog()
+                                        photoAudioState.invalidateSession()
+                                        val deadline = System.currentTimeMillis() +
+                                            java.util.concurrent.TimeUnit.MINUTES.toMillis(selection.minutes.toLong())
+                                        lifecycleScope.launch {
+                                            val result = SnoozeChooserActivity.scheduleAlertSnooze(
+                                                context = applicationContext,
+                                                ids = ids,
+                                                deadline = deadline,
+                                                place = null
+                                            )
+                                            if (result == null) {
+                                                submitLock.set(false)
+                                                isActionSubmitting = false
+                                                unlockResetCounterState.value += 1
+                                                Toast.makeText(context, R.string.snooze_schedule_failed, Toast.LENGTH_LONG).show()
+                                            } else {
+                                                Toast.makeText(context, R.string.snooze_scheduled, Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                    }
+                                }
+                                AlarmSnoozeSelection.CustomTime -> {
+                                    val open = {
+                                        snoozeChooser.launch(
+                                            SnoozeChooserActivity.intent(
+                                                context = context,
+                                                entryIds = ids,
+                                                defaultMinutes = defaultMinutes,
+                                                initialMode = SnoozeChooserActivity.MODE_DATE_TIME
+                                            )
+                                        )
+                                    }
+                                    if (isKeyguardLockedState.value) requestDeviceUnlock(open) else open()
+                                }
+                                AlarmSnoozeSelection.UntilArrive -> {
+                                    val open = {
+                                        snoozeChooser.launch(
+                                            SnoozeChooserActivity.intent(
+                                                context = context,
+                                                entryIds = ids,
+                                                defaultMinutes = defaultMinutes,
+                                                initialMode = SnoozeChooserActivity.MODE_ARRIVAL
+                                            )
+                                        )
+                                    }
+                                    if (isKeyguardLockedState.value) requestDeviceUnlock(open) else open()
+                                }
+                            }
                         }
-                        if (isKeyguardLockedState.value) requestDeviceUnlock(open) else open()
                     }
                     AlarmScreenContent(
                         initialMedicineName = currentMedName,
@@ -516,6 +575,22 @@ class AlarmActivity : ComponentActivity() {
                         }
                     )
 
+                    if (approvalDraft != null) {
+                        ApprovalDraftDialog(
+                            onDismiss = dismissAction,
+                            onOpen = {
+                                val openDraft: () -> Unit = {
+                                    val draft = approvalDraft
+                                    if (draft != null) {
+                                        approvalDraft = null
+                                        openApprovalDraft(draft)
+                                        dismissAction()
+                                    }
+                                }
+                                if (isKeyguardLockedState.value) requestDeviceUnlock(openDraft) else openDraft()
+                            }
+                        )
+                    }
                     if (showLocationTakeGate) {
                         TakeConfirmationGate(
                             scheduledTimeText = currentSchedTime,
@@ -550,6 +625,35 @@ class AlarmActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun openApprovalDraft(draft: Intent) {
+        try {
+            startActivity(draft)
+        } catch (_: android.content.ActivityNotFoundException) {
+            Toast.makeText(this, R.string.sms_draft_unavailable, Toast.LENGTH_LONG).show()
+        } catch (_: SecurityException) {
+            Toast.makeText(this, R.string.sms_draft_unavailable, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun ApprovalDraftDialog(onDismiss: () -> Unit, onOpen: () -> Unit) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { androidx.compose.material3.Text(stringResource(R.string.sms_draft_saved)) },
+            text = { androidx.compose.material3.Text(stringResource(R.string.sms_draft_review)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = onOpen) {
+                    androidx.compose.material3.Text(stringResource(R.string.sms_draft_title))
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = onDismiss) {
+                    androidx.compose.material3.Text(stringResource(R.string.cancel))
+                }
+            }
+        )
     }
 
     private fun setupWindowFlags() {

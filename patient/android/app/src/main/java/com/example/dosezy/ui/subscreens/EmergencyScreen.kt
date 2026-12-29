@@ -77,6 +77,8 @@ import com.example.dosezy.ui.components.TopBar
 import com.example.dosezy.ui.viewmodels.UserViewModel
 import com.example.dosezy.data.model.normalizeArabicDigits
 import com.example.dosezy.data.model.getLocalizedName
+import com.example.dosezy.notifications.sms.SharedContact
+import com.example.dosezy.notifications.sms.SmsContactStore
 import com.example.dosezy.ui.theme.dosezyFieldUnfocusedBorderColor
 import com.example.dosezy.ui.theme.dosezyStrongBorder
 
@@ -231,45 +233,16 @@ fun EmergencyContent(currentUser: com.example.dosezy.data.model.User?) {
     var selectedCountry by remember(defaultCountry) { mutableStateOf(defaultCountry) }
     var countryDropdownExpanded by remember { mutableStateOf(false) }
 
-    // Persist personal contacts via SharedPreferences, namespaced per user profile
-    val prefs = context.getSharedPreferences("emergency_contacts", android.content.Context.MODE_PRIVATE)
+    // Persist personal contacts via shared SmsContactStore (emergency_contacts prefs, namespaced per user profile)
     val customContacts = remember(currentUser?.userId) {
-        val currentUserId = currentUser?.userId
-        val userKey = if (currentUserId != null) "contacts_json_$currentUserId" else null
-        var saved = if (userKey != null) prefs.getString(userKey, null) else null
-        // Guard: Migrate legacy contacts_json only once into active profile; never fall back to contacts_json_default to prevent leaking contacts to newly created profiles
-        if (currentUserId != null && saved == null) {
-            saved = prefs.getString("contacts_json", null)
-            if (saved != null) {
-                prefs.edit().putString(userKey, saved).remove("contacts_json").remove("contacts_json_default").apply()
-            }
+        androidx.compose.runtime.mutableStateListOf<SharedContact>().apply {
+            addAll(SmsContactStore.loadContacts(context, currentUser?.userId))
         }
-        val list = androidx.compose.runtime.mutableStateListOf<Pair<String, String>>()
-        if (!saved.isNullOrEmpty()) {
-            try {
-                val arr = org.json.JSONArray(saved)
-                for (i in 0 until arr.length()) {
-                    val obj = arr.getJSONObject(i)
-                    list.add(Pair(obj.getString("name"), obj.getString("phone")))
-                }
-            } catch (_: Exception) {}
-        }
-        list
     }
 
-    // Helper to persist contacts
+    // Helper to persist contacts while preserving per-contact SMS opt-in flags
     fun saveContacts() {
-        // Guard: Prevent saving to unisolated default key when currentUser is null to prevent cross-profile contact leakage
-        val userId = currentUser?.userId ?: return
-        val arr = org.json.JSONArray()
-        customContacts.forEach { (name, phone) ->
-            val obj = org.json.JSONObject()
-            obj.put("name", name)
-            obj.put("phone", phone)
-            arr.put(obj)
-        }
-        val userKey = "contacts_json_$userId"
-        prefs.edit().putString(userKey, arr.toString()).remove("contacts_json_default").apply()
+        SmsContactStore.saveContacts(context, currentUser?.userId, customContacts.toList())
     }
 
     var showAddContactDialog by remember { mutableStateOf(false) }
@@ -749,7 +722,9 @@ fun EmergencyContent(currentUser: com.example.dosezy.data.model.User?) {
                 )
             }
         } else {
-            customContacts.forEachIndexed { index, (name, phone) ->
+            customContacts.forEachIndexed { index, contact ->
+                val name = contact.name
+                val phone = contact.phone
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -873,7 +848,13 @@ fun EmergencyContent(currentUser: com.example.dosezy.data.model.User?) {
                     onClick = {
                         if (contactName.isNotBlank() && hasDialableChar) {
                             // Guard: Normalize Arabic/Indic numerals when saving contact phone to maintain consistent ASCII digit representation
-                            customContacts.add(Pair(contactName.trim(), contactPhone.normalizeArabicDigits().trim()))
+                            customContacts.add(
+                                SharedContact(
+                                    name = contactName.trim(),
+                                    phone = contactPhone.normalizeArabicDigits().trim(),
+                                    smsOptIn = false
+                                )
+                            )
                             saveContacts()
                             showAddContactDialog = false
                         }

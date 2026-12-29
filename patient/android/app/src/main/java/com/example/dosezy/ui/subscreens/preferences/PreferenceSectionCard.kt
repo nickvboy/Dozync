@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -72,6 +73,12 @@ enum class PreferenceSection(
         descRes = R.string.pref_section_dose_tracking_desc,
         icon = Icons.Default.Schedule,
         settingsCount = 9
+    ),
+    SMS(
+        titleRes = R.string.pref_section_sms,
+        descRes = R.string.pref_section_sms_desc,
+        icon = Icons.Default.Sms,
+        settingsCount = 2
     )
 }
 

@@ -227,6 +227,8 @@ class AlarmViewModel @Inject constructor(
         fallbackMedName: String,
         scheduledTime: String,
         isIntakeReAlert: Boolean,
+        triggerApprovalSms: Boolean = false,
+        onDraftReady: ((android.content.Intent) -> Unit)? = null,
         onComplete: () -> Unit
     ) {
         viewModelScope.launch(ioDispatcher) {
@@ -247,6 +249,8 @@ class AlarmViewModel @Inject constructor(
             val allTargetIds = (userEntryIds + state.medicinesList.map { it.first.entryId })
                 .filter { it.isNotEmpty() }.distinct()
 
+            var smsSummary: com.example.dosezy.notifications.sms.SmsDispatchSummary? = null
+            var approvedDraft: android.content.Intent? = null
             if (resolvedUser?.intakeSafeguardEnabled == true && !isIntakeReAlert) {
                 val medNames = state.medicinesList.map { it.second.medicationName }.ifEmpty {
                     allTargetIds.mapNotNull { id ->
@@ -267,11 +271,55 @@ class AlarmViewModel @Inject constructor(
                 )
             } else {
                 withContext(NonCancellable) {
-                    takeCohortUseCase(allTargetIds, user = resolvedUser)
+                    val approvalTime = LocalDateTime.now()
+                    val sms = com.example.dosezy.notifications.sms.SmsNotificationManager
+                    val manualMode = triggerApprovalSms && sms.isDraftEnabled(context, targetUserId)
+                    val draft = if (manualMode && onDraftReady != null) {
+                        sms.approvalDraft(context, resolvedUser, approvalTime)
+                    } else null
+                    if (draft != null) {
+                        takeCohortUseCase(allTargetIds, customTakenAt = approvalTime, user = resolvedUser, finishAlarm = false)
+                    } else {
+                        takeCohortUseCase(allTargetIds, customTakenAt = approvalTime, user = resolvedUser)
+                    }
+                    if (triggerApprovalSms && allTargetIds.isNotEmpty()) {
+                        val savedTakenIds = allTargetIds.filter { id ->
+                            val entry = database.scheduleDao().getScheduleEntryById(id)
+                            val taken = entry?.status == com.example.dosezy.data.model.MedicationStatus.TAKEN_ON_TIME ||
+                                entry?.status == com.example.dosezy.data.model.MedicationStatus.TAKEN_LATE
+                            taken && (!manualMode || entry?.takenAt == approvalTime.truncatedTo(java.time.temporal.ChronoUnit.MILLIS))
+                        }
+                        if (savedTakenIds.isNotEmpty()) {
+                            if (manualMode) {
+                                approvedDraft = draft
+                            } else smsSummary = runCatching {
+                                sms.dispatchApprovalSms(
+                                    context = context.applicationContext,
+                                    user = resolvedUser,
+                                    entryIds = savedTakenIds,
+                                    approvalTime = approvalTime
+                                )
+                            }.getOrNull()
+                        }
+                    }
                 }
             }
             withContext(Dispatchers.Main) {
-                onComplete()
+                smsSummary?.let { summary ->
+                    val toastRes = when {
+                        summary.denied -> com.example.dosezy.R.string.sms_toast_denied
+                        summary.unsupported -> com.example.dosezy.R.string.sms_toast_unsupported
+                        summary.failed > 0 && summary.sent == 0 && summary.queued == 0 -> com.example.dosezy.R.string.sms_toast_failed
+                        else -> null
+                    }
+                    if (toastRes != null) {
+                        runCatching {
+                            android.widget.Toast.makeText(context.applicationContext, toastRes, android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+                val draft = approvedDraft
+                if (draft != null && onDraftReady != null) onDraftReady(draft) else onComplete()
             }
         }
     }

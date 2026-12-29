@@ -14,11 +14,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AlarmOff
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material.icons.filled.Snooze
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
@@ -104,5 +106,7 @@ private fun getIconVector(iconName: String) = when (iconName) {
     "alarm", "alarm_sound", "sound", "volume" -> Icons.Default.Schedule
     "alarm_duration", "duration" -> Icons.Default.Timer
     "language" -> Icons.Default.Language
+    "sms" -> Icons.Default.Sms
+    "sms_contacts" -> Icons.Default.Contacts
     else -> Icons.Default.Settings
 }

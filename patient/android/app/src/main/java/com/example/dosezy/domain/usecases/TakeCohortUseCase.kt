@@ -42,7 +42,8 @@ class TakeCohortUseCase @Inject constructor(
         entryIds: List<String>,
         customTakenAt: LocalDateTime = LocalDateTime.now(),
         notes: String? = null,
-        user: User? = null
+        user: User? = null,
+        finishAlarm: Boolean = true
     ) = withContext(NonCancellable) {
         if (entryIds.isEmpty()) return@withContext
         val alarmScheduler = AlarmScheduler(context)
@@ -80,7 +81,7 @@ class TakeCohortUseCase @Inject constructor(
             scheduleRepository.recordDoseTaken(id, status, nowStr, context, notes, syncSlotNotification = false)
         }
         // Guard: Stop active alarm audio and AlarmActivity after batch take (runs under NonCancellable so slot sync finishes reliably)
-        com.example.dosezy.notifications.AlarmActivity.stopActiveAlarm()
+        if (finishAlarm) com.example.dosezy.notifications.AlarmActivity.stopActiveAlarm()
 
         // Guard: Coordinate slot notification sync and widget updates across each distinct user and time slot (#BUG-MULTI-SLOT-COHORT, #BUG-MULTIUSER-COHORT)
         val entries = entryIds.mapNotNull { database.scheduleDao().getScheduleEntryById(it) }

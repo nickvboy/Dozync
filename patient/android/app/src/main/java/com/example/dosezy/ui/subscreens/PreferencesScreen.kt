@@ -84,10 +84,14 @@ import com.example.dosezy.ui.subscreens.preferences.ReminderTypeSelectionDialog
 import com.example.dosezy.ui.subscreens.preferences.SnoozeSelectionDialog
 import com.example.dosezy.ui.subscreens.preferences.ThemeSelectionDialog
 import com.example.dosezy.ui.subscreens.preferences.TimeFormatSelectionDialog
+import com.example.dosezy.ui.subscreens.preferences.SmsContactsSubpage
+import com.example.dosezy.ui.subscreens.preferences.SmsOptionsSubpage
+import com.example.dosezy.ui.subscreens.preferences.SmsSubpage
 import com.example.dosezy.ui.subscreens.preferences.appearancePreferencesSection
 import com.example.dosezy.ui.subscreens.preferences.doseTrackingPreferencesSection
 import com.example.dosezy.ui.subscreens.preferences.generalPreferencesSection
 import com.example.dosezy.ui.subscreens.preferences.notificationAlarmPreferencesSection
+import com.example.dosezy.ui.subscreens.preferences.smsPreferencesSection
 import com.example.dosezy.ui.viewmodels.UserViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -107,13 +111,16 @@ fun PreferencesScreen(navController: NavController) {
     var selectedSection by androidx.compose.runtime.saveable.rememberSaveable(
         stateSaver = com.example.dosezy.utils.FormStateSavers.nullableEnumSaver<PreferenceSection>()
     ) { mutableStateOf<PreferenceSection?>(null) }
+    var selectedSmsSubpage by androidx.compose.runtime.saveable.rememberSaveable(
+        stateSaver = com.example.dosezy.utils.FormStateSavers.nullableEnumSaver<SmsSubpage>()
+    ) { mutableStateOf<SmsSubpage?>(null) }
 
-    // Intercept back navigation when zoomed into a section or searching
-    BackHandler(enabled = selectedSection != null || searchQuery.isNotEmpty()) {
-        if (searchQuery.isNotEmpty()) {
-            searchQuery = ""
-        } else {
-            selectedSection = null
+    // Intercept back navigation when zoomed into a subpage, section, or searching
+    BackHandler(enabled = selectedSmsSubpage != null || selectedSection != null || searchQuery.isNotEmpty()) {
+        when {
+            selectedSmsSubpage != null -> selectedSmsSubpage = null
+            searchQuery.isNotEmpty() -> searchQuery = ""
+            else -> selectedSection = null
         }
     }
 
@@ -138,18 +145,19 @@ fun PreferencesScreen(navController: NavController) {
             TopBar(
                 navController = navController,
                 currentUser = currentUser,
-                title = if (selectedSection != null && searchQuery.isBlank()) {
-                    stringResource(selectedSection!!.titleRes)
-                } else {
-                    stringResource(R.string.pref_title)
+                title = when {
+                    selectedSmsSubpage == SmsSubpage.OPTIONS -> stringResource(R.string.pref_sms_options)
+                    selectedSmsSubpage == SmsSubpage.CONTACTS -> stringResource(R.string.pref_sms_contacts)
+                    selectedSection != null && searchQuery.isBlank() -> stringResource(selectedSection!!.titleRes)
+                    else -> stringResource(R.string.pref_title)
                 },
                 showBackButton = true,
-                onBackClick = if (selectedSection != null || searchQuery.isNotEmpty()) {
+                onBackClick = if (selectedSmsSubpage != null || selectedSection != null || searchQuery.isNotEmpty()) {
                     {
-                        if (searchQuery.isNotEmpty()) {
-                            searchQuery = ""
-                        } else {
-                            selectedSection = null
+                        when {
+                            selectedSmsSubpage != null -> selectedSmsSubpage = null
+                            searchQuery.isNotEmpty() -> searchQuery = ""
+                            else -> selectedSection = null
                         }
                     }
                 } else null,
@@ -162,6 +170,14 @@ fun PreferencesScreen(navController: NavController) {
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
+            when (selectedSmsSubpage) {
+                SmsSubpage.OPTIONS -> {
+                    SmsOptionsSubpage(currentUser = currentUser)
+                }
+                SmsSubpage.CONTACTS -> {
+                    SmsContactsSubpage(currentUser = currentUser)
+                }
+                null -> {
             // Squircle Search Bar at the top (#154, Rule 12)
             OutlinedTextField(
                 value = searchQuery,
@@ -327,6 +343,23 @@ fun PreferencesScreen(navController: NavController) {
                             searchQuery = searchQuery,
                             showHeader = true
                         )
+
+                        // ── SMS Section ──
+                        smsPreferencesSection(
+                            currentUser = currentUser,
+                            onOpenSmsOptions = {
+                                searchQuery = ""
+                                selectedSection = PreferenceSection.SMS
+                                selectedSmsSubpage = SmsSubpage.OPTIONS
+                            },
+                            onOpenSmsContacts = {
+                                searchQuery = ""
+                                selectedSection = PreferenceSection.SMS
+                                selectedSmsSubpage = SmsSubpage.CONTACTS
+                            },
+                            searchQuery = searchQuery,
+                            showHeader = true
+                        )
                     }
 
                     item {
@@ -403,6 +436,21 @@ fun PreferencesScreen(navController: NavController) {
                                             .fillMaxHeight(),
                                         onClick = { selectedSection = PreferenceSection.DOSE_TRACKING }
                                     )
+                                }
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(IntrinsicSize.Max),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    PreferenceSectionCard(
+                                        section = PreferenceSection.SMS,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight(),
+                                        onClick = { selectedSection = PreferenceSection.SMS }
+                                    )
+                                    Spacer(modifier = Modifier.weight(1f))
                                 }
                                 Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                                 Spacer(modifier = Modifier.height(32.dp))
@@ -521,7 +569,23 @@ fun PreferencesScreen(navController: NavController) {
                                 }
                             }
                         }
+                        PreferenceSection.SMS -> {
+                            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                                smsPreferencesSection(
+                                    currentUser = currentUser,
+                                    onOpenSmsOptions = { selectedSmsSubpage = SmsSubpage.OPTIONS },
+                                    onOpenSmsContacts = { selectedSmsSubpage = SmsSubpage.CONTACTS },
+                                    showHeader = false
+                                )
+                                item {
+                                    Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                                    Spacer(modifier = Modifier.height(32.dp))
+                                }
+                            }
+                        }
                     }
+                }
+            }
                 }
             }
         }
@@ -834,6 +898,14 @@ private fun hasAnyPreferenceMatches(
         if (hours == 1) stringResource(R.string.hour_format, hours) else stringResource(R.string.hours_format, hours)
     }
     if (stringResource(R.string.pref_missed_after).contains(q, ignoreCase = true) || missedLabel.contains(q, ignoreCase = true)) return true
+
+    // SMS
+    if (stringResource(R.string.pref_section_sms).contains(q, ignoreCase = true) ||
+        stringResource(R.string.pref_sms_options).contains(q, ignoreCase = true) ||
+        stringResource(R.string.pref_sms_options_desc).contains(q, ignoreCase = true) ||
+        stringResource(R.string.pref_sms_contacts).contains(q, ignoreCase = true) ||
+        stringResource(R.string.pref_sms_contacts_desc).contains(q, ignoreCase = true)
+    ) return true
 
     return false
 }

@@ -5,6 +5,7 @@
 -->
 <full-backup-content>
     <exclude domain="sharedpref" path="location_snoozes.xml"/>
+    <exclude domain="sharedpref" path="sms_notifications.xml"/>
     <!-- Guard: Exclude patient medical SQLite database from cloud auto-backup to uphold offline-first privacy -->
     <exclude domain="database" path="dosezy_database"/>
     <exclude domain="database" path="dosezy_database-shm"/>

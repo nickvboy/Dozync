@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -56,8 +58,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -77,6 +84,12 @@ import com.example.dosezy.utils.TimeFormatUtils
 import java.io.File
 import java.time.LocalTime
 
+sealed class AlarmSnoozeSelection {
+    data class Duration(val minutes: Int) : AlarmSnoozeSelection()
+    data object CustomTime : AlarmSnoozeSelection()
+    data object UntilArrive : AlarmSnoozeSelection()
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AlarmScreenContent(
@@ -93,14 +106,20 @@ fun AlarmScreenContent(
     actionsEnabled: Boolean = true,
     onUnlockRequest: ((() -> Unit)?) -> Unit = {},
     onTakeAction: () -> Unit,
-    onSnoozeAction: (Int) -> Unit,
+    onSnoozeAction: (AlarmSnoozeSelection) -> Unit,
     onSkipAction: (String) -> Unit
 ) {
     val context = LocalContext.current
     var showSkipReasonDialog by remember { mutableStateOf(false) }
     // Guard: Prioritize loaded user snooze preference, falling back to passed intent snooze duration to avoid 10m default flash (#113)
-    val defaultSnooze = user?.snoozeDuration ?: initialSnoozeMinutes
-    BackHandler(enabled = actionsEnabled) { onSnoozeAction(defaultSnooze) }
+    val defaultSnooze = (user?.snoozeDuration ?: initialSnoozeMinutes).takeIf { it > 0 } ?: 10
+    val presetDurations = remember(defaultSnooze) {
+        (listOf(5, 10, 15, 30) + defaultSnooze).distinct().sorted()
+    }
+    var selectedSnooze by remember(defaultSnooze) {
+        mutableStateOf<AlarmSnoozeSelection>(AlarmSnoozeSelection.Duration(defaultSnooze))
+    }
+    BackHandler(enabled = actionsEnabled) { onSnoozeAction(selectedSnooze) }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -563,8 +582,63 @@ fun AlarmScreenContent(
                     }
                 }
 
+                // Inline "Snooze for" selector row with presets plus Custom Time and Until I Arrive
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.alarm_snooze_duration_label),
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    FlowRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectableGroup(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        presetDurations.forEach { minutes ->
+                            val choice = AlarmSnoozeSelection.Duration(minutes)
+                            val isSelected = selectedSnooze == choice
+                            AlarmSnoozeChip(
+                                label = stringResource(R.string.snooze_duration_chip_format, minutes),
+                                isSelected = isSelected,
+                                isDarkTheme = isDarkTheme,
+                                enabled = actionsEnabled,
+                                onClick = { selectedSnooze = choice }
+                            )
+                        }
+                        AlarmSnoozeChip(
+                            label = stringResource(R.string.alarm_snooze_custom_time),
+                            isSelected = selectedSnooze == AlarmSnoozeSelection.CustomTime,
+                            isDarkTheme = isDarkTheme,
+                            enabled = actionsEnabled,
+                            onClick = { selectedSnooze = AlarmSnoozeSelection.CustomTime }
+                        )
+                        AlarmSnoozeChip(
+                            label = stringResource(R.string.alarm_snooze_until_arrive),
+                            isSelected = selectedSnooze == AlarmSnoozeSelection.UntilArrive,
+                            isDarkTheme = isDarkTheme,
+                            enabled = actionsEnabled,
+                            onClick = { selectedSnooze = AlarmSnoozeSelection.UntilArrive }
+                        )
+                    }
+                }
+
+                val slideSnoozeText = when (val choice = selectedSnooze) {
+                    is AlarmSnoozeSelection.Duration -> stringResource(R.string.alarm_slide_to_snooze, choice.minutes)
+                    AlarmSnoozeSelection.CustomTime -> stringResource(R.string.alarm_slide_to_snooze_custom)
+                    AlarmSnoozeSelection.UntilArrive -> stringResource(R.string.alarm_slide_to_snooze_arrival)
+                }
+                val buttonSnoozeText = when (val choice = selectedSnooze) {
+                    is AlarmSnoozeSelection.Duration -> stringResource(R.string.alarm_snooze_format, choice.minutes)
+                    AlarmSnoozeSelection.CustomTime -> stringResource(R.string.alarm_snooze_custom_button)
+                    AlarmSnoozeSelection.UntilArrive -> stringResource(R.string.alarm_snooze_arrival_button)
+                }
+
                 if (useSlideActions) {
-                    val slideSnoozeText = stringResource(R.string.snooze_slide_to_choose)
                     // Guard: Snooze dragged right-to-left (slideToLeft = true)
                     SlideToConfirmButton(
                         text = slideSnoozeText,
@@ -573,11 +647,11 @@ fun AlarmScreenContent(
                         thumbColor = Color(0xFFF59E0B),
                         slideToLeft = true,
                         resetKey = slideResetTrigger,
-                        onConfirmed = { if (actionsEnabled) onSnoozeAction(defaultSnooze) }
+                        onConfirmed = { if (actionsEnabled) onSnoozeAction(selectedSnooze) }
                     )
                 } else {
                     Button(
-                        onClick = { onSnoozeAction(defaultSnooze) },
+                        onClick = { onSnoozeAction(selectedSnooze) },
                         enabled = actionsEnabled,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -592,7 +666,7 @@ fun AlarmScreenContent(
                         Icon(imageVector = Icons.Default.Snooze, contentDescription = null, tint = Color.White)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = stringResource(R.string.snooze_choose_title),
+                            text = buttonSnoozeText,
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = Color.White,
                             fontSize = 17.sp
@@ -642,5 +716,43 @@ fun AlarmScreenContent(
             },
             onDismiss = { showSkipReasonDialog = false }
         )
+    }
+}
+
+@Composable
+private fun AlarmSnoozeChip(
+    label: String,
+    isSelected: Boolean,
+    isDarkTheme: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(12.dp),
+        color = if (isSelected) Color(0xFFF59E0B) else if (isDarkTheme) Color(0xFF262A34) else MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+        border = if (isSelected) null else dosezyStrongBorder(),
+        modifier = Modifier
+            .defaultMinSize(minWidth = 54.dp, minHeight = 38.dp)
+            .semantics {
+                selected = isSelected
+                role = Role.RadioButton
+            }
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
