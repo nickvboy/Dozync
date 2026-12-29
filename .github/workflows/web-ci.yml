@@ -1,0 +1,78 @@
+name: Dozync Web Portal & Sync CI
+
+on:
+  pull_request:
+    paths:
+      - "web/**"
+      - "docs/**"
+      - ".github/workflows/web-ci.yml"
+  push:
+    branches:
+      - dozync
+      - "feat/**"
+    paths:
+      - "web/**"
+      - ".github/workflows/web-ci.yml"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+
+    services:
+      postgres-test:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: dozync_test_user
+          POSTGRES_PASSWORD: dozync_test_ci_password
+          POSTGRES_DB: dozync_test
+        ports:
+          - 5439:5432
+        options: >-
+          --health-cmd="pg_isready -U dozync_test_user -d dozync_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      NODE_ENV: test
+      DOZYNC_DB_ENV: test
+      DATABASE_URL: postgresql://dozync_test_user:dozync_test_ci_password@127.0.0.1:5439/dozync_test
+      TEST_DATABASE_URL: postgresql://dozync_test_user:dozync_test_ci_password@127.0.0.1:5439/dozync_test
+      AUTH_SECRET: ci-synthetic-test-secret-minimum-32-characters-long-0001
+      AUTH_URL: http://127.0.0.1:3002
+      AUTH_TRUST_HOST: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run PostgreSQL test migrations
+        run: pnpm db:migrate:test
+
+      - name: Typecheck
+        run: pnpm exec next typegen && pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Unit, Component & PostgreSQL Integration Tests
+        run: pnpm test
+
+      - name: Production Build
+        env:
+          NODE_ENV: production
+          DOZYNC_DB_ENV: dev
+        run: pnpm build

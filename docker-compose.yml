@@ -1,0 +1,44 @@
+# Optional Docker Compose for isolated local Dozync PostgreSQL databases.
+# Native local PostgreSQL 16/18 works identically without Docker (see docs/OPERATIONS.md).
+# Separate dev and prod-like test instances with distinct ports, volumes, and credentials
+# ensure development and automated tests never share state or touch a production database.
+
+services:
+  dozync-postgres-dev:
+    image: postgres:latest
+    container_name: dozync-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dozync_dev_user
+      POSTGRES_PASSWORD: dozync_dev_local_password
+      POSTGRES_DB: dozync_dev
+    ports:
+      - "127.0.0.1:5438:5432"
+    volumes:
+      - dozync_pg_dev_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dozync_dev_user -d dozync_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  dozync-postgres-test:
+    image: postgres:latest
+    container_name: dozync-postgres-test
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dozync_test_user
+      POSTGRES_PASSWORD: dozync_test_local_password
+      POSTGRES_DB: dozync_test
+    ports:
+      - "127.0.0.1:5439:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dozync_test_user -d dozync_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  dozync_pg_dev_data:

@@ -19,3 +19,12 @@ dist/
 
 *.tsbuildinfo
 /.idea
+
+# Dozync Web Portal & Backend
+!web/.env.example
+web/.next/
+web/next-env.d.ts
+web/out/
+web/coverage/
+web/playwright-report/
+web/test-results/

@@ -1,0 +1,284 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Dozync Centralized Design Tokens
+ * Inherited directly from patient/android/app/src/main/java/com/example/dosezy/ui/theme/Color.kt,
+ * Theme.kt, Type.kt, and res/values(-night)/colors.xml.
+ */
+:root {
+  /* Core surfaces & typography — Android LightColorScheme */
+  --background: #f8f9fa;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  /* Brand purple accent — BrandPrimaryLight & BrandPrimaryTintLight */
+  --primary: #6339b5;
+  --primary-foreground: #ffffff;
+  --primary-container: #ece3ff;
+  --primary-container-foreground: #251143;
+
+  /* Secondary / muted / accent */
+  --secondary: #ece3ff;
+  --secondary-foreground: #251143;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #ece3ff;
+  --accent-foreground: #251143;
+
+  /* Semantic clinical & status roles */
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --destructive-container: #fee2e2;
+  --destructive-container-foreground: #b91c1c;
+
+  --success: #10b981;
+  --success-foreground: #ffffff;
+  --success-container: #d1fae5;
+  --success-container-foreground: #065f46;
+
+  --warning: #f97316;
+  --warning-foreground: #ffffff;
+  --warning-container: #ffedd5;
+  --warning-container-foreground: #9a3412;
+
+  --info: #6339b5;
+  --info-foreground: #ffffff;
+  --info-container: #ece3ff;
+  --info-container-foreground: #251143;
+
+  --skipped: #64748b;
+  --skipped-container: #f1f5f9;
+  --skipped-container-foreground: #334155;
+
+  /* High-contrast clinical note amber (NoteAmberLight — WCAG AA >= 5.6:1) */
+  --note-amber: #9a4a00;
+  --note-amber-container: #fef3c7;
+
+  /* Borders, inputs, focus ring */
+  --border: #e2e8f0;
+  --border-strong: #64748b;
+  --input: #cbd5e1;
+  --ring: #6339b5;
+
+  /* Switch off-state WCAG AA contrast (SwitchThumbOffLight) */
+  --switch-track-off: #e2e8f0;
+  --switch-thumb-off: #64748b;
+
+  /* Chart palettes (Recharts + shadcn chart convention) */
+  --chart-1: #10b981; /* Taken on time */
+  --chart-2: #f97316; /* Taken late */
+  --chart-3: #ef4444; /* Missed */
+  --chart-4: #6339b5; /* Adherence / Brand trend */
+  --chart-5: #64748b; /* Skipped */
+
+  /* Radii & elevation matching Android RoundedCornerShape(12dp / 16dp) */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --shadow-card: 0 2px 8px -1px rgba(15, 23, 42, 0.06), 0 1px 3px -1px rgba(15, 23, 42, 0.04);
+  --shadow-elevated: 0 8px 24px -4px rgba(37, 17, 67, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
+
+  /* Sidebar */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-border: #e2e8f0;
+}
+
+.dark {
+  /* Core surfaces & typography — Android DarkColorScheme */
+  --background: #121212;
+  --foreground: #e0e0e0;
+  --card: #1e1e1e;
+  --card-foreground: #e0e0e0;
+  --popover: #24272e;
+  --popover-foreground: #f1f5f9;
+
+  /* Brand purple accent — BrandPrimaryDark & BrandPrimaryTintDark */
+  --primary: #c6abff;
+  --primary-foreground: #251143;
+  --primary-container: #32234d;
+  --primary-container-foreground: #ebe0ff;
+
+  /* Secondary / muted / accent */
+  --secondary: #32234d;
+  --secondary-foreground: #ebe0ff;
+  --muted: #2c2c2c;
+  --muted-foreground: #b0b0b0;
+  --accent: #32234d;
+  --accent-foreground: #ebe0ff;
+
+  /* Semantic clinical & status roles */
+  --destructive: #cf6679;
+  --destructive-foreground: #121212;
+  --destructive-container: #3f1313;
+  --destructive-container-foreground: #fca5a5;
+
+  --success: #10b981;
+  --success-foreground: #052e16;
+  --success-container: #0f2d14;
+  --success-container-foreground: #a7f3d0;
+
+  --warning: #f97316;
+  --warning-foreground: #121212;
+  --warning-container: #3b1f0b;
+  --warning-container-foreground: #fdba74;
+
+  --info: #c6abff;
+  --info-foreground: #251143;
+  --info-container: #32234d;
+  --info-container-foreground: #ebe0ff;
+
+  --skipped: #94a3b8;
+  --skipped-container: #262a34;
+  --skipped-container-foreground: #cbd5e1;
+
+  /* High-contrast clinical note amber (NoteAmberDark — WCAG AA 8.4:1) */
+  --note-amber: #fbbf24;
+  --note-amber-container: #3b2a08;
+
+  /* Borders, inputs, focus ring */
+  --border: #33363d;
+  --border-strong: #94a3b8;
+  --input: #444444;
+  --ring: #c6abff;
+
+  /* Switch off-state WCAG AA contrast (SwitchThumbOffDark) */
+  --switch-track-off: #262a34;
+  --switch-thumb-off: #cbd5e1;
+
+  /* Chart palettes */
+  --chart-1: #34d399;
+  --chart-2: #fb923c;
+  --chart-3: #f87171;
+  --chart-4: #c6abff;
+  --chart-5: #94a3b8;
+
+  /* Elevation */
+  --shadow-card: 0 2px 10px -1px rgba(0, 0, 0, 0.35), 0 1px 3px -1px rgba(0, 0, 0, 0.25);
+  --shadow-elevated: 0 10px 28px -4px rgba(0, 0, 0, 0.5), 0 4px 10px -2px rgba(0, 0, 0, 0.35);
+
+  /* Sidebar */
+  --sidebar: #1a1b1f;
+  --sidebar-foreground: #e0e0e0;
+  --sidebar-border: #303235;
+}
+
+/* Strong Borders Accessibility Mode — mirrors Android LocalStrongBorders */
+[data-strong-borders="true"] {
+  --border: var(--border-strong);
+  --input: var(--border-strong);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-container: var(--primary-container);
+  --color-primary-container-foreground: var(--primary-container-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-container: var(--destructive-container);
+  --color-destructive-container-foreground: var(--destructive-container-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-container: var(--success-container);
+  --color-success-container-foreground: var(--success-container-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-container: var(--warning-container);
+  --color-warning-container-foreground: var(--warning-container-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-container: var(--info-container);
+  --color-info-container-foreground: var(--info-container-foreground);
+  --color-skipped: var(--skipped);
+  --color-skipped-container: var(--skipped-container);
+  --color-skipped-container-foreground: var(--skipped-container-foreground);
+  --color-note-amber: var(--note-amber);
+  --color-note-amber-container: var(--note-amber-container);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  [data-strong-borders="true"] .dozync-card {
+    border-width: 1.5px;
+    border-color: var(--border-strong);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.dozync-card {
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.dozync-squircle {
+  border-radius: var(--radius-lg);
+}
