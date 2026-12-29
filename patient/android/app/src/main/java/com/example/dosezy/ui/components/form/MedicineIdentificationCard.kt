@@ -115,12 +115,12 @@ fun MedicineIdentificationCard(
                     { Text(text = nameErrorMessage, color = MaterialTheme.colorScheme.error) }
                 } else null,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = if (isNameError) MaterialTheme.colorScheme.error else Color(0xFF1193D4),
+                    focusedBorderColor = if (isNameError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = dosezyFieldUnfocusedBorderColor(isError = isNameError),
                     errorBorderColor = MaterialTheme.colorScheme.error,
-                    focusedLabelColor = Color(0xFF1193D4),
+                    focusedLabelColor = MaterialTheme.colorScheme.primary,
                     unfocusedLabelColor = Color(0xFF6B7280),
-                    cursorColor = Color(0xFF1193D4)
+                    cursorColor = MaterialTheme.colorScheme.primary
                 ),
                 singleLine = true
             )

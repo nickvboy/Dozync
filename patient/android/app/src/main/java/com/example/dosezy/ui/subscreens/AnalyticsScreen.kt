@@ -126,7 +126,7 @@ fun AnalyticsScreen(
                 contentAlignment = Alignment.Center
             ) {
                 androidx.compose.material3.CircularProgressIndicator(
-                    color = Color(0xFF1193D4),
+                    color = MaterialTheme.colorScheme.primary,
                     strokeWidth = 3.dp
                 )
             }
@@ -155,7 +155,7 @@ fun AnalyticsScreen(
                             modifier = Modifier
                                 .size(64.dp)
                                 .clip(RoundedCornerShape(18.dp))
-                                .background(Color(0xFF1193D4).copy(alpha = 0.15f)),
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Text("📊", style = MaterialTheme.typography.headlineLarge)

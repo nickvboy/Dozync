@@ -338,7 +338,7 @@ fun NewUserScreen(
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             CircularProgressIndicator(
-                                color = Color(0xFF1193D4),
+                                color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(36.dp),
                                 strokeWidth = 3.dp
                             )

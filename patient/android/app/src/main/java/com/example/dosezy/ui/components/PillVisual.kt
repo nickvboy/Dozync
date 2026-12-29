@@ -1133,8 +1133,8 @@ fun PillVisualDialog(
             androidx.compose.material3.Button(
                 onClick = onDismiss,
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF1193D4),
-                    contentColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
                 Text(stringResource(android.R.string.ok))

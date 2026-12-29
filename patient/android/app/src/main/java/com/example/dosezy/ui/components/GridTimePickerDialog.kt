@@ -63,13 +63,17 @@ fun GridTimePickerDialog(
     initialTime: LocalTime,
     timeFormat: TimeFormat = TimeFormat.SYSTEM,
     onTimeSelected: (LocalTime) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    validateTime: ((LocalTime) -> String?)? = null,
+    confirmEnabled: Boolean = true,
+    submissionError: String? = null
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val resolvedTimeFormat = TimeFormatUtils.resolve(timeFormat, context)
 
     // Guard: Key selectedTimeState on initialTime so updated picker defaults reset stale state
     var selectedTimeState by remember(initialTime) { mutableStateOf(initialTime) }
+    var validationError by remember(initialTime, selectedTimeState) { mutableStateOf<String?>(null) }
 
     val is12Hour = resolvedTimeFormat == TimeFormat.HOUR_12
     val isAm = selectedTimeState.hour < 12
@@ -267,17 +271,26 @@ fun GridTimePickerDialog(
                     },
                     valueRange = 0f..59f
                 )
+                (validationError ?: submissionError)?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
             }
         },
         confirmButton = {
             TextButton(
-                onClick = { onTimeSelected(selectedTimeState) }
+                enabled = confirmEnabled,
+                onClick = {
+                    val error = validateTime?.invoke(selectedTimeState)
+                    validationError = error
+                    if (error == null) onTimeSelected(selectedTimeState)
+                }
             ) {
                 Text(stringResource(R.string.ok))
             }
         },
         dismissButton = {
             TextButton(
+                enabled = confirmEnabled,
                 onClick = onDismiss
             ) {
                 Text(stringResource(R.string.cancel))

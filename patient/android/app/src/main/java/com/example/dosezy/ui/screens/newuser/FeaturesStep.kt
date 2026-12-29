@@ -47,7 +47,7 @@ import com.example.dosezy.R
 fun FeatureItem(icon: ImageVector, title: String, description: String) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val iconBg = if (isDark) Color(0xFF1E293B) else Color(0xFFF1F5F9)
-    val iconTint = if (isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
+    val iconTint = MaterialTheme.colorScheme.primary
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top

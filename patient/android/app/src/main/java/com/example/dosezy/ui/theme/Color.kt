@@ -6,15 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
-// Primary Brand Blue Tokens complying with high-fidelity wireframes (#F16)
-val BrandPrimaryLight = Color(0xFF2084E4)        // High-fidelity wireframe primary blue
-val BrandPrimaryTintLight = Color(0xFFE3F2FD)    // Light mode primary tint / container
-val BrandPrimaryDark = Color(0xFF4FC3F7)         // Dark mode primary blue (high-contrast 9:1 against #1E1E1E)
-val BrandPrimaryTintDark = Color(0xFF0D253F)     // Dark mode primary tint / container
-
-// Deprecated alias compatibility
-val LightBlue80 = BrandPrimaryDark
-val LightBlue40 = BrandPrimaryLight
+// Brand accent roles for Compose. Native themes and widgets mirror these roles in colors.xml.
+val BrandPrimaryLight = Color(0xFF6339B5)
+val BrandPrimaryTintLight = Color(0xFFECE3FF)
+val BrandPrimaryDark = Color(0xFFC6ABFF)
+val BrandPrimaryTintDark = Color(0xFF32234D)
 
 // Guard: High-contrast clinical note colors complying with WCAG 2.2 AA (>= 4.5:1 text contrast) (#F10)
 val NoteAmberLight = Color(0xFF9A4A00) // 5.6:1 - 6.2:1 against light surface/white
@@ -39,11 +35,11 @@ val LightColorScheme = lightColorScheme(
     primary = BrandPrimaryLight,
     onPrimary = Color.White,
     primaryContainer = BrandPrimaryTintLight,
-    onPrimaryContainer = Color(0xFF003258),
+    onPrimaryContainer = Color(0xFF251143),
     secondary = BrandPrimaryLight,
     onSecondary = Color.White,
     secondaryContainer = BrandPrimaryTintLight,
-    onSecondaryContainer = Color(0xFF003258),
+    onSecondaryContainer = Color(0xFF251143),
     background = Color(0xFFF8F9FA),
     onBackground = Color.Black,
     surface = Color.White,
@@ -56,13 +52,13 @@ val LightColorScheme = lightColorScheme(
 
 val DarkColorScheme = darkColorScheme(
     primary = BrandPrimaryDark,
-    onPrimary = Color(0xFF003258),
+    onPrimary = Color(0xFF251143),
     primaryContainer = BrandPrimaryTintDark,
-    onPrimaryContainer = Color(0xFFBEE8FF),
+    onPrimaryContainer = Color(0xFFEBE0FF),
     secondary = BrandPrimaryDark,
-    onSecondary = Color(0xFF003258),
+    onSecondary = Color(0xFF251143),
     secondaryContainer = BrandPrimaryTintDark,
-    onSecondaryContainer = Color(0xFFBEE8FF),
+    onSecondaryContainer = Color(0xFFEBE0FF),
     background = Color(0xFF121212),
     onBackground = Color(0xFFE0E0E0),
     surface = Color(0xFF1E1E1E),

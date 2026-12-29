@@ -1,9 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Dark theme configuration -->
     <style name="Base.Theme.Dosezy" parent="Theme.Material3.DayNight">
-        <item name="colorPrimary">@color/blue_500</item>
-        <item name="colorPrimaryVariant">@color/blue_700</item>
-        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorPrimaryVariant">@color/brand_on_primary_container</item>
+        <item name="colorOnPrimary">@color/brand_on_primary</item>
         <item name="android:windowBackground">#0F172A</item>
     </style>
 

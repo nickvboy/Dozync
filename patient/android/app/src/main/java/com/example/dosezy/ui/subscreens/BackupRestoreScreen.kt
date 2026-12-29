@@ -131,7 +131,7 @@ fun BackupRestoreScreen(
     }
 
     // Color definitions linked dynamically to current MaterialTheme
-    val bannerBg = if (isDark) Color(0xFF1193D4).copy(alpha = 0.18f) else Color(0xFF1193D4).copy(alpha = 0.10f)
+    val bannerBg = if (isDark) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
     val textPrimary = MaterialTheme.colorScheme.onSurface
     val textSecondary = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -174,13 +174,13 @@ fun BackupRestoreScreen(
                             modifier = Modifier
                                 .size(48.dp)
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(Color(0xFF1193D4).copy(alpha = 0.25f)),
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Loop,
                                 contentDescription = null,
-                                tint = Color(0xFF1193D4),
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(26.dp)
                             )
                         }
@@ -205,7 +205,7 @@ fun BackupRestoreScreen(
                         Surface(
                             modifier = Modifier.size(36.dp),
                             shape = RoundedCornerShape(10.dp),
-                            color = Color(0xFF1193D4).copy(alpha = 0.16f),
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
                             border = dosezyStrongBorder(color = MaterialTheme.colorScheme.primary, width = 1.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -329,7 +329,7 @@ fun BackupRestoreScreen(
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         CircularProgressIndicator(
-                                            color = Color(0xFF1193D4),
+                                            color = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(40.dp)
                                         )
                                         Spacer(modifier = Modifier.height(16.dp))
@@ -648,7 +648,7 @@ fun BackupRestoreScreen(
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     CircularProgressIndicator(
-                        color = Color(0xFF1193D4),
+                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(36.dp),
                         strokeWidth = 3.dp
                     )

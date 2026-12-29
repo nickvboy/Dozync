@@ -1170,10 +1170,7 @@ Do you want to continue?</string>
     <string name="snooze_choice_default">%1$d minutes (default)</string>
     <string name="snooze_choice_datetime">Until a specific time</string>
     <string name="snooze_choice_arrival">Until I arrive</string>
-    <string name="snooze_choose_datetime">Pick time</string>
-    <string name="snooze_date_today">Today</string>
-    <string name="snooze_future_required">Choose a time in the future.</string>
-    <string name="snooze_datetime_format">%1$s • %2$s</string>
+    <string name="snooze_future_required">Choose a later time today.</string>
     <string name="snooze_arrival_place">Saved place: %1$s</string>
     <string name="snooze_arrival_fallback">If arrival is not detected, the reminder is scheduled to return in %1$d minutes.</string>
     <string name="snooze_arrival_no_place">Save a place first, or choose a timed snooze.</string>

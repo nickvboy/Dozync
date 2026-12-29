@@ -139,7 +139,7 @@ fun ProfileImportDialog(
                                             selections[profile.originalUserId] = checked
                                         },
                                         colors = CheckboxDefaults.colors(
-                                            checkedColor = Color(0xFF1193D4)
+                                            checkedColor = MaterialTheme.colorScheme.primary
                                         )
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -149,7 +149,7 @@ fun ProfileImportDialog(
                                         modifier = Modifier
                                             .size(40.dp)
                                             .clip(RoundedCornerShape(12.dp))
-                                            .background(Color(0xFF1193D4).copy(alpha = 0.15f)),
+                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         val modelData = remember(profile.avatarTempPath) {
@@ -164,7 +164,7 @@ fun ProfileImportDialog(
                                                 contentScale = ContentScale.Crop
                                             )
                                         } else {
-                                            Icon(imageVector = Icons.Default.Person, contentDescription = null, tint = Color(0xFF1193D4))
+                                            Icon(imageVector = Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                         }
                                     }
 
@@ -311,8 +311,8 @@ fun ProfileImportDialog(
                         shape = RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(horizontal = 6.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF1193D4),
-                            contentColor = Color.White
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         )
                     ) {
                         Text(

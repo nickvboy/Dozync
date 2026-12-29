@@ -43,7 +43,9 @@ fun appSwitchColors(
 ): SwitchColors {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     return SwitchDefaults.colors(
-        checkedThumbColor = Color.White,
+        checkedThumbColor = if (checkedTrackColor == MaterialTheme.colorScheme.primary) {
+            MaterialTheme.colorScheme.onPrimary
+        } else Color.White,
         checkedTrackColor = checkedTrackColor,
         checkedBorderColor = Color.Transparent,
         uncheckedThumbColor = if (isDark) SwitchThumbOffDark else SwitchThumbOffLight,

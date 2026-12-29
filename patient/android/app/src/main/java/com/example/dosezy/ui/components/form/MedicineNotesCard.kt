@@ -96,7 +96,7 @@ fun MedicineNotesCard(
                 maxLines = 4,
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF1193D4),
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = dosezyFieldUnfocusedBorderColor()
                 )
             )

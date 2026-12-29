@@ -138,7 +138,7 @@ fun AlarmScreenContent(
                             fontSize = 24.sp,
                             letterSpacing = 0.5.sp
                         ),
-                        color = Color(0xFF1193D4)
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
 
@@ -173,7 +173,7 @@ fun AlarmScreenContent(
                                 modifier = Modifier
                                     .size(48.dp)
                                     .clip(RoundedCornerShape(14.dp))
-                                    .background(Color(0xFF1193D4).copy(alpha = 0.2f)),
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Image(
@@ -218,7 +218,7 @@ fun AlarmScreenContent(
                             Text(
                                 text = if (detailsStr.isNotEmpty()) detailsStr else stringResource(R.string.profile),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = Color(0xFF1193D4),
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 13.sp
                             )
@@ -295,7 +295,7 @@ fun AlarmScreenContent(
                     Icon(
                         imageVector = Icons.Default.Alarm,
                         contentDescription = null,
-                        tint = Color(0xFF1193D4),
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(26.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -343,13 +343,13 @@ fun AlarmScreenContent(
                                 modifier = Modifier
                                     .size(64.dp)
                                     .clip(RoundedCornerShape(20.dp))
-                                    .background(Color(0xFF1193D4).copy(alpha = 0.15f)),
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Lock,
                                     contentDescription = null,
-                                    tint = Color(0xFF1193D4),
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(34.dp)
                                 )
                             }
@@ -369,8 +369,8 @@ fun AlarmScreenContent(
                                 onClick = { onUnlockRequest(null) },
                                 shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFF1193D4),
-                                    contentColor = Color.White
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
                                 ),
                                 modifier = Modifier.fillMaxWidth(0.88f)
                             ) {
@@ -403,7 +403,7 @@ fun AlarmScreenContent(
                             Icon(
                                 imageVector = Icons.Default.Medication,
                                 contentDescription = null,
-                                tint = Color(0xFF1193D4),
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(32.dp)
                             )
                             Spacer(modifier = Modifier.width(12.dp))

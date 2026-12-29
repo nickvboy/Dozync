@@ -1,16 +1,13 @@
 package com.example.dosezy.notifications
 
 import android.Manifest
-import android.app.DatePickerDialog
 import android.app.NotificationManager
-import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -62,16 +59,18 @@ import androidx.room.withTransaction
 import com.example.dosezy.R
 import com.example.dosezy.data.DosezyDatabase
 import com.example.dosezy.data.model.MedicationStatus
+import com.example.dosezy.data.model.TimeFormat
 import com.example.dosezy.notifications.location.LocationSnoozeActivity
 import com.example.dosezy.notifications.location.LocationSnoozes
 import com.example.dosezy.notifications.location.SavedPlace
+import com.example.dosezy.ui.components.GridTimePickerDialog
 import com.example.dosezy.ui.theme.DosezyTheme
 import com.example.dosezy.ui.theme.dosezyStrongBorder
 import com.example.dosezy.widget.DosezyAppWidgetProvider
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
-import java.util.Date
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -82,27 +81,87 @@ class SnoozeChooserActivity : ComponentActivity() {
     companion object {
         private const val ENTRIES = "entries"
         private const val DEFAULT_MINUTES = "default_minutes"
-        private const val DATE_TIME = -1
-        private const val ARRIVAL = -2
+        private const val INITIAL_MODE = "initial_mode"
+        const val MODE_DEFAULT = 0
+        const val MODE_DATE_TIME = -1
+        const val MODE_ARRIVAL = -2
+        private const val DATE_TIME = MODE_DATE_TIME
+        private const val ARRIVAL = MODE_ARRIVAL
 
-        fun intent(context: Context, entryIds: List<String>, defaultMinutes: Int): Intent =
+        fun intent(
+            context: Context,
+            entryIds: List<String>,
+            defaultMinutes: Int,
+            initialMode: Int = MODE_DEFAULT
+        ): Intent =
             Intent(context, SnoozeChooserActivity::class.java).apply {
                 putStringArrayListExtra(ENTRIES, ArrayList(entryIds))
                 putExtra(DEFAULT_MINUTES, defaultMinutes)
+                if (initialMode != MODE_DEFAULT) putExtra(INITIAL_MODE, initialMode)
             }
 
         /**
-         * Resolves an explicit date + exact minute to epoch millis strictly in the future.
-         * Never silently rolls an earlier time into tomorrow; returns null if <= [nowMillis].
+         * Returns null when no alarm was safely scheduled, or false for an arrival timer without a fence.
          */
-        internal fun resolveExplicitDateTimeMillis(
+        internal suspend fun scheduleAlertSnooze(
+            context: Context,
+            ids: List<String>,
+            deadline: Long,
+            place: SavedPlace?
+        ): Boolean? {
+            val appContext = context.applicationContext
+            val snooze = try {
+                withContext(Dispatchers.IO) {
+                    val db = DosezyDatabase.getInstance(appContext)
+                    db.withTransaction {
+                        val entries = ids.mapNotNull { db.scheduleDao().getScheduleEntryById(it) }
+                        val user = entries.firstOrNull()?.userId
+                        val actionable = entries.filter { entry ->
+                            entry.userId == user && (entry.status == MedicationStatus.PENDING || entry.status == MedicationStatus.MISSED) &&
+                                db.medicineDao().getMedicineByIdDirect(entry.medicineId)?.isArchived == false
+                        }.map { it.entryId }
+                        LocationSnoozes.scheduleAlert(appContext, actionable, deadline, place)?.also {
+                            val manager = appContext.getSystemService(NotificationManager::class.java)
+                            actionable.forEach { id -> runCatching { manager?.cancel(id.hashCode()) } }
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                null
+            } ?: return null
+
+            if (!AlarmActivity.stopActiveAlarmIfMatches(snooze.entryIds) && !AlarmActivity.hasActiveAlarm()) {
+                AlarmAudioPlayer.stop()
+            }
+            return withContext(Dispatchers.IO) {
+                val scheduler = AlarmScheduler(appContext)
+                snooze.entryIds.forEach { id ->
+                    runCatching { scheduler.cancelSnooze(id, cancelLocation = false) }
+                    runCatching { scheduler.cancelNagging(id) }
+                    runCatching { scheduler.cancelIntakeSafeguardAlarm(id) }
+                }
+                runCatching { IntakeSafeguardManager.reconcileCountdown(appContext, snooze.entryIds) }
+                val monitoring = place == null || LocationSnoozes.monitorArrival(appContext, snooze.id)
+                runCatching { DosezyAppWidgetProvider.updateAppWidgetsImmediate(appContext) }
+                monitoring
+            }
+        }
+
+        /** Resolve an exact local minute on the day the chooser opened, strictly after now. */
+        internal fun resolveTodayTimeMillis(
             date: LocalDate,
             time: LocalTime,
             zone: ZoneId = ZoneId.systemDefault(),
             nowMillis: Long = System.currentTimeMillis()
         ): Long? {
-            val epoch = date.atTime(time.hour, time.minute).atZone(zone).toInstant().toEpochMilli()
-            return epoch.takeIf { it > nowMillis }
+            val now = Instant.ofEpochMilli(nowMillis).atZone(zone)
+            if (date != now.toLocalDate()) return null
+            val selected = date.atTime(time.hour, time.minute)
+            if (!selected.isAfter(now.toLocalDateTime())) return null
+            return zone.rules.getValidOffsets(selected)
+                .map { selected.toInstant(it).toEpochMilli() }
+                .filter { it > nowMillis }
+                .minOrNull()
         }
     }
 
@@ -122,18 +181,19 @@ class SnoozeChooserActivity : ComponentActivity() {
             return
         }
         val default = intent.getIntExtra(DEFAULT_MINUTES, 10).takeIf { it > 0 } ?: 10
+        val initialMode = intent.getIntExtra(INITIAL_MODE, MODE_DEFAULT)
         setContent {
             val dark = when (getSharedPreferences("app_prefs", Context.MODE_PRIVATE).getString("theme", "system")) {
                 "dark" -> true
                 "light" -> false
                 else -> isSystemInDarkTheme()
             }
-            val savedDefault by produceState<Int?>(null, ids) {
+            val preferences by produceState<Pair<Int, TimeFormat>?>(null, ids) {
                 value = withContext(Dispatchers.IO) {
                     val database = DosezyDatabase.getInstance(applicationContext)
                     val profileId = database.scheduleDao().getScheduleEntryById(ids.first())?.userId
-                    profileId?.let { database.userDao().getUserByIdDirect(it)?.snoozeDuration }
-                        ?.takeIf { it > 0 } ?: default
+                    val user = profileId?.let { database.userDao().getUserByIdDirect(it) }
+                    (user?.snoozeDuration?.takeIf { it > 0 } ?: default) to (user?.timeFormat ?: TimeFormat.SYSTEM)
                 }
             }
             DosezyTheme(darkTheme = dark) {
@@ -166,12 +226,13 @@ class SnoozeChooserActivity : ComponentActivity() {
                         shadowElevation = 8.dp,
                         border = dosezyStrongBorder()
                     ) {
-                        val minutes = savedDefault
-                        if (minutes != null) {
+                        val options = preferences
+                        if (options != null) {
                             Chooser(
                                 ids = ids,
-                                default = minutes,
-                                dark = dark,
+                                default = options.first,
+                                initialMode = initialMode,
+                                timeFormat = options.second,
                                 busy = busy,
                                 onBusyChange = { busy = it }
                             )
@@ -195,23 +256,27 @@ class SnoozeChooserActivity : ComponentActivity() {
     private fun Chooser(
         ids: List<String>,
         default: Int,
-        dark: Boolean,
+        initialMode: Int,
+        timeFormat: TimeFormat,
         busy: Boolean,
         onBusyChange: (Boolean) -> Unit
     ) {
         val scope = rememberCoroutineScope()
-        var selected by rememberSaveable { mutableIntStateOf(default) }
-        var selectedDateEpochDay by rememberSaveable { mutableStateOf(LocalDate.now().toEpochDay()) }
-        var pickedHour by rememberSaveable { mutableStateOf<Int?>(null) }
-        var pickedMinute by rememberSaveable { mutableStateOf<Int?>(null) }
-        var pastTimeError by rememberSaveable { mutableStateOf(false) }
+        var selected by rememberSaveable {
+            mutableIntStateOf(
+                when (initialMode) {
+                    ARRIVAL -> ARRIVAL
+                    else -> default
+                }
+            )
+        }
+        var showTimePicker by rememberSaveable { mutableStateOf(initialMode == DATE_TIME) }
+        val chooserDay by rememberSaveable { mutableStateOf(LocalDate.now().toEpochDay()) }
+        var pickerError by rememberSaveable { mutableStateOf<String?>(null) }
+        var submitting by remember { mutableStateOf(false) }
         var failed by rememberSaveable { mutableStateOf(false) }
 
-        val selectedDate = LocalDate.ofEpochDay(selectedDateEpochDay)
-        val pickedTime = if (pickedHour != null && pickedMinute != null) {
-            LocalTime.of(pickedHour!!, pickedMinute!!)
-        } else null
-
+        val selectedDate = LocalDate.ofEpochDay(chooserDay)
         val choices = remember(default) { (listOf(5, 10, 15, 20, 30) + default).distinct().sorted() }
         val place = remember(refresh) { LocationSnoozes.configuredPlace(this) }
         val precise = remember(refresh) { LocationSnoozes.hasPreciseLocation(this) }
@@ -224,24 +289,57 @@ class SnoozeChooserActivity : ComponentActivity() {
             refresh++
         }
 
-        val launchTimePicker = {
-            pickTimeOnly(pickedTime, default, dark) { hour, minute ->
-                pickedHour = hour
-                pickedMinute = minute
-                val valid = resolveExplicitDateTimeMillis(selectedDate, LocalTime.of(hour, minute)) != null
-                pastTimeError = !valid
-                failed = false
+        fun submitSnooze(deadline: Long, arrival: SavedPlace?, fromPicker: Boolean) {
+            if (submitting) return
+            submitting = true
+            onBusyChange(true)
+            failed = false
+            pickerError = null
+            scope.launch {
+                val result = withContext(NonCancellable) { schedule(ids, deadline, arrival) }
+                if (result == null) {
+                    submitting = false
+                    onBusyChange(false)
+                    if (fromPicker) {
+                        pickerError = getString(R.string.snooze_schedule_failed)
+                    } else {
+                        failed = true
+                    }
+                } else {
+                    val message = if (result) getString(R.string.snooze_scheduled)
+                    else getString(R.string.snooze_arrival_fallback_only, LocationSnoozes.ARRIVAL_FALLBACK_MINUTES)
+                    Toast.makeText(this@SnoozeChooserActivity, message, Toast.LENGTH_SHORT).show()
+                    finish()
+                }
             }
         }
 
-        val launchDatePicker = {
-            pickDateOnly(selectedDate, dark) { date ->
-                selectedDateEpochDay = date.toEpochDay()
-                pickedTime?.let { t ->
-                    pastTimeError = resolveExplicitDateTimeMillis(date, t) == null
-                }
-                failed = false
+        if (showTimePicker) {
+            val initialTime = remember {
+                val suggested = java.time.LocalDateTime.now().plusMinutes(default.toLong())
+                if (suggested.toLocalDate() == selectedDate) suggested.toLocalTime()
+                else LocalTime.of(23, 59)
             }
+            val timeError = stringResource(R.string.snooze_future_required)
+            GridTimePickerDialog(
+                initialTime = initialTime,
+                timeFormat = timeFormat,
+                validateTime = { time -> timeError.takeIf { resolveTodayTimeMillis(selectedDate, time) == null } },
+                confirmEnabled = !busy,
+                submissionError = pickerError,
+                onTimeSelected = { time ->
+                    val deadline = resolveTodayTimeMillis(selectedDate, time)
+                    if (deadline == null) pickerError = timeError
+                    else submitSnooze(deadline, arrival = null, fromPicker = true)
+                },
+                onDismiss = {
+                    if (!submitting) {
+                        if (initialMode == DATE_TIME) finish()
+                        else showTimePicker = false
+                    }
+                }
+            )
+            return
         }
 
         Column(
@@ -267,55 +365,16 @@ class SnoozeChooserActivity : ComponentActivity() {
                     )
                     Choice(title, selected == minutes, !busy) {
                         selected = minutes
-                        pastTimeError = false
                         failed = false
                     }
                 }
-                Choice(stringResource(R.string.snooze_choice_datetime), selected == DATE_TIME, !busy) {
-                    selected = DATE_TIME
-                    failed = false
-                    if (pickedTime == null) {
-                        launchTimePicker()
-                    } else {
-                        pastTimeError = resolveExplicitDateTimeMillis(selectedDate, pickedTime) == null
-                    }
+                Choice(stringResource(R.string.snooze_choice_datetime), false, !busy) {
+                    pickerError = null
+                    showTimePicker = true
                 }
                 Choice(stringResource(R.string.snooze_choice_arrival), selected == ARRIVAL, !busy) {
                     selected = ARRIVAL
-                    pastTimeError = false
                     failed = false
-                }
-            }
-
-            if (selected == DATE_TIME) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f),
-                        enabled = !busy,
-                        onClick = launchTimePicker
-                    ) {
-                        Text(
-                            pickedTime?.let { formatTimeOnly(selectedDate, it) }
-                                ?: stringResource(R.string.snooze_choose_datetime)
-                        )
-                    }
-                    OutlinedButton(
-                        enabled = !busy,
-                        onClick = launchDatePicker
-                    ) {
-                        Text(formatDateLabel(selectedDate))
-                    }
-                }
-                if (pastTimeError || (pickedTime != null && resolveExplicitDateTimeMillis(selectedDate, pickedTime) == null)) {
-                    Text(
-                        text = stringResource(R.string.snooze_future_required),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
                 }
             }
 
@@ -410,7 +469,6 @@ class SnoozeChooserActivity : ComponentActivity() {
             }
 
             val canSubmit = when (selected) {
-                DATE_TIME -> pickedTime != null && !pastTimeError
                 ARRIVAL -> place != null && precise && background && services
                 else -> true
             }
@@ -434,20 +492,6 @@ class SnoozeChooserActivity : ComponentActivity() {
                     onClick = {
                         val now = System.currentTimeMillis()
                         val deadline = when (selected) {
-                            DATE_TIME -> {
-                                val chosen = pickedTime ?: return@Button
-                                // Always recheck at confirmation time in case the clock advanced past the chosen minute.
-                                val validEpoch = resolveExplicitDateTimeMillis(
-                                    date = selectedDate,
-                                    time = chosen,
-                                    nowMillis = now
-                                )
-                                if (validEpoch == null) {
-                                    pastTimeError = true
-                                    return@Button
-                                }
-                                validEpoch
-                            }
                             ARRIVAL -> now + TimeUnit.MINUTES.toMillis(LocationSnoozes.ARRIVAL_FALLBACK_MINUTES.toLong())
                             else -> now + TimeUnit.MINUTES.toMillis(selected.toLong())
                         }
@@ -456,20 +500,7 @@ class SnoozeChooserActivity : ComponentActivity() {
                             refresh++
                             return@Button
                         }
-                        onBusyChange(true)
-                        failed = false
-                        scope.launch {
-                            val result = withContext(NonCancellable) { schedule(ids, deadline, arrival) }
-                            if (result == null) {
-                                onBusyChange(false)
-                                failed = true
-                            } else {
-                                val message = if (result) getString(R.string.snooze_scheduled)
-                                else getString(R.string.snooze_arrival_fallback_only, LocationSnoozes.ARRIVAL_FALLBACK_MINUTES)
-                                Toast.makeText(this@SnoozeChooserActivity, message, Toast.LENGTH_SHORT).show()
-                                finish()
-                            }
-                        }
+                        submitSnooze(deadline, arrival, fromPicker = false)
                     }
                 ) {
                     Text(stringResource(R.string.snooze_choose_title))
@@ -478,87 +509,13 @@ class SnoozeChooserActivity : ComponentActivity() {
         }
     }
 
-    private fun pickTimeOnly(previous: LocalTime?, defaultMinutes: Int, dark: Boolean, onSelected: (Int, Int) -> Unit) {
-        val initial = previous ?: LocalTime.now().plusMinutes(defaultMinutes.toLong())
-        val theme = if (dark) android.R.style.Theme_Material_Dialog_Alert else android.R.style.Theme_Material_Light_Dialog_Alert
-        TimePickerDialog(
-            this,
-            theme,
-            { _, hour, minute -> onSelected(hour, minute) },
-            initial.hour,
-            initial.minute,
-            DateFormat.is24HourFormat(this)
-        ).show()
-    }
-
-    private fun pickDateOnly(current: LocalDate, dark: Boolean, onSelected: (LocalDate) -> Unit) {
-        val theme = if (dark) android.R.style.Theme_Material_Dialog_Alert else android.R.style.Theme_Material_Light_Dialog_Alert
-        val picker = DatePickerDialog(
-            this,
-            theme,
-            { _, year, month, day -> onSelected(LocalDate.of(year, month + 1, day)) },
-            current.year,
-            current.monthValue - 1,
-            current.dayOfMonth
-        )
-        picker.datePicker.minDate = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        picker.show()
-    }
-
-    private fun formatTimeOnly(date: LocalDate, time: LocalTime): String {
-        val instant = date.atTime(time.hour, time.minute).atZone(ZoneId.systemDefault()).toInstant()
-        return DateFormat.getTimeFormat(this).format(Date.from(instant))
-    }
-
-    private fun formatDateLabel(date: LocalDate): String {
-        if (date == LocalDate.now()) return getString(R.string.snooze_date_today)
-        val instant = date.atStartOfDay(ZoneId.systemDefault()).toInstant()
-        return DateFormat.getDateFormat(this).format(Date.from(instant))
-    }
-
     private fun openAppSettings() {
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
     }
 
     /** Returns null when no alarm was safely scheduled, or false for an arrival timer without a fence. */
-    private suspend fun schedule(ids: List<String>, deadline: Long, place: SavedPlace?): Boolean? {
-        val context = applicationContext
-        val snooze = try {
-            withContext(Dispatchers.IO) {
-                val db = DosezyDatabase.getInstance(context)
-                db.withTransaction {
-                    val entries = ids.mapNotNull { db.scheduleDao().getScheduleEntryById(it) }
-                    val user = entries.firstOrNull()?.userId
-                    val actionable = entries.filter { entry ->
-                        entry.userId == user && (entry.status == MedicationStatus.PENDING || entry.status == MedicationStatus.MISSED) &&
-                            db.medicineDao().getMedicineByIdDirect(entry.medicineId)?.isArchived == false
-                    }.map { it.entryId }
-                    LocationSnoozes.scheduleAlert(context, actionable, deadline, place)?.also {
-                        val manager = context.getSystemService(NotificationManager::class.java)
-                        actionable.forEach { id -> runCatching { manager?.cancel(id.hashCode()) } }
-                    }
-                }
-            }
-        } catch (_: Exception) {
-            null
-        } ?: return null
-
-        if (!AlarmActivity.stopActiveAlarmIfMatches(snooze.entryIds) && !AlarmActivity.hasActiveAlarm()) {
-            AlarmAudioPlayer.stop()
-        }
-        return withContext(Dispatchers.IO) {
-            val scheduler = AlarmScheduler(context)
-            snooze.entryIds.forEach { id ->
-                runCatching { scheduler.cancelSnooze(id, cancelLocation = false) }
-                runCatching { scheduler.cancelNagging(id) }
-                runCatching { scheduler.cancelIntakeSafeguardAlarm(id) }
-            }
-            runCatching { IntakeSafeguardManager.reconcileCountdown(context, snooze.entryIds) }
-            val monitoring = place == null || LocationSnoozes.monitorArrival(context, snooze.id)
-            runCatching { DosezyAppWidgetProvider.updateAppWidgetsImmediate(context) }
-            monitoring
-        }
-    }
+    private suspend fun schedule(ids: List<String>, deadline: Long, place: SavedPlace?): Boolean? =
+        scheduleAlertSnooze(applicationContext, ids, deadline, place)
 }
 
 @Composable

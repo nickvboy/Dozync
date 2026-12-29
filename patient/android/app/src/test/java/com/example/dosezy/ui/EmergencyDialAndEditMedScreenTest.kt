@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.test.core.app.ApplicationProvider
@@ -866,16 +867,28 @@ class EmergencyDialAndEditMedScreenTest {
     }
 
     // ─────────────────────────────────────────────────────────────────────────────
-    // 8. Unified Brand Primary Blue Tokens (Issue F16)
+    // 8. Brand Purple Palette
     // ─────────────────────────────────────────────────────────────────────────────
 
     @Test
-    fun testBrandPrimaryBlueTokens_consistentAcrossThemeSchemes() {
-        // Guard: Project wireframes define BrandPrimaryLight = Color(0xFF2084E4) and BrandPrimaryDark = Color(0xFF4FC3F7) (#F16)
+    fun testBrandPurplePalette_hasReadableContrastInBothThemes() {
         assertEquals(BrandPrimaryLight, LightColorScheme.primary)
-        assertEquals(Color(0xFF2084E4), LightColorScheme.primary)
+        assertEquals(Color(0xFF6339B5), LightColorScheme.primary)
         assertEquals(BrandPrimaryDark, DarkColorScheme.primary)
-        assertEquals(Color(0xFF4FC3F7), DarkColorScheme.primary)
+        assertEquals(Color(0xFFC6ABFF), DarkColorScheme.primary)
+
+        for (theme in listOf(LightColorScheme, DarkColorScheme)) {
+            val pairs = listOf(
+                theme.primary to theme.surface,
+                theme.onPrimary to theme.primary,
+                theme.onPrimaryContainer to theme.primaryContainer
+            )
+            for ((foreground, background) in pairs) {
+                val lighter = maxOf(foreground.luminance(), background.luminance())
+                val darker = minOf(foreground.luminance(), background.luminance())
+                assertTrue((lighter + 0.05f) / (darker + 0.05f) >= 4.5f)
+            }
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────────

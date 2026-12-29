@@ -102,7 +102,7 @@ fun QuickRefillDialog(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF1193D4),
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = dosezyFieldUnfocusedBorderColor()
                     )
                 )
@@ -118,8 +118,8 @@ fun QuickRefillDialog(
                 },
                 enabled = parsedQuantity > 0.0,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF1193D4),
-                    contentColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
                 Text(stringResource(R.string.form_save))

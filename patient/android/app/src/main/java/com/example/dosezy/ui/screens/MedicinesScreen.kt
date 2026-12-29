@@ -1062,13 +1062,13 @@ fun MedicineItem(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF1193D4).copy(alpha = 0.12f)),
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.ChevronRight,
                     contentDescription = stringResource(R.string.action_edit_medicine_cd),
-                    tint = Color(0xFF1193D4),
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp).mirrorInRtl()
                 )
             }

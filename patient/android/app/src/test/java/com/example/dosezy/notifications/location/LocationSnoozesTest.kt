@@ -176,7 +176,7 @@ class LocationSnoozesTest {
 
         // Earlier time today must be rejected, never rolled into tomorrow.
         assertNull(
-            com.example.dosezy.notifications.SnoozeChooserActivity.resolveExplicitDateTimeMillis(
+            com.example.dosezy.notifications.SnoozeChooserActivity.resolveTodayTimeMillis(
                 date = today,
                 time = java.time.LocalTime.of(19, 30),
                 zone = zone,
@@ -185,7 +185,7 @@ class LocationSnoozesTest {
         )
         // Current minute (19:37:00 <= 19:37:20) must be rejected.
         assertNull(
-            com.example.dosezy.notifications.SnoozeChooserActivity.resolveExplicitDateTimeMillis(
+            com.example.dosezy.notifications.SnoozeChooserActivity.resolveTodayTimeMillis(
                 date = today,
                 time = java.time.LocalTime.of(19, 37),
                 zone = zone,
@@ -196,7 +196,7 @@ class LocationSnoozesTest {
         val expected = today.atTime(19, 38).atZone(zone).toInstant().toEpochMilli()
         assertEquals(
             expected,
-            com.example.dosezy.notifications.SnoozeChooserActivity.resolveExplicitDateTimeMillis(
+            com.example.dosezy.notifications.SnoozeChooserActivity.resolveTodayTimeMillis(
                 date = today,
                 time = java.time.LocalTime.of(19, 38),
                 zone = zone,
@@ -206,22 +206,28 @@ class LocationSnoozesTest {
         // Recheck after clock advances to 19:38:00 rejects the previously valid 19:38 choice.
         val advancedNow = today.atTime(19, 38, 0).atZone(zone).toInstant().toEpochMilli()
         assertNull(
-            com.example.dosezy.notifications.SnoozeChooserActivity.resolveExplicitDateTimeMillis(
+            com.example.dosezy.notifications.SnoozeChooserActivity.resolveTodayTimeMillis(
                 date = today,
                 time = java.time.LocalTime.of(19, 38),
                 zone = zone,
                 nowMillis = advancedNow
             )
         )
-        // Explicit tomorrow date with an earlier clock time is accepted.
         val tomorrow = today.plusDays(1)
-        assertEquals(
-            tomorrow.atTime(8, 15).atZone(zone).toInstant().toEpochMilli(),
-            com.example.dosezy.notifications.SnoozeChooserActivity.resolveExplicitDateTimeMillis(
+        assertNull(
+            com.example.dosezy.notifications.SnoozeChooserActivity.resolveTodayTimeMillis(
                 date = tomorrow,
                 time = java.time.LocalTime.of(8, 15),
                 zone = zone,
                 nowMillis = now
+            )
+        )
+        assertNull(
+            com.example.dosezy.notifications.SnoozeChooserActivity.resolveTodayTimeMillis(
+                date = today,
+                time = java.time.LocalTime.of(23, 59),
+                zone = zone,
+                nowMillis = tomorrow.atStartOfDay(zone).toInstant().toEpochMilli()
             )
         )
     }

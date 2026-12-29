@@ -158,7 +158,7 @@ fun AppPromptCoordinator(
                     Text(
                         text = stringResource(R.string.dialog_allow),
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1193D4)
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             },
@@ -209,7 +209,7 @@ fun AppPromptCoordinator(
                     Text(
                         text = stringResource(R.string.dialog_enable),
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1193D4)
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             },

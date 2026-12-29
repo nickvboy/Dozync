@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="brand_primary">#FFC6ABFF</color>
+    <color name="brand_on_primary">#FF251143</color>
+    <color name="brand_primary_container">#FF32234D</color>
+    <color name="brand_on_primary_container">#FFEBE0FF</color>
     <!-- Widget Colors (Dark Theme) -->
     <color name="widget_background">#FF111822</color>
     <color name="widget_border">#FF26364A</color>
@@ -12,9 +16,9 @@
     <color name="widget_item_border">#FF2D3B4E</color>
     <color name="widget_item_name">#FFF8FAFC</color>
     <color name="widget_item_dose">#FF94A3B8</color>
-    <color name="widget_time_bg">#FF0F2942</color>
-    <color name="widget_time_border">#FF1D4A75</color>
-    <color name="widget_time_text">#FF38BDF8</color>
+    <color name="widget_time_bg">@color/brand_primary_container</color>
+    <color name="widget_time_border">#FF5E4782</color>
+    <color name="widget_time_text">@color/brand_on_primary_container</color>
     <color name="widget_status_text">#FFE2E8F0</color>
-    <color name="widget_icon_medication">#FF38BDF8</color>
+    <color name="widget_icon_medication">@color/brand_primary</color>
 </resources>

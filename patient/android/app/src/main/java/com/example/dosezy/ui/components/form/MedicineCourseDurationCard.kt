@@ -178,7 +178,7 @@ fun MedicineCourseDurationCard(
                             imageVector = Icons.Default.CalendarMonth,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
-                            tint = Color(0xFF1193D4)
+                            tint = MaterialTheme.colorScheme.primary
                         )
                         Text(
                             text = selectedStartDate.format(dateFormatter),
@@ -205,7 +205,7 @@ fun MedicineCourseDurationCard(
                         { Text(text = durationErrorMessage, color = MaterialTheme.colorScheme.error) }
                     } else null,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = if (isDurationError) MaterialTheme.colorScheme.error else Color(0xFF1193D4),
+                        focusedBorderColor = if (isDurationError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = dosezyFieldUnfocusedBorderColor(isError = isDurationError),
                         errorBorderColor = MaterialTheme.colorScheme.error
                     )

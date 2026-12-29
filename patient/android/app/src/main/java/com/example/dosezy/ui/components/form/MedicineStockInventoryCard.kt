@@ -112,7 +112,7 @@ fun MedicineStockInventoryCard(
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.weight(1f).defaultMinSize(minHeight = 56.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF1193D4),
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = dosezyFieldUnfocusedBorderColor()
                     )
                 )
@@ -131,7 +131,7 @@ fun MedicineStockInventoryCard(
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.weight(1f).defaultMinSize(minHeight = 56.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF1193D4),
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = dosezyFieldUnfocusedBorderColor()
                     )
                 )

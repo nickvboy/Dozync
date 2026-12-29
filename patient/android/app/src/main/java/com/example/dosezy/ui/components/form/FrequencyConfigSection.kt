@@ -139,7 +139,7 @@ fun FrequencyConfigSection(
                     .defaultMinSize(minHeight = 56.dp)
                     .menuAnchor(),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF1193D4),
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = dosezyFieldUnfocusedBorderColor()
                 ),
                 trailingIcon = {
@@ -273,7 +273,7 @@ fun FrequencyConfigSection(
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF1193D4),
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = dosezyFieldUnfocusedBorderColor()
                     )
                 )
@@ -305,7 +305,7 @@ fun FrequencyConfigSection(
                     AppSwitch(
                         checked = asNeededNotifyEligible,
                         onCheckedChange = onAsNeededNotifyEligibleChange,
-                        checkedTrackColor = Color(0xFF1193D4)
+                        checkedTrackColor = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -396,7 +396,7 @@ fun FrequencyConfigSection(
                         .weight(1f)
                         .defaultMinSize(minHeight = 56.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF1193D4),
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = dosezyFieldUnfocusedBorderColor()
                     )
                 )
@@ -410,7 +410,7 @@ fun FrequencyConfigSection(
                         .weight(1f)
                         .defaultMinSize(minHeight = 56.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF1193D4),
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = dosezyFieldUnfocusedBorderColor()
                     )
                 )
@@ -427,7 +427,7 @@ fun FrequencyConfigSection(
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF1193D4),
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = dosezyFieldUnfocusedBorderColor()
                 )
             )
@@ -443,7 +443,7 @@ fun FrequencyConfigSection(
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF1193D4),
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = dosezyFieldUnfocusedBorderColor()
                 )
             )
@@ -470,7 +470,7 @@ fun FrequencyConfigSection(
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF1193D4),
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = dosezyFieldUnfocusedBorderColor(
                         isError = isFrequencyError && (intervalWeeksText.normalizeArabicDigits().toIntOrNull() ?: 0) < 1
                     ),
@@ -657,7 +657,7 @@ fun FrequencyConfigSection(
                 AppSwitch(
                     checked = isRollingInterval,
                     onCheckedChange = onRollingIntervalChange,
-                    checkedTrackColor = Color(0xFF1193D4)
+                    checkedTrackColor = MaterialTheme.colorScheme.primary
                 )
             }
         }

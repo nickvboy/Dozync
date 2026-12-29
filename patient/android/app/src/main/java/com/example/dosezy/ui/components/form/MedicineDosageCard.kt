@@ -119,7 +119,7 @@ fun MedicineDosageCard(
                     isError = isDosageError,
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = if (isDosageError) MaterialTheme.colorScheme.error else Color(0xFF1193D4),
+                        focusedBorderColor = if (isDosageError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = dosezyFieldUnfocusedBorderColor(isError = isDosageError),
                         errorBorderColor = MaterialTheme.colorScheme.error
                     )
@@ -141,7 +141,7 @@ fun MedicineDosageCard(
                             .defaultMinSize(minHeight = 56.dp)
                             .menuAnchor(),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color(0xFF1193D4),
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
                             unfocusedBorderColor = dosezyFieldUnfocusedBorderColor()
                         ),
                         trailingIcon = {
@@ -181,8 +181,8 @@ fun MedicineDosageCard(
                         val isSelected = dosage.trim() == value
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = if (isSelected) Color(0xFF1193D4).copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            border = if (isSelected) BorderStroke(1.dp, Color(0xFF1193D4)) else dosezyStrongBorder(width = 1.dp),
+                            color = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            border = if (isSelected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else dosezyStrongBorder(width = 1.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(38.dp)
@@ -200,7 +200,7 @@ fun MedicineDosageCard(
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                         fontSize = 14.sp
                                     ),
-                                    color = if (isSelected) Color(0xFF1193D4) else MaterialTheme.colorScheme.onSurface
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }

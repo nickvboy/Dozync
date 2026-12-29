@@ -39,7 +39,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.dosezy.R
-import com.example.dosezy.ui.theme.LightBlue40
 import com.example.dosezy.ui.theme.LocalStrongBorders
 import com.example.dosezy.ui.theme.dosezyStrongBorder
 
@@ -52,7 +51,7 @@ fun ProgressDot(active: Boolean) {
             .width(if (active) 32.dp else 12.dp)
             .clip(RoundedCornerShape(4.dp))
             .background(
-                if (active) LightBlue40
+                if (active) MaterialTheme.colorScheme.primary
                 else Color.Gray.copy(alpha = 0.3f)
             )
     )

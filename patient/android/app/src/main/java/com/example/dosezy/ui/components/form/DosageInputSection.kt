@@ -125,7 +125,7 @@ fun DosageInputSection(
                 AppSwitch(
                     checked = hasDifferentDosages,
                     onCheckedChange = { onHasDifferentDosagesChange(it) },
-                    checkedTrackColor = Color(0xFF1193D4)
+                    checkedTrackColor = MaterialTheme.colorScheme.primary
                 )
             }
 
@@ -150,7 +150,7 @@ fun DosageInputSection(
                         .defaultMinSize(minHeight = 56.dp)
                         .menuAnchor(),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF1193D4),
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = dosezyFieldUnfocusedBorderColor()
                     ),
                     trailingIcon = {
@@ -249,7 +249,7 @@ fun DosageInputSection(
                         singleLine = true,
                         isError = slotError,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = if (slotError) MaterialTheme.colorScheme.error else Color(0xFF1193D4),
+                            focusedBorderColor = if (slotError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                             unfocusedBorderColor = dosezyFieldUnfocusedBorderColor(isError = slotError),
                             errorBorderColor = MaterialTheme.colorScheme.error
                         )
@@ -277,7 +277,7 @@ fun DosageInputSection(
                         { Text(text = dosageErrorMessage, color = MaterialTheme.colorScheme.error) }
                     } else null,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = if (isDosageError) MaterialTheme.colorScheme.error else Color(0xFF1193D4),
+                        focusedBorderColor = if (isDosageError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = dosezyFieldUnfocusedBorderColor(isError = isDosageError),
                         errorBorderColor = MaterialTheme.colorScheme.error
                     ),
@@ -300,7 +300,7 @@ fun DosageInputSection(
                             .defaultMinSize(minHeight = 56.dp)
                             .menuAnchor(),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color(0xFF1193D4),
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
                             unfocusedBorderColor = dosezyFieldUnfocusedBorderColor()
                         ),
                         trailingIcon = {
@@ -340,8 +340,8 @@ fun DosageInputSection(
                         val isSelected = dosage.trim() == value
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = if (isSelected) Color(0xFF1193D4).copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                            border = if (isSelected) BorderStroke(1.dp, Color(0xFF1193D4)) else dosezyStrongBorder(width = 1.dp),
+                            color = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            border = if (isSelected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else dosezyStrongBorder(width = 1.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(36.dp)
@@ -359,7 +359,7 @@ fun DosageInputSection(
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                         fontSize = 14.sp
                                     ),
-                                    color = if (isSelected) Color(0xFF1193D4) else MaterialTheme.colorScheme.onSurface
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }

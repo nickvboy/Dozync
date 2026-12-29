@@ -2,7 +2,8 @@
     android:viewportWidth="1060"
     android:viewportHeight="1060"
     android:width="1060dp"
-    android:height="1060dp">
+    android:height="1060dp"
+    android:tint="@color/brand_primary">
     <group
         android:translateX="156"
         android:translateY="155">
