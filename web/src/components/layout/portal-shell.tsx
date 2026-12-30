@@ -1,5 +1,6 @@
 "use client";
 
+import { DozyncMark } from "@/components/layout/dozync-mark";
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -86,9 +87,7 @@ export function PortalShell({ userName, userEmail, children }: PortalShellProps)
         {/* Desktop Sidebar */}
         <aside className="hidden w-64 shrink-0 border-r border-sidebar-border bg-sidebar lg:flex lg:flex-col">
           <div className="flex h-16 items-center gap-2.5 border-b border-sidebar-border px-5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
-              <Pill className="h-5 w-5" />
-            </div>
+            <DozyncMark />
             <div className="min-w-0">
               <p className="text-base font-bold tracking-tight leading-none">Dozync</p>
               <p className="mt-0.5 text-xs text-muted-foreground">Web Companion</p>
@@ -158,9 +157,7 @@ export function PortalShell({ userName, userEmail, children }: PortalShellProps)
           <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-card/95 px-4 backdrop-blur-xs sm:px-6">
             <div className="flex items-center gap-3">
               <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                  <Pill className="h-4 w-4" />
-                </div>
+                <DozyncMark className="size-8" />
                 <span className="font-bold tracking-tight">Dozync</span>
               </Link>
 

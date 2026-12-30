@@ -1,9 +1,9 @@
+import { DozyncMark } from "@/components/layout/dozync-mark";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   CalendarCheck,
   CloudCog,
-  Pill,
   ShieldCheck,
   Smartphone,
   TrendingUp,
@@ -23,9 +23,7 @@ export default async function HomePage() {
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
-              <Pill className="h-5 w-5" />
-            </div>
+            <DozyncMark />
             <span className="text-lg font-bold tracking-tight text-foreground">Dozync</span>
           </div>
           <div className="flex items-center gap-2">
