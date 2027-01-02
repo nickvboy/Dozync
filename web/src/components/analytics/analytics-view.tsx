@@ -3,14 +3,16 @@
 import * as React from "react";
 import { AnalyticsDashboard } from "./dashboard-content";
 import { AnalyticsShareControl } from "./share-control";
+import { DoseDayDetails } from "./dose-day-details";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ANALYTICS_REFRESH_MS, type AnalyticsRange } from "@/lib/domain/analytics-ranges";
+import { ANALYTICS_REFRESH_MS, dateInTimeZone, type AnalyticsRange } from "@/lib/domain/analytics-ranges";
 import { api } from "@/trpc/react";
 
 export function AnalyticsView() {
   const profiles = api.profile.list.useQuery();
   const [chosen, setChosen] = React.useState("");
   const [range, setRange] = React.useState<AnalyticsRange>("all");
+  const [detailDay, setDetailDay] = React.useState("");
   const profile =
     profiles.data?.find((p) => p.profileId === chosen) ??
     profiles.data?.find((p) => p.isCurrentUser) ??
@@ -30,6 +32,9 @@ export function AnalyticsView() {
   if (profiles.isError || query.isError)
     return <p role="alert">Could not load analytics. Please refresh to try again.</p>;
   if (!profile || !query.data) return <p>No profile is available for analytics yet.</p>;
+
+  const today = dateInTimeZone(new Date(query.data.updatedAt), zone);
+  const selectedDay = detailDay || today;
 
   const actions = (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -57,6 +62,13 @@ export function AnalyticsView() {
       onRangeChange={setRange}
       profileName={profile.fullName}
       actions={actions}
+      selectedDay={selectedDay}
+      onSelectDay={(day) => {
+        setDetailDay(day);
+        document.getElementById("dose-day-details")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }}
+      details={<DoseDayDetails key={profile.profileId} profileId={profile.profileId}
+        date={selectedDay} today={today} timeZone={zone} onDateChange={setDetailDay} />}
     />
   );
 }

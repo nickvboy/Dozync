@@ -76,6 +76,14 @@ function Ring({
   );
 }
 
+function lateThresholdLabel(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return [
+    hours ? hours + (hours === 1 ? " hour" : " hours") : "",
+    remainder ? remainder + (remainder === 1 ? " minute" : " minutes") : "",
+  ].filter(Boolean).join(" ") || "0 minutes";
+}
 function Stat({
   label,
   value,
@@ -84,6 +92,7 @@ function Stat({
   icon: Icon,
   wide,
   detail,
+  hint,
 }: {
   label: string;
   value: number;
@@ -92,6 +101,7 @@ function Stat({
   icon: typeof CheckCircle2;
   wide?: boolean;
   detail?: string;
+  hint?: string;
 }) {
   return (
     <div
@@ -113,6 +123,7 @@ function Stat({
       </div>
       <p className="mt-4 text-3xl font-extrabold tracking-tight">{value.toLocaleString()}</p>
       <p className="mt-1 text-sm font-medium text-muted-foreground">{label}</p>
+      {hint && <p className="mt-1 text-[11px] leading-snug text-muted-foreground" title="Current profile setting; older or manually marked doses may differ.">{hint}</p>}
     </div>
   );
 }
@@ -124,6 +135,9 @@ export function AnalyticsDashboard({
   profileName,
   actions,
   shared = false,
+  onSelectDay,
+  selectedDay,
+  details,
 }: {
   data: DashboardData;
   range: AnalyticsRange;
@@ -131,6 +145,9 @@ export function AnalyticsDashboard({
   profileName: string;
   actions?: React.ReactNode;
   shared?: boolean;
+  onSelectDay?: (date: string) => void;
+  selectedDay?: string;
+  details?: React.ReactNode;
 }) {
   const t = data.summary.totals;
   const decided = t.takenOnTime + t.takenLate + t.missed + t.overdue;
@@ -219,6 +236,7 @@ export function AnalyticsDashboard({
         />
         <Stat
           label="Taken Late"
+          hint={lateThresholdLabel(data.lateAfterMinutes) + " or more after schedule"}
           value={t.takenLate}
           percentage={pct(t.takenLate)}
           color="#f59e0b"
@@ -252,30 +270,37 @@ export function AnalyticsDashboard({
           <TrendingUp className="h-5 w-5 text-primary" /> Weekly Adherence Trend
         </h2>
         <div className="mt-4 grid grid-cols-7 gap-2">
-          {data.weekly.map((day) => (
-            <div
-              key={day.date}
-              className="flex flex-col items-center gap-2 text-xs text-muted-foreground"
-            >
-              <span>{day.rate === null ? "–" : day.rate + "%"}</span>
-              <div
-                className="flex h-16 w-5 items-end overflow-hidden rounded-full bg-muted"
-                aria-label={day.date + ": " + (day.rate === null ? "no data" : day.rate + "%")}
-              >
-                <div
-                  className="w-full rounded-full bg-success"
-                  style={{ height: (day.rate ?? 0) + "%" }}
-                />
-              </div>
-              <span>
-                {new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" }).format(
-                  new Date(day.date + "T12:00:00Z"),
-                )}
-              </span>
-            </div>
-          ))}
+          {data.weekly.map((day) => {
+            const date = new Date(day.date + "T12:00:00Z");
+            const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" }).format(date);
+            const fullDate = new Intl.DateTimeFormat("en-US", {
+              weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
+            }).format(date);
+            const shortDate = (date.getUTCMonth() + 1) + "/" + date.getUTCDate();
+            const label = fullDate + ": " + (day.rate === null ? "no recorded adherence" : day.rate + "% adherence");
+            const content = (
+              <>
+                <span>{day.rate === null ? "-" : day.rate + "%"}</span>
+                <div className="flex h-16 w-5 items-end overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                  <div className="w-full rounded-full bg-success" style={{ height: (day.rate ?? 0) + "%" }} />
+                </div>
+                <span>{weekday}</span>
+                <span className="text-[10px]">{shortDate}</span>
+              </>
+            );
+            const className = "flex min-w-0 flex-col items-center gap-1 rounded-lg py-1 text-xs text-muted-foreground";
+            return onSelectDay ? (
+              <button key={day.date} type="button" title={fullDate} aria-label={label}
+                aria-pressed={selectedDay === day.date} onClick={() => onSelectDay(day.date)}
+                className={cn(className, "hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary",
+                  selectedDay === day.date && "bg-primary/10 text-foreground")}>
+                {content}
+              </button>
+            ) : <div key={day.date} className={className} aria-label={label}>{content}</div>;
+          })}
         </div>
       </section>
+      {details}
       {data.summary.perMedicine.length > 0 && (
         <section className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
           <h2 className="font-bold">Per-Medication Adherence</h2>

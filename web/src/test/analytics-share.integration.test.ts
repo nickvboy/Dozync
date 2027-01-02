@@ -104,6 +104,8 @@ describe("read-only profile analytics sharing", () => {
       expect(await readAnalyticsShare("bad-token", "all")).toBeNull();
       const shared = await readAnalyticsShare(token, "all");
       const owner = await getAnalyticsDashboard(a, profile, "all", "UTC");
+      expect(owner.lateAfterMinutes).toBe(180);
+      expect(shared?.lateAfterMinutes).toBe(180);
       expect(shared?.summary.totals).toEqual(owner.summary.totals);
       expect(shared?.periods).toEqual(owner.periods);
       expect(shared?.summary.perMedicine[0]?.medicineId).toBe("0");
@@ -118,6 +120,11 @@ describe("read-only profile analytics sharing", () => {
           and(eq(schema.scheduleEntries.accountId, a), eq(schema.scheduleEntries.entryId, entry)),
         );
       expect((await readAnalyticsShare(token, "all"))?.summary.totals.missed).toBe(1);
+      await db.update(schema.patientProfiles).set({ considerLateAfter: 90 }).where(
+        and(eq(schema.patientProfiles.accountId, a), eq(schema.patientProfiles.profileId, profile)),
+      );
+      expect((await getAnalyticsDashboard(a, profile, "all", "UTC")).lateAfterMinutes).toBe(90);
+      expect((await readAnalyticsShare(token, "all"))?.lateAfterMinutes).toBe(90);
       await revokeAnalyticsShare(a, profile);
       expect(await readAnalyticsShare(token, "all")).toBeNull();
       const replacement = await createAnalyticsShare(a, profile, "UTC");

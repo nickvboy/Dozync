@@ -63,7 +63,10 @@ test("private owner creates a live, read-only, revocable analytics link", async 
       "INSERT INTO schedule_entries (account_id,profile_id,medicine_id,entry_id,scheduled_local_date_time,timezone_id,status) VALUES ($1,$2,$3,$4,$5,'UTC','TAKEN_ON_TIME')",
       [account, profile, medicine, entry, day + "T08:00"],
     );
-    const page = await owner.newPage();
+    await pool.query(
+      "INSERT INTO schedule_entries (account_id,profile_id,medicine_id,entry_id,scheduled_local_date_time,timezone_id,status,taken_at_utc) VALUES ($1,$2,$3,$4,$5,'UTC','TAKEN_LATE',$6)",
+      [account, profile, medicine, "late_" + randomUUID(), day + "T13:00", day + "T16:30:00Z"],
+    );    const page = await owner.newPage();
     await page.goto(origin + "/login");
     await page.getByLabel("Email", { exact: true }).fill(email);
     await page.getByLabel("Password", { exact: true }).fill(password);
@@ -80,6 +83,26 @@ test("private owner creates a live, read-only, revocable analytics link", async 
     await page.goto(origin + "/analytics");
     await expect(page.getByRole("heading", { name: "Medication Analytics" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Adherence by Time Period" })).toBeVisible();
+    await expect(page.getByText(/3 hours or more after schedule/)).toBeVisible();
+    const calendar = page.getByRole("group", { name: "Dose calendar" });
+    await expect(calendar.getByRole("button", { name: /Late: 1/ })).toBeVisible();
+    await calendar.getByRole("button", { name: "Previous month" }).click();
+    await expect(calendar.getByRole("button", { name: "Today" })).toBeVisible();
+    await calendar.getByRole("button", { name: "Today" }).click();
+    const headings = await page.getByRole("heading", { level: 2 }).allTextContents();
+    expect(headings.findIndex((h) => h.includes("Daily dose details"))).toBeGreaterThanOrEqual(0);
+    expect(headings.findIndex((h) => h.includes("Per-Medication Adherence")))
+      .toBeGreaterThan(headings.findIndex((h) => h.includes("Daily dose details")));
+    const daily = page.getByRole("region", { name: "Daily dose details" });
+    await expect(daily.getByRole("heading", { name: "Daily dose details" })).toBeVisible();
+    await expect(daily.getByText("Taken late", { exact: true })).toBeVisible();
+    await expect(daily.getByText("Scheduled 1:00 PM", { exact: true })).toBeVisible();
+    await expect(daily.getByText(/Recorded taken 4:30 PM.*3h 30m/)).toBeVisible();
+    const weekly = page.getByRole("heading", { name: "Weekly Adherence Trend" }).locator("..");
+    await weekly.getByRole("button").first().click();
+    await expect(daily.getByText("No scheduled doses found for this date.")).toBeVisible();
+    await daily.getByRole("button", { name: "Today" }).click();
+    await expect(daily.getByText("Taken late", { exact: true })).toBeVisible();
     await expect(page.getByText("Taken on Time", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Share analytics" }).click();
     await page.getByRole("button", { name: "Create share link" }).click();

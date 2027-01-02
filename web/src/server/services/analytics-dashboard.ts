@@ -22,7 +22,7 @@ export async function getAnalyticsDashboard(
       eq(schema.patientProfiles.profileId, profileId),
       isNull(schema.patientProfiles.deletedAt),
     ),
-    columns: { considerMissedAfter: true },
+    columns: { considerMissedAfter: true, considerLateAfter: true },
   });
   if (!profile) throw new DomainError("NOT_FOUND", "Requested profile not found.");
   const asOfLocal = new Intl.DateTimeFormat("sv-SE", {
@@ -82,5 +82,7 @@ export async function getAnalyticsDashboard(
     firstDate: all.dailySeries[0]?.date ?? null,
     updatedAt: now.toISOString(),
     timeZone,
+    lateAfterMinutes: profile.considerLateAfter > 0 && profile.considerLateAfter < 15
+      ? profile.considerLateAfter * 60 : profile.considerLateAfter,
   };
 }

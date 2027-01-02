@@ -1,3 +1,4 @@
+import { getAnalyticsDayDetails, validAnalyticsDate, getAnalyticsCalendarMonth, validAnalyticsMonth } from "@/server/services/analytics-day-details";
 import { z } from "zod";
 import { ANALYTICS_RANGES } from "@/lib/domain/analytics-ranges";
 import { getAnalyticsDashboard } from "@/server/services/analytics-dashboard";
@@ -15,6 +16,21 @@ import {
 import { createTRPCRouter, protectedProcedure } from "../trpc";
 
 export const analyticsRouter = createTRPCRouter({
+  calendarMonth: protectedProcedure
+    .input(z.object({
+      profileId: z.string().min(1),
+      month: z.string().refine(validAnalyticsMonth),
+      timeZone: z.string().max(100).refine(validTimeZone),
+    }))
+    .query(({ ctx, input }) => getAnalyticsCalendarMonth(ctx.accountId, input)),
+  dayDetails: protectedProcedure
+    .input(z.object({
+      profileId: z.string().min(1),
+      date: z.string().refine(validAnalyticsDate),
+      timeZone: z.string().max(100).refine(validTimeZone),
+      cursor: z.number().int().min(0).max(100000).optional(),
+    }))
+    .query(({ ctx, input }) => getAnalyticsDayDetails(ctx.accountId, input)),
   dashboard: protectedProcedure
     .input(
       z.object({
