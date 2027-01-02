@@ -52,7 +52,7 @@ describe("private dose thumbnails", () => {
       const details = await getAnalyticsDayDetails(a, { profileId: profile, date, timeZone: "UTC" });
       expect(details.entries[0]?.hasPhoto).toBe(true);
       const schedule = await getScheduleForRange(a, { profileId: profile, startDate: date, endDate: date });
-      expect(schedule.find(x => x.entryId === entry)?.hasPhoto).toBe(true);
+      expect(schedule.find(x => x.entryId === entry)?.status).toBe("TAKEN_ON_TIME");
       const link = await createAnalyticsShare(a, profile, "UTC");
       const shared = await readAnalyticsShareWidget(link.path.split("#")[1]!, { kind: "day", date });
       expect(JSON.stringify(shared)).not.toContain("hasPhoto");

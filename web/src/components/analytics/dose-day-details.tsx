@@ -81,10 +81,7 @@ export function DoseDayDetails({
             const otherDay = entry.recordedLocal?.slice(0, 10);
             return (
               <li key={entry.id} className="flex flex-wrap items-start justify-between gap-3 p-3 sm:p-4">
-                <div className="flex min-w-0 items-start gap-3">
-                  {access.kind === "owner" && entry.hasPhoto &&
-                    <DosePhotoThumbnail key={entry.id} entryId={entry.id} name={entry.name} />}
-                  <div className="min-w-0">
+                <div className="min-w-0">
                   <p className="font-semibold [overflow-wrap:anywhere]">{entry.name}
                     {entry.dose != null && entry.unit ? " · " + entry.dose + " " + entry.unit : ""}
                   </p>
@@ -101,11 +98,17 @@ export function DoseDayDetails({
                   {entry.timeZone !== timeZone && (
                     <p className="mt-1 text-xs text-muted-foreground">Time zone: {entry.timeZone}</p>
                   )}
-                  </div>
                 </div>
-                <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", status.style)}>
-                  {status.label}
-                </span>
+                <div className="flex shrink-0 flex-col items-end gap-2">
+                  <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", status.style)}>
+                    {status.label}
+                  </span>
+                  {access.kind === "owner" && (entry.status === "TAKEN_ON_TIME" || entry.status === "TAKEN_LATE") && (
+                    entry.hasPhoto
+                      ? <DosePhotoThumbnail key={entry.id} entryId={entry.id} name={entry.name} />
+                      : <span className="text-xs text-muted-foreground">No photo synced</span>
+                  )}
+                </div>
               </li>
             );
           })}

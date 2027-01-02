@@ -619,7 +619,6 @@ export interface HydratedScheduleItem {
   origin: string;
   verificationSource: string;
   isProjected: boolean;
-  hasPhoto: boolean;
 }
 
 /**
@@ -644,13 +643,8 @@ export async function getScheduleForRange(
         ),
       ),
     db
-      .select({ entry: schema.scheduleEntries, photoEntryId: schema.dosePhotoThumbnails.entryId })
+      .select()
       .from(schema.scheduleEntries)
-      .leftJoin(schema.dosePhotoThumbnails, and(
-        eq(schema.dosePhotoThumbnails.accountId, schema.scheduleEntries.accountId),
-        eq(schema.dosePhotoThumbnails.entryId, schema.scheduleEntries.entryId),
-        isNotNull(schema.dosePhotoThumbnails.jpegBase64),
-      ))
       .where(
         and(
           eq(schema.scheduleEntries.accountId, accountId),
@@ -695,13 +689,12 @@ export async function getScheduleForRange(
         origin: "WEB_PORTAL",
         verificationSource: "WEB_SELF_REPORTED",
         isProjected: true,
-        hasPhoto: false,
       });
     }
   }
 
   // 2. Overlay persisted entries (including synced Android history and PRN logs)
-  for (const { entry, photoEntryId } of persisted) {
+  for (const entry of persisted) {
     const med = medById.get(entry.medicineId);
     if (!med) continue;
     const medLike = toMedicineLike(med);
@@ -729,7 +722,6 @@ export async function getScheduleForRange(
       origin: entry.origin,
       verificationSource: entry.verificationSource,
       isProjected: false,
-      hasPhoto: photoEntryId != null && (entry.status === "TAKEN_ON_TIME" || entry.status === "TAKEN_LATE"),
     });
   }
 

@@ -60,7 +60,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PillVisual } from "@/components/ui/pill-visual";
-import { DosePhotoThumbnail } from "@/components/dose-photo-thumbnail";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/trpc/react";
@@ -439,13 +438,11 @@ export function TodayDashboard() {
                         <Card key={item.entryId} className="transition-shadow hover:shadow-md">
                           <CardContent className="flex flex-col gap-4 pt-5 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex items-start gap-3.5">
-                              {item.hasPhoto ? (
-                                <DosePhotoThumbnail key={item.entryId} entryId={item.entryId} name={item.medicationName} />
-                              ) : <PillVisual
+                              <PillVisual
                                 shape={item.pillShape}
                                 color={item.pillColor}
                                 size={52}
-                              />}
+                              />
                               <div className="min-w-0 space-y-1">
                                 <div className="flex flex-wrap items-center gap-2">
                                   <h2 className="text-base font-bold text-foreground">
