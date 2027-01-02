@@ -155,8 +155,8 @@ export function PortalShell({ userName, userEmail, children }: PortalShellProps)
         {/* Main Column */}
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Top Bar */}
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-card/95 px-4 backdrop-blur-xs sm:px-6">
-            <div className="flex items-center gap-3">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-1 border-b border-border bg-card/95 px-2 backdrop-blur-xs sm:gap-3 sm:px-6">
+            <div className="flex min-w-0 items-center gap-1 sm:gap-3">
               <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
                 <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                   <Pill className="h-4 w-4" />
@@ -168,11 +168,11 @@ export function PortalShell({ userName, userEmail, children }: PortalShellProps)
               {activeProfile ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="gap-2 rounded-xl">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary-container text-[11px] font-bold text-primary">
+                    <Button variant="outline" size="sm" aria-label={"Switch profile: " + activeProfile.fullName} className="min-w-0 gap-1 rounded-xl px-1.5 sm:gap-2 sm:px-3">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-container text-[11px] font-bold text-primary">
                         {activeProfile.fullName.charAt(0).toUpperCase()}
                       </span>
-                      <span className="max-w-[140px] truncate sm:max-w-[200px]">
+                      <span className="hidden min-w-0 max-w-[200px] truncate sm:inline">
                         {activeProfile.fullName}
                       </span>
                     </Button>
@@ -207,7 +207,7 @@ export function PortalShell({ userName, userEmail, children }: PortalShellProps)
               ) : null}
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <Button
                 variant={strongBorders ? "secondary" : "ghost"}
                 size="icon"
@@ -252,6 +252,7 @@ export function PortalShell({ userName, userEmail, children }: PortalShellProps)
                 variant="ghost"
                 size="sm"
                 onClick={() => signOut({ callbackUrl: "/login" })}
+                aria-label="Sign out"
                 className="text-muted-foreground hover:text-foreground"
               >
                 <LogOut className="h-4 w-4" />

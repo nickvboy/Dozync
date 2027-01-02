@@ -251,3 +251,18 @@ export const syncConflicts = pgTable(
   },
   (table) => [index("sync_conflicts_account_created_idx").on(table.accountId, table.createdAt)],
 );
+
+export const analyticsShares = pgTable("analytics_shares", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  accountId: uuid("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+  profileId: text("profile_id").notNull(),
+  timeZone: text("time_zone").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  uniqueIndex("analytics_shares_account_profile_idx").on(table.accountId, table.profileId),
+  foreignKey({
+    columns: [table.accountId, table.profileId],
+    foreignColumns: [patientProfiles.accountId, patientProfiles.profileId],
+    name: "analytics_shares_profile_fk",
+  }).onDelete("cascade"),
+]);

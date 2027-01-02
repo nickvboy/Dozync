@@ -1,4 +1,12 @@
 import { z } from "zod";
+import { ANALYTICS_RANGES } from "@/lib/domain/analytics-ranges";
+import { getAnalyticsDashboard } from "@/server/services/analytics-dashboard";
+import {
+  getAnalyticsShare,
+  createAnalyticsShare,
+  revokeAnalyticsShare,
+  validTimeZone,
+} from "@/server/services/analytics-share";
 import {
   computePharmacyOrder,
   exportAccountData,
@@ -7,6 +15,35 @@ import {
 import { createTRPCRouter, protectedProcedure } from "../trpc";
 
 export const analyticsRouter = createTRPCRouter({
+  dashboard: protectedProcedure
+    .input(
+      z.object({
+        profileId: z.string().min(1),
+        range: z.enum(ANALYTICS_RANGES),
+        timeZone: z.string().max(100).refine(validTimeZone),
+      }),
+    )
+    .query(({ ctx, input }) =>
+      getAnalyticsDashboard(ctx.accountId, input.profileId, input.range, input.timeZone),
+    ),
+
+  shareStatus: protectedProcedure
+    .input(z.object({ profileId: z.string().min(1) }))
+    .query(({ ctx, input }) => getAnalyticsShare(ctx.accountId, input.profileId)),
+  createShare: protectedProcedure
+    .input(
+      z.object({
+        profileId: z.string().min(1),
+        timeZone: z.string().max(100).refine(validTimeZone),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      createAnalyticsShare(ctx.accountId, input.profileId, input.timeZone),
+    ),
+  revokeShare: protectedProcedure
+    .input(z.object({ profileId: z.string().min(1) }))
+    .mutation(({ ctx, input }) => revokeAnalyticsShare(ctx.accountId, input.profileId)),
+
   summary: protectedProcedure
     .input(
       z.object({

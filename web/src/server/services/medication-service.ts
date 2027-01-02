@@ -1,6 +1,7 @@
 import "server-only";
+import { analyticsStartDate } from "@/lib/domain/analytics-ranges";
 import crypto from "crypto";
-import { and, asc, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, sql } from "drizzle-orm";
 import type { DosageUnit, MedicationStatus, PillShape } from "@/lib/domain/constants";
 import {
   addDaysToIsoDate,
@@ -246,6 +247,11 @@ export async function deleteProfile(accountId: string, profileId: string) {
           eq(schema.patientProfiles.profileId, profileId),
         ),
       );
+
+    await tx.delete(schema.analyticsShares).where(and(
+      eq(schema.analyticsShares.accountId, accountId),
+      eq(schema.analyticsShares.profileId, profileId),
+    ));
 
     // Tombstone child medicines & schedule entries for clean offline propagation
     await tx
@@ -929,15 +935,13 @@ export async function logWebDoseAction(accountId: string, input: DoseActionInput
 
 export async function getAnalyticsSummary(
   accountId: string,
-  input: { profileId: string; range: "7d" | "30d" | "90d" | "all"; todayIso?: string },
+  input: { profileId: string; range: "7d" | "30d" | "90d" | "6m" | "12m" | "all"; todayIso?: string; asOfLocal?: string; missedAfterMinutes?: number },
 ) {
   const db = getDb();
   const now = new Date();
   const today =
     input.todayIso ?? formatIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
-  const daysBack =
-    input.range === "7d" ? 6 : input.range === "30d" ? 29 : input.range === "90d" ? 89 : 365;
-  const startDate = addDaysToIsoDate(today, -daysBack);
+  const startDate = analyticsStartDate(today, input.range);
 
   const [entries, meds] = await Promise.all([
     db
@@ -949,7 +953,7 @@ export async function getAnalyticsSummary(
           eq(schema.scheduleEntries.profileId, input.profileId),
           isNull(schema.scheduleEntries.deletedAt),
           gte(schema.scheduleEntries.scheduledLocalDateTime, `${startDate}T00:00`),
-          lte(schema.scheduleEntries.scheduledLocalDateTime, `${today}T23:59`),
+          lt(schema.scheduleEntries.scheduledLocalDateTime, addDaysToIsoDate(today, 1)),
         ),
       ),
     db
@@ -971,10 +975,11 @@ export async function getAnalyticsSummary(
   let missed = 0;
   let skipped = 0;
   let pending = 0;
+  let overdue = 0;
 
   const byDay = new Map<
     string,
-    { date: string; takenOnTime: number; takenLate: number; missed: number; skipped: number; adherencePct: number }
+    { date: string; takenOnTime: number; takenLate: number; missed: number; skipped: number; overdue: number; adherencePct: number }
   >();
 
   const perMed = new Map<
@@ -983,6 +988,11 @@ export async function getAnalyticsSummary(
   >();
 
   for (const e of entries) {
+    if (input.asOfLocal && e.entryId.startsWith("PRN_")) continue;
+    const overdueMinutes = input.asOfLocal && e.status === "PENDING"
+      ? (Date.parse(input.asOfLocal + "Z") - Date.parse(e.scheduledLocalDateTime + "Z")) / 60_000 : 0;
+    const outcome = overdueMinutes > 0 && overdueMinutes >= (input.missedAfterMinutes ?? 360)
+      ? "MISSED" : e.status;
     const dayKey = e.scheduledLocalDateTime.slice(0, 10);
     const dayRow = byDay.get(dayKey) ?? {
       date: dayKey,
@@ -990,6 +1000,7 @@ export async function getAnalyticsSummary(
       takenLate: 0,
       missed: 0,
       skipped: 0,
+      overdue: 0,
       adherencePct: 0,
     };
 
@@ -1004,7 +1015,7 @@ export async function getAnalyticsSummary(
       total: 0,
     };
 
-    switch (e.status) {
+    switch (outcome) {
       case "TAKEN_ON_TIME":
         takenOnTime++;
         dayRow.takenOnTime++;
@@ -1030,6 +1041,11 @@ export async function getAnalyticsSummary(
         break;
       default:
         pending++;
+        if (overdueMinutes > 0) {
+          overdue++;
+          dayRow.overdue++;
+          medStat.total++;
+        }
         break;
     }
 
@@ -1038,14 +1054,14 @@ export async function getAnalyticsSummary(
   }
 
   // Clinical dose skipping does not penalize adherence denominator (matching Android README & AnalyticsViewModel)
-  const gradedTotal = takenOnTime + takenLate + missed;
+  const gradedTotal = takenOnTime + takenLate + missed + overdue;
   const adherenceRate =
-    gradedTotal > 0 ? Math.round(((takenOnTime + takenLate) / gradedTotal) * 1000) / 10 : 0;
+    gradedTotal > 0 ? (input.asOfLocal ? Math.floor((takenOnTime + takenLate) * 100 / gradedTotal) : Math.round(((takenOnTime + takenLate) / gradedTotal) * 1000) / 10) : 0;
 
   const dailySeries = Array.from(byDay.values())
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((d) => {
-      const denom = d.takenOnTime + d.takenLate + d.missed;
+      const denom = d.takenOnTime + d.takenLate + d.missed + d.overdue;
       return {
         ...d,
         adherencePct: denom > 0 ? Math.round(((d.takenOnTime + d.takenLate) / denom) * 100) : 100,
@@ -1079,6 +1095,7 @@ export async function getAnalyticsSummary(
       missed,
       skipped,
       pending,
+      overdue,
       totalLogged: takenOnTime + takenLate + missed + skipped,
     },
     dailySeries,

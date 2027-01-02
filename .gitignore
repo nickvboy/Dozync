@@ -28,3 +28,8 @@ web/out/
 web/coverage/
 web/playwright-report/
 web/test-results/
+
+web/.next-analytics-test/
+
+web/.next-analytics-dev/
+web/.next-analytics-release/

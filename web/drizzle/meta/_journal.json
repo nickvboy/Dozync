@@ -8,6 +8,13 @@
       "when": 1798560134074,
       "tag": "0000_clear_storm",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798849506680,
+      "tag": "0001_analytics_shares",
+      "breakpoints": true
     }
   ]
 }

@@ -175,6 +175,10 @@ export async function executeDeltaSync(accountId: string, input: SyncRequestInpu
                   eq(schema.patientProfiles.profileId, mutation.entityId),
                 ),
               );
+            await tx.delete(schema.analyticsShares).where(and(
+              eq(schema.analyticsShares.accountId, accountId),
+              eq(schema.analyticsShares.profileId, mutation.entityId),
+            ));
           }
         } else if (mutation.payload) {
           const p = mutation.payload;
