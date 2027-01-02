@@ -38,6 +38,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.dosezy.R
+import com.example.dosezy.data.model.User
+import com.example.dosezy.data.sync.SyncState
+import kotlinx.coroutines.CancellationException
 import com.example.dosezy.data.DosezyDatabase
 import com.example.dosezy.data.repository.ScheduleRepository
 import com.example.dosezy.data.sync.DozyncAutoSyncScheduler
@@ -51,19 +54,81 @@ import com.example.dosezy.utils.sharedUserViewModel
 import kotlinx.coroutines.launch
 
 @Composable
-fun CloudSetupScreen(navController: NavController) {
+fun CloudSetupScreen(navController: NavController, onProfileOpened: () -> Unit = {}) {
     val userViewModel = sharedUserViewModel()
     val currentUser by userViewModel.currentUser.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     var snapshot by remember { mutableStateOf(DozyncSyncManager.getStatusSnapshot(context)) }
-    var serverUrl by remember { mutableStateOf(snapshot.serverBaseUrl.ifBlank { "http://10.0.2.2:3000" }) }
+    var serverUrl by remember { mutableStateOf(snapshot.serverBaseUrl.ifBlank { "https://meds.orbitsam.com" }) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var confirmPhotoSync by remember { mutableStateOf(false) }
+    var webProfiles by remember { mutableStateOf<List<User>>(emptyList()) }
+
+    fun openProfile(profile: User) {
+        userViewModel.setCurrentUser(profile)
+        webProfiles = emptyList()
+        statusMessage = "Opened ${profile.fullName}. Their medicines are available in Medicines."
+        onProfileOpened()
+    }
+
+    fun runSyncTask(action: suspend () -> Unit) {
+        busy = true
+        statusMessage = null
+        scope.launch {
+            try {
+                action()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                statusMessage = "Could not apply web changes. Try syncing again."
+            } finally {
+                snapshot = DozyncSyncManager.getStatusSnapshot(context)
+                busy = false
+            }
+        }
+    }
+
+    suspend fun loadWebProfiles() {
+        val db = DosezyDatabase.getInstance(context)
+        val result = DozyncSyncManager.reconcileNow(context, db, refreshFromWeb = true) { affected ->
+            val repo = ScheduleRepository(db)
+            affected.forEach { repo.rescheduleAllAlarms(it, context) }
+        }
+        if (result.state != SyncState.SYNCED && result.state != SyncState.SYNCED_WITH_CONFLICTS) {
+            statusMessage = result.errorSummary ?: "Could not reload web profiles."
+            return
+        }
+        val profiles = result.webProfileIds.mapNotNull { db.userDao().getUserByIdDirect(it) }
+        when (profiles.size) {
+            0 -> statusMessage = "No patient profiles were found in this web account."
+            1 -> openProfile(profiles.single())
+            else -> webProfiles = profiles
+        }
+    }
+
+    if (webProfiles.isNotEmpty()) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { webProfiles = emptyList() },
+            title = { Text("Choose a web profile") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    webProfiles.forEach { profile ->
+                        androidx.compose.material3.TextButton(onClick = { openProfile(profile) }) {
+                            Text("${profile.fullName} (age ${profile.age})")
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { webProfiles = emptyList() }) { Text("Close") }
+            }
+        )
+    }
 
     if (confirmPhotoSync) {
         androidx.compose.material3.AlertDialog(
@@ -187,34 +252,25 @@ fun CloudSetupScreen(navController: NavController) {
                                 enabled = !busy && email.isNotBlank() && password.isNotBlank(),
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = {
-                                    busy = true
-                                    statusMessage = null
-                                    scope.launch {
+                                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return@Button
+                                    runSyncTask {
                                         val authRes = DozyncSyncManager.signInAndEnable(
-                                            context = context,
-                                            serverBaseUrl = serverUrl,
-                                            email = email,
-                                            password = password,
-                                            deviceName = Build.MODEL ?: "Android Device"
+                                            context, serverUrl, email, password, Build.MODEL ?: "Android Device"
                                         )
-                                        if (authRes.isSuccess && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                            val db = DosezyDatabase.getInstance(context)
-                                            DozyncAutoSyncScheduler.startMonitoring(context)
-                                            DozyncSyncManager.enqueueSafeFirstSync(context, db)
-                                            val cycle = DozyncSyncManager.reconcileNow(context, db) { affectedUsers ->
-                                                val repo = ScheduleRepository(db)
-                                                affectedUsers.forEach { uid -> repo.rescheduleAllAlarms(uid, context) }
-                                            }
-                                            statusMessage = "Connected and synced (rev #${cycle.nextCursor}). Auto-sync on reconnect is active."
-                                        } else {
+                                        if (authRes.isFailure) {
                                             statusMessage = authRes.exceptionOrNull()?.message ?: "Sign-in failed."
+                                            return@runSyncTask
                                         }
-                                        refreshSnapshot()
-                                        busy = false
+                                        password = ""
+                                        try {
+                                            loadWebProfiles()
+                                        } finally {
+                                            DozyncAutoSyncScheduler.startMonitoring(context)
+                                        }
                                     }
                                 }
                             ) {
-                                Text(if (busy) "Connecting..." else "Enable Opt-In Sync & Run Safe First Sync")
+                                Text(if (busy) "Connecting..." else "Connect and load web profiles")
                             }
                         }
                     }
@@ -282,6 +338,10 @@ fun CloudSetupScreen(navController: NavController) {
                                 }
                             )
 
+                            OutlinedButton(enabled = !busy, onClick = {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) runSyncTask { loadWebProfiles() }
+                            }) { Text("Reload and open web profile") }
+
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -291,17 +351,14 @@ fun CloudSetupScreen(navController: NavController) {
                                     modifier = Modifier.weight(1f),
                                     onClick = {
                                         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return@Button
-                                        busy = true
-                                        scope.launch {
+                                        runSyncTask {
                                             val db = DosezyDatabase.getInstance(context)
-                                            val res = DozyncSyncManager.reconcileNow(context, db) { affectedUsers ->
+                                            val result = DozyncSyncManager.reconcileNow(context, db) { affected ->
                                                 val repo = ScheduleRepository(db)
-                                                affectedUsers.forEach { uid -> repo.rescheduleAllAlarms(uid, context) }
+                                                affected.forEach { repo.rescheduleAllAlarms(it, context) }
                                             }
-                                            statusMessage = res.errorSummary
-                                                ?: "Synced: pushed ${res.pushedCount}, pulled ${res.pulledMedicines} meds / ${res.pulledSchedules} logs."
-                                            refreshSnapshot()
-                                            busy = false
+                                            statusMessage = result.errorSummary
+                                                ?: "Synced: pushed ${result.pushedCount}, pulled ${result.pulledMedicines} medicines."
                                         }
                                     }
                                 ) {

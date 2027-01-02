@@ -79,5 +79,6 @@ data class SyncCycleResult(
     val pulledSchedules: Int = 0,
     val nextCursor: Int = 0,
     val shouldRefreshFutureAlarms: Boolean = false,
+    val webProfileIds: List<String> = emptyList(),
     val errorSummary: String? = null
 )

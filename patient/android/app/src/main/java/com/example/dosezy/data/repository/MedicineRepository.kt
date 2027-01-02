@@ -426,7 +426,7 @@ class MedicineRepository @Inject constructor(
 
         // Opt-in sync outbox tombstone enqueue (no-op when offline-only; never blocks local operation)
         runCatching {
-            com.example.dosezy.data.sync.DozyncSyncManager.enqueueMedicineDelete(this.context, medicine.medicineId)
+            com.example.dosezy.data.sync.DozyncSyncManager.enqueueMedicineDelete(this.context, medicine.medicineId, medicine.userId)
         }
     }
 

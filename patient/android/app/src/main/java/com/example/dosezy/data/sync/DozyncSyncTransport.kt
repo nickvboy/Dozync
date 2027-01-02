@@ -22,6 +22,7 @@ class HttpSyncTransport(
 
     override fun postJson(url: String, bearerToken: String?, bodyJson: String): SyncTransportResponse {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = false
             requestMethod = "POST"
             connectTimeout = connectTimeoutMs
             readTimeout = readTimeoutMs

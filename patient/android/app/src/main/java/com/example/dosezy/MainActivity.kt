@@ -409,7 +409,7 @@ private fun OnboardingNavHost(
                 )
             }
             composable("cloud_setup") {
-                CloudSetupScreen(navController)
+                CloudSetupScreen(navController, onProfileOpened = onOnboardingComplete)
             }
         }
     }
