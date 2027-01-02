@@ -6,6 +6,7 @@ import { DoseCalendar } from "./dose-calendar";
 import { useDoseDay, type AnalyticsAccess } from "./analytics-access";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { DosePhotoThumbnail } from "@/components/dose-photo-thumbnail";
 
 const STATUS: Record<string, { label: string; style: string }> = {
   TAKEN_ON_TIME: { label: "Taken on time", style: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" },
@@ -80,7 +81,10 @@ export function DoseDayDetails({
             const otherDay = entry.recordedLocal?.slice(0, 10);
             return (
               <li key={entry.id} className="flex flex-wrap items-start justify-between gap-3 p-3 sm:p-4">
-                <div className="min-w-0">
+                <div className="flex min-w-0 items-start gap-3">
+                  {access.kind === "owner" && entry.hasPhoto &&
+                    <DosePhotoThumbnail key={entry.id} entryId={entry.id} name={entry.name} />}
+                  <div className="min-w-0">
                   <p className="font-semibold [overflow-wrap:anywhere]">{entry.name}
                     {entry.dose != null && entry.unit ? " · " + entry.dose + " " + entry.unit : ""}
                   </p>
@@ -97,6 +101,7 @@ export function DoseDayDetails({
                   {entry.timeZone !== timeZone && (
                     <p className="mt-1 text-xs text-muted-foreground">Time zone: {entry.timeZone}</p>
                   )}
+                  </div>
                 </div>
                 <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", status.style)}>
                   {status.label}

@@ -39,9 +39,9 @@ import java.util.UUID
  *
  * Safety & privacy invariants:
  * 1. Offline-first: never blocks local Room writes, alarms, snoozes, or photo/location gates.
- * 2. Local-by-default privacy: confirmation photos, GPS coordinates, saved places, and SMS
- *    contacts are never transmitted. Allergies, medical conditions, verification badges, and
- *    contact phone numbers are stripped unless explicitly opted in.
+ * 2. Local-by-default privacy: GPS, saved places, and SMS contacts are never transmitted.
+ *    Only explicitly opted-in, resized dose-photo thumbnails can be uploaded.
+ *    Other sensitive scopes also require explicit consent.
  * 3. Zero notification/SMS replay: pulled history updates Room directly and only requests future
  *    alarm rescheduling when active medicines or future PENDING entries changed.
  * 4. Never logs medication names, dosages, notes, allergies, contacts, or auth tokens.
@@ -486,6 +486,10 @@ object DozyncSyncManager {
             if (affectedUsersForFutureAlarms.isNotEmpty()) {
                 onFutureScheduleChanged(affectedUsersForFutureAlarms)
             }
+
+            // Photo uploads are optional and must never invalidate dose synchronization.
+            val retryPhotos = runCatching { DosePhotoSync.sync(context, database) }.getOrDefault(false)
+            if (retryPhotos) DozyncAutoSyncScheduler.scheduleSyncOnReconnect(context, 60_000L)
 
             SyncCycleResult(
                 state = finalState,

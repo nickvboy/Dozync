@@ -22,8 +22,8 @@ android {
         applicationId = "com.nickvboy.dozync"
         minSdk = 24
         targetSdk = 36
-        versionCode = 39
-        versionName = "2.5.14"
+        versionCode = 44
+        versionName = "2.5.15"
         buildConfigField("String", "VERSION_NAME", "\"$versionName\"")
         buildConfigField("int", "VERSION_CODE", "$versionCode")
 

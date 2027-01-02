@@ -37,7 +37,7 @@
       - `LOCAL_PHOTO_AND_LOCATION`
       - `WEB_SELF_REPORTED`
     - Web Portal mutations **always** assign `origin = "WEB_PORTAL"` and `verificationSource = "WEB_SELF_REPORTED"`. The server rejects any web attempt to assert `LOCAL_PHOTO_*` or `LOCAL_LOCATION_*`.
-    - **Local-by-default privacy**: Confirmation photos, GPS coordinates/saved places, and emergency/SMS contact phone numbers are **never** transmitted in default sync payloads.
+    - **Local-by-default privacy**: Confirmation photos, GPS coordinates/saved places, and emergency/SMS contact phone numbers are never included in default sync payloads. A separate Android opt-in can upload resized, metadata-free dose thumbnails to the signed-in web dashboard. Originals remain local; public share links never include photos.
     - Explicit opt-in consent scopes (`sync_consent_scopes`):
       - `syncMedicationAndSchedule` (required when sync is enabled)
       - `syncClinicalProfileNotes` (allergies & medical conditions — opt-in, default `false`)
@@ -63,3 +63,8 @@
 | `POST /api/v1/sync` | Bearer | Atomic delta push (idempotent outbox mutations) + delta pull (`sinceCursor`) |
 | `GET /api/v1/sync/pull` | Bearer | Delta pull only (`?cursor=0&limit=500`) |
 | `POST /api/v1/sync/push` | Bearer | Idempotent push only |
+
+
+## Private dose-photo thumbnails
+
+Android has a separate, default-off consent setting for syncing resized, metadata-free JPEG thumbnails over HTTPS. The signed-in web dashboard can display and remove them. Public analytics links never include photos. Removing a web photo prevents automatic re-upload; the original remains on Android. The device endpoint is PUT /api/v1/doses/:entryId/photo and requires a valid bearer token.

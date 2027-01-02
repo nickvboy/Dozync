@@ -271,7 +271,7 @@ export function SettingsView() {
           <DeviceOnlyItem
             icon={<Camera className="h-4 w-4" />}
             title="Photo Confirmation Gate"
-            detail="Confirmation photos are captured and stored locally in Android noBackupFilesDir and never uploaded."
+            detail="Original photos stay on Android. You can opt in on Android to sync small thumbnails to your signed-in web dashboard."
           />
           <DeviceOnlyItem
             icon={<MapPin className="h-4 w-4" />}

@@ -15,6 +15,13 @@
       "when": 1798849506680,
       "tag": "0001_analytics_shares",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798855340590,
+      "tag": "0002_dose_photo_thumbnails",
+      "breakpoints": true
     }
   ]
 }

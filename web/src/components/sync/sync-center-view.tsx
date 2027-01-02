@@ -185,7 +185,7 @@ export function SyncCenterView() {
           />
           <ConsentRow
             title="Local Verification Status Badges (Metadata Only)"
-            description="OFF by default. Shares only whether Android verified a dose locally (e.g. photo/location badge) — raw photos and GPS coordinates are NEVER uploaded."
+            description="OFF by default. Shares only verification status. Separate photo-thumbnail consent is managed on Android; GPS coordinates and original photos stay local."
             checked={consent.syncVerificationBadges}
             onChange={(v) => updateConsentKey("syncVerificationBadges", v)}
           />

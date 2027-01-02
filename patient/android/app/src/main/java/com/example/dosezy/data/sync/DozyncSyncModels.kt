@@ -32,14 +32,15 @@ enum class SyncVerificationSource {
 
 /**
  * Local-by-default privacy scopes for opt-in sync.
- * Confirmation photos, GPS coordinates/saved places, and SMS contact lists
- * are NEVER uploaded regardless of these toggles.
+ * GPS and SMS contacts remain local. Dose photos are sent only as small thumbnails
+ * with the separate, explicit syncDosePhotoThumbnails opt-in.
  */
 data class SyncConsentConfig(
     val syncMedicationAndSchedule: Boolean = true,
     val syncClinicalProfileNotes: Boolean = false,
     val syncVerificationBadges: Boolean = false,
-    val syncContactDetails: Boolean = false
+    val syncContactDetails: Boolean = false,
+    val syncDosePhotoThumbnails: Boolean = false
 )
 
 data class SyncOutboxItem(

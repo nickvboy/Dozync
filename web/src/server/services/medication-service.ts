@@ -1,7 +1,7 @@
 import "server-only";
 import { analyticsStartDate } from "@/lib/domain/analytics-ranges";
 import crypto from "crypto";
-import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, sql } from "drizzle-orm";
 import type { DosageUnit, MedicationStatus, PillShape } from "@/lib/domain/constants";
 import {
   addDaysToIsoDate,
@@ -619,6 +619,7 @@ export interface HydratedScheduleItem {
   origin: string;
   verificationSource: string;
   isProjected: boolean;
+  hasPhoto: boolean;
 }
 
 /**
@@ -643,8 +644,13 @@ export async function getScheduleForRange(
         ),
       ),
     db
-      .select()
+      .select({ entry: schema.scheduleEntries, photoEntryId: schema.dosePhotoThumbnails.entryId })
       .from(schema.scheduleEntries)
+      .leftJoin(schema.dosePhotoThumbnails, and(
+        eq(schema.dosePhotoThumbnails.accountId, schema.scheduleEntries.accountId),
+        eq(schema.dosePhotoThumbnails.entryId, schema.scheduleEntries.entryId),
+        isNotNull(schema.dosePhotoThumbnails.jpegBase64),
+      ))
       .where(
         and(
           eq(schema.scheduleEntries.accountId, accountId),
@@ -689,12 +695,13 @@ export async function getScheduleForRange(
         origin: "WEB_PORTAL",
         verificationSource: "WEB_SELF_REPORTED",
         isProjected: true,
+        hasPhoto: false,
       });
     }
   }
 
   // 2. Overlay persisted entries (including synced Android history and PRN logs)
-  for (const entry of persisted) {
+  for (const { entry, photoEntryId } of persisted) {
     const med = medById.get(entry.medicineId);
     if (!med) continue;
     const medLike = toMedicineLike(med);
@@ -722,6 +729,7 @@ export async function getScheduleForRange(
       origin: entry.origin,
       verificationSource: entry.verificationSource,
       isProjected: false,
+      hasPhoto: photoEntryId != null && (entry.status === "TAKEN_ON_TIME" || entry.status === "TAKEN_LATE"),
     });
   }
 
@@ -925,6 +933,13 @@ export async function logWebDoseAction(accountId: string, input: DoseActionInput
       })
       .returning();
 
+    if (wasTaken && !willBeTaken) {
+      await tx.delete(schema.dosePhotoThumbnails).where(and(
+        eq(schema.dosePhotoThumbnails.accountId, accountId),
+        eq(schema.dosePhotoThumbnails.entryId, input.entryId),
+        isNotNull(schema.dosePhotoThumbnails.jpegBase64),
+      ));
+    }
     return saved!;
   });
 }

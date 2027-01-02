@@ -63,6 +63,26 @@ fun CloudSetupScreen(navController: NavController) {
     var password by remember { mutableStateOf("") }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var confirmPhotoSync by remember { mutableStateOf(false) }
+
+    if (confirmPhotoSync) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirmPhotoSync = false },
+            title = { Text("Sync dose photo thumbnails?") },
+            text = { Text("Small copies of existing and future confirmation photos will be uploaded to this account's web dashboard. They are visible only when signed in, never on public share links. Turning this off stops new uploads; remove uploaded photos from the web dashboard.") },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    DozyncSyncPreferences.saveConsentConfig(context, snapshot.consent.copy(syncDosePhotoThumbnails = true))
+                    confirmPhotoSync = false
+                    snapshot = DozyncSyncManager.getStatusSnapshot(context)
+                    DozyncAutoSyncScheduler.notifyLocalMutationEnqueued(context)
+                }) { Text("Enable thumbnail sync") }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { confirmPhotoSync = false }) { Text("Cancel") }
+            }
+        )
+    }
 
     fun refreshSnapshot() {
         snapshot = DozyncSyncManager.getStatusSnapshot(context)
@@ -246,6 +266,19 @@ fun CloudSetupScreen(navController: NavController) {
                                         snapshot.consent.copy(syncContactDetails = v)
                                     )
                                     refreshSnapshot()
+                                }
+                            )
+
+                            ConsentToggleRow(
+                                label = "Sync dose photo thumbnails to signed-in web dashboard",
+                                checked = snapshot.consent.syncDosePhotoThumbnails,
+                                onCheckedChange = { enabled ->
+                                    if (enabled) confirmPhotoSync = true else {
+                                        DozyncSyncPreferences.saveConsentConfig(
+                                            context, snapshot.consent.copy(syncDosePhotoThumbnails = false)
+                                        )
+                                        refreshSnapshot()
+                                    }
                                 }
                             )
 

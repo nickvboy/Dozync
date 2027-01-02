@@ -21,6 +21,7 @@ object DozyncSyncPreferences {
     private const val KEY_CONSENT_CLINICAL_NOTES = "consent_clinical_notes"
     private const val KEY_CONSENT_VERIFICATION_BADGES = "consent_verification_badges"
     private const val KEY_CONSENT_CONTACT_DETAILS = "consent_contact_details"
+    private const val KEY_CONSENT_DOSE_PHOTOS = "consent_dose_photo_thumbnails"
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -65,7 +66,8 @@ object DozyncSyncPreferences {
             syncMedicationAndSchedule = true,
             syncClinicalProfileNotes = p.getBoolean(KEY_CONSENT_CLINICAL_NOTES, false),
             syncVerificationBadges = p.getBoolean(KEY_CONSENT_VERIFICATION_BADGES, false),
-            syncContactDetails = p.getBoolean(KEY_CONSENT_CONTACT_DETAILS, false)
+            syncContactDetails = p.getBoolean(KEY_CONSENT_CONTACT_DETAILS, false),
+            syncDosePhotoThumbnails = p.getBoolean(KEY_CONSENT_DOSE_PHOTOS, false)
         )
     }
 
@@ -74,6 +76,7 @@ object DozyncSyncPreferences {
             .putBoolean(KEY_CONSENT_CLINICAL_NOTES, config.syncClinicalProfileNotes)
             .putBoolean(KEY_CONSENT_VERIFICATION_BADGES, config.syncVerificationBadges)
             .putBoolean(KEY_CONSENT_CONTACT_DETAILS, config.syncContactDetails)
+            .putBoolean(KEY_CONSENT_DOSE_PHOTOS, config.syncDosePhotoThumbnails)
             .apply()
     }
 
@@ -90,6 +93,7 @@ object DozyncSyncPreferences {
             .putString(KEY_SERVER_URL, normalizedUrl)
             .putString(KEY_DEVICE_ID, resolvedDeviceId)
             .putString(KEY_DEVICE_TOKEN, deviceToken.trim())
+            .putBoolean(KEY_CONSENT_DOSE_PHOTOS, false)
             .putString(KEY_SYNC_STATE, SyncState.IDLE.name)
             .remove(KEY_LAST_ERROR)
             .apply()
@@ -117,6 +121,7 @@ object DozyncSyncPreferences {
     fun disconnect(context: Context) {
         prefs(context).edit()
             .putBoolean(KEY_ENABLED, false)
+            .putBoolean(KEY_CONSENT_DOSE_PHOTOS, false)
             .remove(KEY_DEVICE_TOKEN)
             .putInt(KEY_LAST_CURSOR, 0)
             .putBoolean(KEY_FIRST_SYNC_COMPLETED, false)

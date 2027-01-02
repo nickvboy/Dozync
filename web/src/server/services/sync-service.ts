@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, isNotNull } from "drizzle-orm";
 import type { z } from "zod";
 import type { MedicationStatus, SyncOrigin, VerificationSource } from "@/lib/domain/constants";
 import type { syncRequestSchema } from "@/lib/domain/schemas";
@@ -623,6 +623,15 @@ export async function executeDeltaSync(accountId: string, input: SyncRequestInpu
                 updatedAt: now,
               },
             });
+        }
+
+        if (mutation.operation === "DELETE" ||
+            (payload && payload.status !== "TAKEN_ON_TIME" && payload.status !== "TAKEN_LATE")) {
+          await tx.delete(schema.dosePhotoThumbnails).where(and(
+            eq(schema.dosePhotoThumbnails.accountId, accountId),
+            eq(schema.dosePhotoThumbnails.entryId, mutation.entityId),
+            isNotNull(schema.dosePhotoThumbnails.jpegBase64),
+          ));
         }
 
         const outcome = conflictReason ? "CONFLICT_CLIENT_WINS" : "APPLIED";

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, eq, gte, isNull, lt, notLike } from "drizzle-orm";
+import { and, asc, count, eq, gte, isNotNull, isNull, lt, notLike } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { DomainError } from "./account-service";
 
@@ -63,10 +63,15 @@ export async function getAnalyticsDayDetails(
     medicineDose: schema.medicines.dosage,
     unit: schema.medicines.dosageUnit,
     name: schema.medicines.medicationName,
+    photoEntryId: schema.dosePhotoThumbnails.entryId,
   }).from(schema.scheduleEntries).leftJoin(schema.medicines, and(
     eq(schema.scheduleEntries.accountId, schema.medicines.accountId),
     eq(schema.scheduleEntries.profileId, schema.medicines.profileId),
     eq(schema.scheduleEntries.medicineId, schema.medicines.medicineId),
+  )).leftJoin(schema.dosePhotoThumbnails, and(
+    eq(schema.dosePhotoThumbnails.accountId, schema.scheduleEntries.accountId),
+    eq(schema.dosePhotoThumbnails.entryId, schema.scheduleEntries.entryId),
+    isNotNull(schema.dosePhotoThumbnails.jpegBase64),
   )).where(and(
     eq(schema.scheduleEntries.accountId, accountId),
     eq(schema.scheduleEntries.profileId, input.profileId),
@@ -94,6 +99,7 @@ export async function getAnalyticsDayDetails(
     return {
       id: row.entryId, name: row.name ?? "Medication", dose: row.dose ?? row.medicineDose,
       unit: row.unit, scheduled: row.scheduled, recordedLocal, timeZone: zone, status,
+      hasPhoto: taken && row.photoEntryId != null,
       minutesLate: status === "TAKEN_LATE" && Number.isFinite(diff) && diff > 0 ? Math.floor(diff) : null,
     };
   });

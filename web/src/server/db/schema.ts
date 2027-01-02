@@ -266,3 +266,18 @@ export const analyticsShares = pgTable("analytics_shares", {
     name: "analytics_shares_profile_fk",
   }).onDelete("cascade"),
 ]);
+
+export const dosePhotoThumbnails = pgTable("dose_photo_thumbnails", {
+  accountId: uuid("account_id").notNull(),
+  entryId: text("entry_id").notNull(),
+  // NULL is a permanent removal marker, preventing an old device from re-uploading.
+  jpegBase64: text("jpeg_base64"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.accountId, table.entryId] }),
+  foreignKey({
+    columns: [table.accountId, table.entryId],
+    foreignColumns: [scheduleEntries.accountId, scheduleEntries.entryId],
+    name: "dose_photo_thumbnails_entry_fk",
+  }).onDelete("cascade"),
+]);
