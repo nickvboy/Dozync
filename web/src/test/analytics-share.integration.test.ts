@@ -8,6 +8,7 @@ import {
   createAnalyticsShare,
   getAnalyticsShare,
   readAnalyticsShare,
+  readAnalyticsShareWidget,
   revokeAnalyticsShare,
   shareToken,
   verifyShareToken,
@@ -113,6 +114,16 @@ describe("read-only profile analytics sharing", () => {
       expect(JSON.stringify(shared)).not.toContain("private note");
       expect(JSON.stringify(shared)).not.toContain(a);
       expect(shared?.summary.totals.takenOnTime).toBe(1);
+      const sharedDay = await readAnalyticsShareWidget(token, { kind: "day", date: today });
+      const sharedMonth = await readAnalyticsShareWidget(token, { kind: "calendar", month: today.slice(0, 7) });
+      expect(sharedDay).toMatchObject({ entries: [{ id: "0", name: "Synthetic medicine", status: "TAKEN_ON_TIME" }] });
+      expect(sharedMonth).toMatchObject({ days: [{ date: today, takenOnTime: 1 }] });
+      expect(JSON.stringify(sharedDay)).not.toContain(entry);
+      expect(JSON.stringify(sharedDay)).not.toContain("private note");
+      expect(JSON.stringify(sharedDay)).not.toContain(profile);
+      expect(JSON.stringify(await readAnalyticsShareWidget(foreignToken, { kind: "day", date: today })))
+        .not.toContain("Synthetic medicine");
+      expect(await readAnalyticsShareWidget("bad-token", { kind: "day", date: today })).toBeNull();
       await db
         .update(schema.scheduleEntries)
         .set({ status: "MISSED" })
@@ -127,9 +138,13 @@ describe("read-only profile analytics sharing", () => {
       expect((await readAnalyticsShare(token, "all"))?.lateAfterMinutes).toBe(90);
       await revokeAnalyticsShare(a, profile);
       expect(await readAnalyticsShare(token, "all")).toBeNull();
+      expect(await readAnalyticsShareWidget(token, { kind: "day", date: today })).toBeNull();
+      expect(await readAnalyticsShareWidget(token, { kind: "calendar", month: today.slice(0, 7) })).toBeNull();
       const replacement = await createAnalyticsShare(a, profile, "UTC");
       expect(replacement.path).not.toBe(link.path);
       expect(await readAnalyticsShare(token, "all")).toBeNull();
+      expect(await readAnalyticsShareWidget(token, { kind: "day", date: today })).toBeNull();
+      expect(await readAnalyticsShareWidget(token, { kind: "calendar", month: today.slice(0, 7) })).toBeNull();
       expect(verifyShareToken(shareToken(randomUUID()))).toBeTruthy();
       const replacementToken = replacement.path.split("#").at(-1)!;
       await deleteProfile(a, profile);

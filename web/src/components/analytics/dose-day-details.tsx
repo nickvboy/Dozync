@@ -3,7 +3,7 @@
 import * as React from "react";
 import { ListChecks } from "lucide-react";
 import { DoseCalendar } from "./dose-calendar";
-import { api } from "@/trpc/react";
+import { useDoseDay, type AnalyticsAccess } from "./analytics-access";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -36,16 +36,12 @@ function duration(minutes: number): string {
 }
 
 export function DoseDayDetails({
-  profileId, date, today, timeZone, onDateChange,
+  access, date, today, timeZone, onDateChange,
 }: {
-  profileId: string; date: string; today: string; timeZone: string;
+  access: AnalyticsAccess; date: string; today: string; timeZone: string;
   onDateChange: (date: string) => void;
 }) {
-  const query = api.analytics.dayDetails.useInfiniteQuery(
-    { profileId, date, timeZone },
-    { getNextPageParam: (page) => page.nextCursor ?? undefined, staleTime: 15_000,
-      refetchInterval: 15_000 },
-  );
+  const query = useDoseDay(access, date, timeZone);
   const entries = query.data?.pages.flatMap((p) => p.entries) ?? [];
   return (
     <section id="dose-day-details" aria-label="Daily dose details"
@@ -61,7 +57,7 @@ export function DoseDayDetails({
         </div>
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-        <DoseCalendar profileId={profileId} date={date} today={today}
+        <DoseCalendar access={access} date={date} today={today}
           timeZone={timeZone} onDateChange={onDateChange} />
         <div className="min-w-0 space-y-3">
       <h3 className="text-lg font-semibold">{fullDay(date)}</h3>

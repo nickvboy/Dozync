@@ -66,7 +66,7 @@ export function AnalyticsShareControl({ profileId }: { profileId: string }) {
           <DialogHeader>
             <DialogTitle>Share profile analytics</DialogTitle>
             <DialogDescription>
-              Anyone with this link can view this profile’s name, medication names and adherence
+              Anyone with this link can view this profile’s name, medication names, dose amounts, scheduled and recorded times, and adherence
               statistics without signing in. The report is read-only and updates automatically. You
               can revoke the link at any time.
             </DialogDescription>

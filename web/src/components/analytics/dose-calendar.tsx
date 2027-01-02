@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { api } from "@/trpc/react";
+import { useDoseCalendar, type AnalyticsAccess } from "./analytics-access";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -45,17 +45,14 @@ function dateLabel(date: string) {
 }
 
 export function DoseCalendar({
-  profileId, date, today, timeZone, onDateChange,
+  access, date, today, timeZone, onDateChange,
 }: {
-  profileId: string; date: string; today: string; timeZone: string;
+  access: AnalyticsAccess; date: string; today: string; timeZone: string;
   onDateChange: (date: string) => void;
 }) {
   const [month, setMonth] = React.useState(date.slice(0, 7));
   React.useEffect(() => { setMonth(date.slice(0, 7)); }, [date]);
-  const query = api.analytics.calendarMonth.useQuery(
-    { profileId, month, timeZone },
-    { staleTime: 15_000, refetchInterval: 15_000 },
-  );
+  const query = useDoseCalendar(access, month, timeZone);
   const days = new Map(query.data?.days.map((day) => [day.date, day]) ?? []);
   function choose(day: string) {
     setMonth(day.slice(0, 7));

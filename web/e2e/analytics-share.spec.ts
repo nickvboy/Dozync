@@ -117,6 +117,14 @@ test("private owner creates a live, read-only, revocable analytics link", async 
     expect(initial?.headers()["x-robots-tag"]).toContain("noindex");
     await expect(shared.getByRole("heading", { name: "Medication Analytics" })).toBeVisible();
     await expect(shared.getByText("Synthetic Profile")).toBeVisible();
+    const sharedDaily = shared.getByRole("region", { name: "Daily dose details" });
+    const sharedCalendar = shared.getByRole("group", { name: "Dose calendar" });
+    await expect(sharedDaily.getByRole("heading", { name: "Daily dose details" })).toBeVisible();
+    await expect(sharedCalendar.getByRole("button", { name: /Late: 1/ })).toBeVisible();
+    await expect(sharedDaily.getByText("Scheduled 1:00 PM", { exact: true })).toBeVisible();
+    await sharedCalendar.getByRole("button", { name: "Previous month" }).click();
+    await sharedCalendar.getByRole("button", { name: "Today" }).click();
+    await expect(sharedDaily.getByText("Taken late", { exact: true })).toBeVisible();
     await expect(shared.getByRole("button", { name: "Share analytics" })).toHaveCount(0);
     expect(
       await shared.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),

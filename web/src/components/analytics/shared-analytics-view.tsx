@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AnalyticsDashboard, type DashboardData } from "./dashboard-content";
+import { type DashboardData } from "./dashboard-content";
+import { AnalyticsWorkspace } from "./analytics-workspace";
 import { ANALYTICS_REFRESH_MS, type AnalyticsRange } from "@/lib/domain/analytics-ranges";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -12,6 +13,7 @@ type SharedDashboard = DashboardData & { profileName: string };
 export function SharedAnalyticsView({ token }: { token: string }) {
   const [range, setRange] = React.useState<AnalyticsRange>("all");
   const [unavailable, setUnavailable] = React.useState(false);
+  const markUnavailable = React.useCallback(() => setUnavailable(true), []);
   const query = useQuery({
     enabled: !unavailable,
     gcTime: 0,
@@ -58,11 +60,12 @@ export function SharedAnalyticsView({ token }: { token: string }) {
           </button>
         </div>
       ) : query.data ? (
-        <AnalyticsDashboard
+        <AnalyticsWorkspace
           data={query.data}
           range={range}
           onRangeChange={setRange}
           profileName={query.data.profileName}
+          access={{ kind: "shared", token, onUnavailable: markUnavailable }}
           shared
         />
       ) : null}

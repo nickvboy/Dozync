@@ -6,6 +6,8 @@ import { getDb, schema } from "@/server/db";
 import { type AnalyticsRange } from "@/lib/domain/analytics-ranges";
 import { DomainError } from "./account-service";
 import { getAnalyticsDashboard } from "./analytics-dashboard";
+import { getAnalyticsCalendarMonth, getAnalyticsDayDetails } from "./analytics-day-details";
+import { dateInTimeZone } from "@/lib/domain/analytics-ranges";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function signature(id: string) {
@@ -172,4 +174,49 @@ export async function readAnalyticsShare(token: string, range: AnalyticsRange) {
       })),
     },
   };
+}
+
+
+// Shared widgets use the same scoped calculations as the owner dashboard. Never
+// return internal record IDs, notes, account identifiers, or the profile ID.
+export async function readAnalyticsShareWidget(
+  token: string,
+  input: { kind: "calendar"; month: string } | { kind: "day"; date: string; cursor?: number },
+  now = new Date(),
+) {
+  const id = verifyShareToken(token);
+  if (!id) return null;
+  const db = getDb();
+  const share = await db.query.analyticsShares.findFirst({
+    where: eq(schema.analyticsShares.id, id),
+  });
+  if (!share) return null;
+  const today = dateInTimeZone(now, share.timeZone);
+  if (input.kind === "day" ? input.date > today : input.month > today.slice(0, 7)) return null;
+  const scope = { profileId: share.profileId, timeZone: share.timeZone };
+  try {
+    const result = input.kind === "calendar"
+      ? await getAnalyticsCalendarMonth(share.accountId, { ...scope, month: input.month }, now)
+      : await getAnalyticsDayDetails(share.accountId, { ...scope, date: input.date, cursor: input.cursor }, now);
+    const active = await db.query.analyticsShares.findFirst({
+      where: eq(schema.analyticsShares.id, id), columns: { id: true },
+    });
+    if (!active) return null;
+    if (input.kind === "calendar") return result;
+    if (!("entries" in result)) return null;
+    return {
+      ...result,
+      entries: result.entries.map((entry, index) => ({
+        id: String((input.cursor ?? 0) + index),
+        name: entry.name, dose: entry.dose, unit: entry.unit,
+        scheduled: entry.scheduled.slice(0, 19),
+        recordedLocal: entry.recordedLocal && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(entry.recordedLocal)
+          ? entry.recordedLocal.slice(0, 19) : null,
+        timeZone: entry.timeZone, status: entry.status, minutesLate: entry.minutesLate,
+      })),
+    };
+  } catch (error) {
+    if (error instanceof DomainError && error.code === "NOT_FOUND") return null;
+    throw error;
+  }
 }
