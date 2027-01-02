@@ -273,7 +273,7 @@ export function PortalShell({ userName, userEmail, children }: PortalShellProps)
         aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/98 px-2 pb-[env(safe-area-inset-bottom)] pt-1.5 backdrop-blur-sm lg:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-5 items-center">
+        <div className="mx-auto grid max-w-lg grid-cols-6 items-center">
           <MobileNavLink href="/dashboard" label="Home" icon={Home} active={pathname === "/dashboard"} />
           <MobileNavLink
             href="/schedule"
@@ -297,13 +297,18 @@ export function PortalShell({ userName, userEmail, children }: PortalShellProps)
             active={pathname.startsWith("/medicines") && pathname !== "/medicines/new"}
           />
           <MobileNavLink
+            href="/analytics"
+            label="Analytics"
+            icon={LineChart}
+            active={pathname.startsWith("/analytics")}
+          />
+          <MobileNavLink
             href="/settings"
             label="Settings"
             icon={Settings}
             active={
               pathname.startsWith("/settings") ||
               pathname.startsWith("/sync") ||
-              pathname.startsWith("/analytics") ||
               pathname.startsWith("/profiles") ||
               pathname.startsWith("/pharmacy")
             }
@@ -328,6 +333,7 @@ function MobileNavLink({
   return (
     <Link
       href={href}
+      aria-current={active ? "page" : undefined}
       className={cn(
         "flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium",
         active ? "text-primary" : "text-muted-foreground",

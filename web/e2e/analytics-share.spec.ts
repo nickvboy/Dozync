@@ -69,6 +69,14 @@ test("private owner creates a live, read-only, revocable analytics link", async 
     await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await page.waitForURL("**/dashboard");
+    await page.setViewportSize({ width: 320, height: 740 });
+    const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
+    await expect(mobileNav.getByRole("link", { name: "Analytics" })).toBeVisible();
+    await mobileNav.getByRole("link", { name: "Analytics" }).click();
+    await page.waitForURL("**/analytics");
+    await expect(mobileNav.getByRole("link", { name: "Analytics" })).toHaveAttribute("aria-current", "page");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Analytics" })).toBeVisible();
     await page.goto(origin + "/analytics");
     await expect(page.getByRole("heading", { name: "Medication Analytics" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Adherence by Time Period" })).toBeVisible();
@@ -78,7 +86,7 @@ test("private owner creates a live, read-only, revocable analytics link", async 
     const linkField = page.getByLabel("Profile link");
     await expect(linkField).toBeVisible();
     const link = await linkField.inputValue();
-    expect(link).toMatch(/^http:\/\/127\.0\.0\.1:3093\/share\/analytics#/);
+    expect(link).toMatch(/^http:\/\/127\.0\.0\.1:3093\/s#[A-Za-z0-9_-]{22}$/);
     const shared = await visitor.newPage();
     const initial = await shared.goto(link);
     expect(initial?.headers()["referrer-policy"]).toBe("no-referrer");

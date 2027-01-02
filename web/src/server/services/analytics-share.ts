@@ -18,6 +18,14 @@ export function shareToken(id: string) {
   return id + "." + signature(id);
 }
 export function verifyShareToken(token: string): string | null {
+  // New links encode the random share UUID, not the profile or account ID.
+  if (/^[A-Za-z0-9_-]{22}$/.test(token)) {
+    const bytes = Buffer.from(token, "base64url");
+    if (bytes.length !== 16 || bytes.toString("base64url") !== token) return null;
+    const hex = bytes.toString("hex");
+    const id = [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+    return uuid.test(id) && id[14] === "4" && /[89ab]/.test(id[19]!) ? id : null;
+  }
   const parts = token.split(".");
   if (
     parts.length !== 2 ||
@@ -52,7 +60,7 @@ async function assertOwner(accountId: string, profileId: string) {
   if (!profile) throw new DomainError("NOT_FOUND", "Profile not found for this account.");
 }
 function path(id: string) {
-  return "/share/analytics#" + shareToken(id);
+  return "/s#" + Buffer.from(id.replace(/-/g, ""), "hex").toString("base64url");
 }
 
 export async function getAnalyticsShare(accountId: string, profileId: string) {

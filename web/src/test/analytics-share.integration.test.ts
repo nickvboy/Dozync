@@ -97,8 +97,10 @@ describe("read-only profile analytics sharing", () => {
       expect(link.path).not.toEqual(foreignLink.path);
       expect((await readAnalyticsShare(foreignToken, "all"))?.summary.totals.totalLogged).toBe(0);
       const token = link.path.split("#").at(-1)!;
+      expect(token).toHaveLength(22);
       expect(verifyShareToken(token)).toBeTruthy();
-      expect(verifyShareToken(token.slice(0, -1) + (token.endsWith("A") ? "B" : "A"))).toBeNull();
+      expect(await readAnalyticsShare(shareToken(verifyShareToken(token)!), "all")).not.toBeNull();
+      expect(await readAnalyticsShare(token.slice(0, -1) + (token.endsWith("A") ? "B" : "A"), "all")).toBeNull();
       expect(await readAnalyticsShare("bad-token", "all")).toBeNull();
       const shared = await readAnalyticsShare(token, "all");
       const owner = await getAnalyticsDashboard(a, profile, "all", "UTC");
